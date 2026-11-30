@@ -6,6 +6,9 @@ __pycache__/
 # IDEs
 .vscode/
 
+# Local Python environment
+.venv/
+
 # OS files
 .DS_Store
 
