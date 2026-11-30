@@ -1,0 +1,80 @@
+"""Check the website's inputs before anything is calculated from them.
+
+Only the mistakes that would otherwise slip through quietly are checked
+here. A missing file, column or setting already stops the build with an
+error when the build tries to read it, so those need no separate check.
+
+- errors stop the build: run_checks raises DataCheckError, listing them all;
+- warnings are returned for the build to print, and don't stop it.
+"""
+
+import re
+
+# Lines that must never be published in citations.bib: reference managers
+# export local file paths (BibDesk's local-url and bdsk-file, the file field
+# of Zotero and JabRef), which would reveal details of someone's computer.
+LOCAL_PATH = re.compile(r"local-url|bdsk-file|file://|^\s*file\s*=", re.IGNORECASE)
+
+
+class DataCheckError(Exception):
+    """The inputs failed one or more checks. The message lists every problem."""
+
+
+def check_same_end_year(summaries, errors):
+    """Every GWI pipeline file ends in the same year.
+
+    A file left over from an older run would otherwise mix two releases on
+    the site without any error.
+    """
+    end_years = {name: int(df.index[-1]) for name, df in summaries.items()
+                 if not name.endswith("headlines")}
+    if len(set(end_years.values())) > 1:
+        errors.append(f"The data files end in different years: {end_years}")
+
+
+def check_citations_file(path, errors):
+    """citations.bib has no local file paths."""
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if LOCAL_PATH.search(line):
+            errors.append(f"citations.bib line {number} is a local file path; delete it")
+
+
+def check_cited_keys(citations, datasets, site, errors):
+    """Every BibTeX key named in site.toml and datasets.toml is in citations.bib."""
+    cited = {f"site.toml [cite] {name}": key for name, key in site["cite"].items()}
+    cited["datasets.toml [gwi] citation"] = datasets["gwi"]["citation"]
+    for where, key in cited.items():
+        if key not in citations:
+            errors.append(f"{where} is '{key}', but citations.bib has no entry with that key")
+
+
+def check_emissions_lag(emissions, gwi_end, max_lag, warnings):
+    """Warn when the emissions record ends long before the warming record.
+
+    The missing years are extrapolated (derive.extend_emissions), which is
+    fine for a year or two; a longer lag usually means a newer Global Carbon
+    Budget is out.
+    """
+    lag = gwi_end - int(emissions.index[-1])
+    if lag > max_lag:
+        warnings.append(f"Emissions end {lag} years before the warming data; "
+                        "is a newer Global Carbon Budget out?")
+
+
+def run_checks(inputs, citations_path):
+    """Run every check on the loaded inputs (load.Inputs).
+
+    citations_path is citations.bib itself: it is checked as text, because
+    the reader drops the fields that must not be there.
+
+    Raises DataCheckError listing every error. Returns a list of warnings.
+    """
+    errors, warnings = [], []
+    check_same_end_year(inputs.summaries, errors)
+    check_citations_file(citations_path, errors)
+    check_cited_keys(inputs.citations, inputs.datasets, inputs.site, errors)
+    check_emissions_lag(inputs.emissions, int(inputs.summaries["gwi_annual"].index[-1]),
+                        inputs.site["method"]["emissions_lag_warn_years"], warnings)
+    if errors:
+        raise DataCheckError("Problems with the input data:\n" + "\n".join(f"  - {e}" for e in errors))
+    return warnings
