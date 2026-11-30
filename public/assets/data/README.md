@@ -10,7 +10,6 @@ This directory contains the source CSV files used to power the Global Warming In
 - `priors/priors_timeseries.csv`: Prior (model-only) warming estimates, used in the methodology animation.
 - `temp/HadCRUT.*.analysis.ensemble_series.global.annual.csv`: Observational temperature data (HadCRUT5 annual global ensemble).
 - `emissions_co2/cumulative-co2-including-land.csv` (plus `.metadata.json` and `readme.md`): Cumulative CO2 emissions including land-use change, as downloaded from Our World in Data.
-- `legacy/`: Contains older datasets (e.g., spreadsheets, forcing.txt) for reference.
 
 Auto-generated files (**do not edit manually**; see notes below):
 - `current_climate_state.json`, `current_erf_state.json`, `current_emissions_state.json`: Current levels and rates used by the live counters and the API.

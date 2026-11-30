@@ -21,3 +21,7 @@ public/assets/data/last_updated.txt
 # Agents
 .project_details/
 conductor/
+
+# Temporary dump of GWI pipeline outputs (reference only; copy needed files into data/)
+results/
+
