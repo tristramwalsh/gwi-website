@@ -39,12 +39,12 @@
 [gwi]
 run = "ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900"  # run folder name in results/
 assessment = "IGCC 2025"   # the assessment this release belongs to
+preindustrial = [1850, 1900]  # baseline period the warming is measured against
 version = ""               # version of this data release
 released = ""              # release date, YYYY-MM-DD
 code_version = ""          # global-warming-index code version (tag or commit) used for the run
-reference = ""             # paper this release is published in, e.g. "Forster et al. (2026)"
-reference_doi = ""         # DOI of that paper, without https://doi.org/
-doi = ""                   # DOI of this data release (e.g. Zenodo), if there is one
+citation = "Forster.2026" # BibTeX key (in citations.bib) of the paper this release is published in
+zenodo_doi = ""            # Zenodo version DOI of this release (the concept DOI is in citations.bib)
 url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # official dataset repository
 
 

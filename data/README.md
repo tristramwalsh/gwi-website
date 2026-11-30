@@ -101,16 +101,20 @@ attribution dataset is used.
    with a 10-year linear fit until the new release arrives.
 3. **Update `datasets.toml`** by hand:
    - `[source_files]`: the original name of every file you copied in.
-   - `[gwi]`: run name, assessment, release version and date, code version,
-     the paper it is published in, and the release DOI if there is one.
+   - `[gwi]`: run name, assessment, pre-industrial baseline, release version
+     and date, code version, the paper it is published in (`citation`, its
+     BibTeX key in `citations.bib`), and the Zenodo version DOI of this release.
    - `[observations]` and `[forcing]`: name, version, institution, reference
      and DOI. Check these carefully if the observational dataset or forcing
      dataset has changed.
    - `[emissions]`: version and download date.
    - `[ensemble]`: **check every ensemble size by hand.** They are shown in
      Methods ("Uncertainty") and are not read from the data files.
-4. **Check `site.toml`.** It holds only long-lived facts (methodology papers,
-   contact, licence), so it rarely needs changing at an update.
+4. **Add the release paper to `citations.bib`** (in the repository root):
+   copy its entry from your reference manager, **delete any `local-url` or
+   other file-path lines** (the build refuses to run if it finds one), and
+   set `citation` in `datasets.toml` `[gwi]` to its BibTeX key. `site.toml`
+   doesn't usually change at an update.
 5. **Rebuild and check:** run `python build.py`. The build stops with a clear
    message if a file is missing, a column is missing, or the years don't line
    up. Then preview the site and look over the headline numbers, the charts

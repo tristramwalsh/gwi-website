@@ -1,0 +1,88 @@
+# Long-lived facts about the website, edited by hand.
+#
+# Things that change with every data release (the assessment, release
+# version and date, dataset names, ensemble sizes) are in data/datasets.toml,
+# not here, and references are in citations.bib. This file only needs editing
+# when a scientific constant is revised, or contact or licence details change.
+#
+# No personal contact details (email addresses, phone numbers) in this file:
+# it is committed to a public repository.
+
+
+# -----------------------------------------------------------------------------
+# The site
+# -----------------------------------------------------------------------------
+
+[site]
+name = "Global Warming Index"
+url = "https://globalwarmingindex.org"   # canonical address of the live site
+# Only these hostnames count as the live site: analytics runs and pages are
+# indexable there. Every other host (dev, Vercel previews, local) is a dev build.
+production_hosts = ["globalwarmingindex.org", "www.globalwarmingindex.org"]
+
+[organisation]
+name = "Environmental Change Institute, University of Oxford"
+url = "https://www.eci.ox.ac.uk"
+
+[analytics]
+# GoatCounter site code (dashboard: https://<code>.goatcounter.com).
+# Leave blank to switch analytics off everywhere.
+goatcounter = "global-warming-index"
+
+[contact]
+# "Get in touch" on the Data page links to this page, which carries current
+# contact details (so no email address is needed here).
+name = "Tristram Walsh"
+url = "https://www.geog.ox.ac.uk/graduate/research/twalsh.html"
+
+[licence]
+# Not decided yet (PLAN Q7 / T6). While these are blank, no licence line is shown.
+data = ""     # e.g. "CC BY 4.0"
+code = ""     # e.g. "MIT"
+holder = ""   # e.g. "Environmental Change Institute, University of Oxford"
+
+[code]
+# The global-warming-index code that produces the data.
+url = "https://github.com/tristramwalsh/global-warming-index"
+
+
+# -----------------------------------------------------------------------------
+# Scientific constants and method settings
+# -----------------------------------------------------------------------------
+
+[method]
+# Paris Agreement temperature goals (°C above pre-industrial), marked on the
+# hero's Paris bar. The lower one is also used for "Time until 1.5 °C".
+paris_limit_lower = 1.5   # "pursuing efforts to limit the temperature increase to 1.5 °C"
+paris_limit_upper = 2.0   # "well below 2 °C"
+# Live CO2 and non-CO2 forcing counters: linear fit over this many final years
+# of each record (also used to extend emissions to the latest warming year).
+live_fit_years = 10
+# Warn (not fail) when the emissions record ends more than this many years
+# before the warming record.
+emissions_lag_warn_years = 2
+
+[envelope]
+# Methods, "Warming on the back of an envelope". IPCC AR6 assessed central
+# values and their uncertainties, and the slow-adjustment rate.
+kappa_e = 0.45              # TCRE, °C per TtCO2 (Arias et al., 2021)
+kappa_e_uncertainty = 0.18
+kappa_f = 0.45              # TCRF = TCR / F2xCO2, °C per W m-2
+kappa_f_uncertainty = 0.10
+rho = 0.003                 # slow adjustment, fraction per year (Seshadri, 2017)
+
+
+# -----------------------------------------------------------------------------
+# Citations
+# -----------------------------------------------------------------------------
+# The references themselves are in citations.bib (pasted from a reference
+# manager; delete any local-url / file path lines first). This table picks
+# which entries fill the citation cards, by their BibTeX keys. The paper for
+# the current data release is chosen in data/datasets.toml ([gwi] citation).
+# The Data page lists every @article in citations.bib under "Related papers",
+# newest first.
+
+[cite]
+methodology = "Haustein.2017"    # "Methodology" citation card
+policy = "Otto.2015"             # "Policy proposal" citation card
+zenodo = "Walsh.GWI.Concept"     # the Zenodo record (concept DOI)
