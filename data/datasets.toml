@@ -1,0 +1,97 @@
+# Hand-written description of the input datasets in this folder.
+#
+# Update this file every time the data files are replaced (see README.md,
+# "Updating the data"). The website reads names, versions, references and
+# ensemble counts from here. Nothing is worked out from pipeline file names,
+# so check every value below at each update.
+#
+# A value left as "" is not known yet. It must be filled in before launch.
+
+
+# -----------------------------------------------------------------------------
+# Where each file came from
+# -----------------------------------------------------------------------------
+# Website file name (relative to data/) = original file name in the GWI
+# pipeline's results/ tree. Recorded for provenance only (it is shipped in
+# metadata.json); the website never reads the original names.
+
+[source_files]
+"gwi/timeseries_annual.csv" = "GWI_timeseries-summary-ANNUAL_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-MEMBER--ERF-all_GMT-all_VARIABLES--GHG-Nat-OHF_REGRESSED-YEARS--1850-2025_AVERAGE.csv"
+"gwi/rates.csv" = "GWI_timeseries-summary-RATES_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-MEMBER--ERF-all_GMT-all_VARIABLES--GHG-Nat-OHF_REGRESSED-YEARS--1850-2025_AVERAGE.csv"
+"gwi/headlines.csv" = "GWI_headlines-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-MEMBER--ERF-all_GMT-all_VARIABLES--GHG-Nat-OHF_REGRESSED-YEARS--1850-2025_AVERAGE.csv"
+"obs/timeseries_annual.csv" = "Obs_timeseries-summary-ANNUAL_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
+"obs/rates.csv" = "Obs_timeseries-summary-RATES_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
+"obs/headlines.csv" = "Obs_headlines-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
+"erf/timeseries.csv" = "ERF_timeseries-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--1000.csv"
+"priors/timeseries.csv" = "PRIOR_timeseries-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--28000.csv"
+"emissions/cumulative-co2-including-land.csv" = "cumulative-co2-including-land.csv"
+
+
+# -----------------------------------------------------------------------------
+# This release of the Global Warming Index
+# -----------------------------------------------------------------------------
+# The gwi/, obs/, erf/ and priors/ files all come from this one run of the
+# global-warming-index code. Shown in the page meta strip ("Assessment: …"),
+# the Data page downloads and citation cards, metadata.json and citation.bib.
+# Long-lived facts that don't change each release (methodology papers, the
+# code's concept DOI, contact, licence) live in site.toml instead.
+
+[gwi]
+run = "ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900"  # run folder name in results/
+assessment = "IGCC 2025"   # the assessment this release belongs to
+version = ""               # version of this data release
+released = ""              # release date, YYYY-MM-DD
+code_version = ""          # global-warming-index code version (tag or commit) used for the run
+reference = ""             # paper this release is published in, e.g. "Forster et al. (2026)"
+reference_doi = ""         # DOI of that paper, without https://doi.org/
+doi = ""                   # DOI of this data release (e.g. Zenodo), if there is one
+url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # official dataset repository
+
+
+# -----------------------------------------------------------------------------
+# Input datasets (shown in captions, the Methods sources table and the footer)
+# -----------------------------------------------------------------------------
+
+# Observed global mean surface temperature (obs/). Also the observations the
+# attribution is regressed onto.
+[observations]
+id = "GMT--JK_multi-2025"   # identifier used in the pipeline's file names
+name = ""                   # display name, e.g. in chart captions
+version = ""
+institution = ""
+reference = ""              # short citation, e.g. "Author et al. (2026)"
+doi = ""                    # DOI only, without https://doi.org/
+url = ""                    # landing page, if there is no DOI
+
+# Effective radiative forcing (erf/), the input to the attribution.
+[forcing]
+id = "ERF--IGCC-2025"
+name = ""
+version = ""
+institution = ""
+reference = ""
+doi = ""
+url = "https://github.com/ClimateIndicator/forcing-timeseries"
+
+# Cumulative CO2 emissions (emissions/), downloaded from Our World in Data.
+# Details are in emissions/cumulative-co2-including-land.metadata.json.
+[emissions]
+name = "Global Carbon Budget"
+version = "2025"
+institution = "Global Carbon Project, via Our World in Data"
+reference = "Global Carbon Budget (2025), with major processing by Our World in Data"
+doi = ""
+url = "https://ourworldindata.org/grapher/cumulative-co2-including-land"
+downloaded = "2026-01-15"
+
+
+# -----------------------------------------------------------------------------
+# Ensemble sizes (Methods, "Uncertainty")
+# -----------------------------------------------------------------------------
+# The four sources of uncertainty sampled by the attribution ensemble.
+
+[ensemble]
+forcing_members = 1000                   # ERF ensemble members
+observation_members = 100                # observational ensemble members
+climate_responses = 28                   # climate response models
+internal_variability_realisations = 141  # piControl realisations (to confirm)
