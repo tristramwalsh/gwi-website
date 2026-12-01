@@ -23,6 +23,7 @@ To preview locally, point VS Code's Live Preview extension at public/ and
 rebuild after changing templates or data.
 """
 
+import os
 import shutil
 import subprocess
 from datetime import date
@@ -35,6 +36,11 @@ from build.render import render_pages
 DATA_DIR = ROOT / "data"     # input data
 SITE_DIR = ROOT / "site"     # page templates and static files
 OUT_DIR = ROOT / "public"    # the built site
+
+# Production builds (the live site, built by GitHub Actions) set GWI_ENV=production.
+# Every other build (dev site on Vercel, previews, your computer) is a dev build:
+# hidden from search engines and with analytics off.
+PRODUCTION = os.environ.get("GWI_ENV") == "production"
 
 
 def last_commit_date():
@@ -64,9 +70,10 @@ def main():
 
     # The names the page templates can use (see the table in site/_base.html)
     context = {"site": inputs.site, "datasets": inputs.datasets, "site_data": site_data,
-               "website_updated": last_commit_date()}
+               "website_updated": last_commit_date(), "production": PRODUCTION}
     render_pages(SITE_DIR, OUT_DIR, context)
-    print(f"Built the site in {OUT_DIR.relative_to(ROOT)}/")
+    kind = "production" if PRODUCTION else "dev (noindex, no analytics)"
+    print(f"Built the {kind} site in {OUT_DIR.relative_to(ROOT)}/")
 
 
 if __name__ == "__main__":

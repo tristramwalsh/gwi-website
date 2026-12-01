@@ -13,6 +13,7 @@
      website_updated  date of the latest commit, e.g. "2026-12-01" (footer)
      source       this page's template, e.g. "site/methods.html"
      page         this page's name, e.g. "methods" (underlines its nav link)
+     production   true only for the live site's build (GWI_ENV=production)
    A misspelt name stops the build with an error.
    Filter: {{ "2026-12-01" | long_date }} gives "1 December 2026". #}
 <html lang="en">
@@ -21,6 +22,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# Extra tags, e.g. 404.html's <base>; first, so it applies to every link below #}
   {% block head_extra %}{% endblock %}
+  {% if not production %}
+  {# Dev builds: keep search engines from listing the dev site #}
+  <meta name="robots" content="noindex, nofollow">
+  {% elif page != "404" %}
+  {# Live site: tell search engines each page's one true address, so any copy
+     (e.g. a link with ?utm=… added) is counted as this page #}
+  <link rel="canonical" href="{{ site.site.url }}/{% if page != 'index' %}{{ page }}.html{% endif %}">
+  {% endif %}
   <title>{% block title %}{% endblock %} — {{ site.site.name }}</title>
   {# Fonts from Google Fonts for now; self-hosting is planned for Phase 10 #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,8 +38,12 @@
   <link rel="stylesheet" href="static/css/tokens.css">
   <link rel="stylesheet" href="static/css/base.css">
   <link rel="stylesheet" href="static/css/components.css">
+  {% if production and site.analytics.goatcounter %}
   {# Cookieless visit counting, on the live site only (see the file for details) #}
-  <script src="static/js/analytics.js" defer></script>
+  <script src="static/js/analytics.js" defer
+          data-goatcounter="{{ site.analytics.goatcounter }}"
+          data-hosts="{{ site.site.production_hosts | join(' ') }}"></script>
+  {% endif %}
 </head>
 <body>
   {% include "_header.html" %}

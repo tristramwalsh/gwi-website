@@ -25,17 +25,18 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'   # pinned: see requirements.txt
+          cache: 'pip'
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        run: pip install -r requirements.txt
 
-      - name: Run Build Script
-        run: |
-          chmod +x build.sh
-          ./build.sh
+      # GWI_ENV=production turns on analytics and search-engine indexing.
+      # This workflow only runs for the live branch, i.e. globalwarmingindex.org.
+      - name: Build the site
+        env:
+          GWI_ENV: production
+        run: python build.py
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
