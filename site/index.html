@@ -106,6 +106,30 @@
   <p>The index is assessed annually by the Indicators of Global Climate Change project, and may receive interim updates from methodological advancements. The live figures extend the latest assessment ({{ datasets.gwi.assessment }}) to the present second.</p>
   <a href="data.html#downloads">Data and technical details →</a>
 </div>
+
+{# §01 Level. The chart is drawn by static/js/charts/level.js from site_data.json. #}
+<section class="container section" id="level">
+  <div class="section-head">
+    <div class="section-title">
+      <p class="section-number">01 — Level of warming</p>
+      <h2>Essentially all observed warming is caused by human activity</h2>
+      <p class="section-intro">Global mean surface temperature since {{ site_data.series.gwi_annual.index[0] }}, separated into what human activity, natural factors and year-to-year variability each contribute.</p>
+    </div>
+    <div class="section-stat">
+      <p class="section-stat-number">{{ "%.0f" | format(site_data.share_of_observed * 100) }}<span>%</span></p>
+      <p class="section-stat-text">of observed warming over <span>{{ decade }}</span> is human-induced</p>
+    </div>
+  </div>
+
+  <figure class="chart-figure">
+    <p class="chart-units">°C relative to {{ baseline }}</p>
+    <div class="chart-scroll" id="level-chart"></div>
+    <figcaption class="chart-caption">
+      <span>Shading: 5–95% range. Dots: observed annual mean temperature, with uncertainty.</span>
+      <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+    </figcaption>
+  </figure>
+</section>
 {% endblock %}
 
 {% block scripts %}
@@ -114,5 +138,6 @@
 <script type="application/json" id="live-data">
 {{ {"live": site_data.live, "paris_lower": paris_lower, "bar_max": bar_max} | tojson }}
 </script>
+<script src="static/vendor/d3-7.9.0.min.js"></script>
 <script type="module" src="static/js/pages/home.js"></script>
 {% endblock %}

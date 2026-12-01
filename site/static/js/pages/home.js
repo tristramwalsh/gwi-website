@@ -1,5 +1,5 @@
 /*
- * home.js — the Home page's live numbers (hero and KPI row).
+ * home.js — the Home page's live numbers (hero and KPI row) and its charts.
  *
  * The page arrives with every number already written in by the build (its
  * value at build time). This script takes over straight away and, on every
@@ -13,6 +13,8 @@
 
 import { fixed, grouped, longDate, countdown } from "../lib/format.js";
 import { liveValue, yearsUntil, everyFrame, SECONDS_PER_YEAR } from "../lib/live.js";
+import { loadSiteData } from "../lib/data.js";
+import { drawLevelChart } from "../charts/level.js";
 
 const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
   document.getElementById("live-data").textContent,
@@ -67,4 +69,9 @@ everyFrame((now) => {
   setText("years-left", fixed(years, 2));
   setText("countdown", countdown(years));
   setText("year-reached", String(new Date(now + years * SECONDS_PER_YEAR * 1000).getFullYear()));
+});
+
+// Charts: drawn once site_data.json (with the full time series) has loaded
+loadSiteData().then((data) => {
+  drawLevelChart(document.getElementById("level-chart"), data, parisLower);
 });

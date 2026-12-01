@@ -334,6 +334,82 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Home sections (§01 Level, §02 Rate, §03 Causes): heading row and chart figure
+   --------------------------------------------------------------------------- */
+.section {
+  padding-top: 96px;
+}
+/* Number, title and introduction on the left; one headline figure on the right */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--ink);
+}
+.section-title {
+  max-width: 720px;
+}
+.section-number {
+  margin: 0;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-intro {
+  margin: 0;
+  font: 400 17px/1.6 var(--font-body);
+  color: var(--text);
+}
+.section-stat {
+  max-width: 240px;
+}
+.section-stat-number {
+  margin: 0;
+  font: 400 56px/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--c-human);
+}
+.section-stat-number span {   /* the unit, e.g. "%" */
+  font-size: 28px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.section-stat-text {
+  margin: 8px 0 0;
+  font: 400 14px/1.4 var(--font-body);
+  color: var(--muted);
+}
+.section-stat-text span {     /* keep a period such as "2016–2025" on one line */
+  white-space: nowrap;
+}
+
+/* A chart with its units above and caption below */
+.chart-figure {
+  margin: 0;
+  padding-top: 32px;
+}
+.chart-units {
+  margin: 0 0 8px;
+  font: 500 12px/1 var(--font-mono);
+  color: var(--muted);
+}
+.chart-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
    Footer (dark in both light and dark mode)
    --------------------------------------------------------------------------- */
 .site-footer {
@@ -445,11 +521,11 @@
   font: 400 12px/1 var(--font-mono);
   fill: var(--muted);
 }
-.chart .grid {
+.chart .grid,
+.chart .tick {     /* year tick marks: as quiet as the gridlines */
   stroke: var(--grid);
 }
-.chart .zero,
-.chart .tick {
+.chart .zero {
   stroke: var(--axis);
 }
 .chart .series-line,
@@ -458,6 +534,11 @@
   fill: none;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+/* A reference level across the chart, e.g. the 1.5 °C Paris goal */
+.chart .goal-line {
+  stroke: var(--ink);
+  stroke-dasharray: 4 4;
 }
 /* A series switched off in the legend fades out */
 .chart [data-series] {
