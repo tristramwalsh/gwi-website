@@ -163,3 +163,55 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ---------------------------------------------------------------------------
+   Charts (drawn by static/js/lib/chart-kit.js)
+   --------------------------------------------------------------------------- */
+/* On narrow screens a chart keeps its minimum width and scrolls sideways */
+.chart-scroll {
+  overflow-x: auto;
+}
+.chart {
+  display: block;
+  max-width: none;   /* keep its drawn width (base.css limits svg to 100%) */
+  overflow: visible;
+  color: var(--ink);
+}
+.chart text {
+  font: 400 12px/1 var(--font-mono);
+  fill: var(--muted);
+}
+.chart .grid {
+  stroke: var(--grid);
+}
+.chart .zero,
+.chart .tick {
+  stroke: var(--axis);
+}
+.chart .series-line,
+.chart .series-dots,
+.chart .series-whiskers {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* A series switched off in the legend fades out */
+.chart [data-series] {
+  transition: opacity 0.25s ease;
+}
+.chart .off {
+  opacity: 0;
+}
+/* Hover readout */
+.chart .crosshair line {
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+}
+.chart .crosshair circle {
+  stroke: var(--bg);
+  stroke-width: 2px;
+}
+.chart .hover-target {
+  fill: transparent;
+  touch-action: pan-y;   /* a finger can still scroll the page up and down */
+}
