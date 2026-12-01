@@ -235,9 +235,28 @@ def bibtex(inputs):
 # Everything at once
 # -----------------------------------------------------------------------------
 
+def readable_json(value, indent=""):
+    """JSON text laid out for people to read.
+
+    Objects are indented, one key per line, but a list of plain values (such
+    as a series of numbers) stays on one line, e.g.  "50": [0.01, 0.02, ...].
+    Python's json module can't do this, as it puts every item on its own line.
+    """
+    inner = indent + "  "
+    if isinstance(value, dict) and value:
+        items = [f"{inner}{json.dumps(key)}: {readable_json(item, inner)}"
+                 for key, item in value.items()]
+        return "{\n" + ",\n".join(items) + "\n" + indent + "}"
+    if isinstance(value, list) and any(isinstance(item, (dict, list)) for item in value):
+        items = [inner + readable_json(item, inner) for item in value]
+        return "[\n" + ",\n".join(items) + "\n" + indent + "]"
+    # A number, text, or a list of plain values: one line
+    return json.dumps(value, ensure_ascii=False)
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    path.write_text(readable_json(data) + "\n", encoding="utf-8")
 
 
 def write_outputs(inputs, out_dir, data_dir):
