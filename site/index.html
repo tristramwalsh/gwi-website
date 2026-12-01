@@ -1,8 +1,10 @@
 {% extends "_base.html" %}
 {% block title %}Home{% endblock %}
 
-{# Values used below. The live numbers are their values when the site was
-   built; from 3.2b the page's JavaScript keeps them up to date. #}
+{# Values used below. Live numbers are written in with their values when
+   the site was built (so they can be read without JavaScript), then
+   static/js/pages/home.js updates every element marked data-live="…" each
+   frame. #}
 {% set warming = site_data.live.warming %}
 {% set level = live_value(warming.Ant["50"], warming.basis_time) %}
 {% set low = live_value(warming.Ant["5"], warming.basis_time) %}
@@ -29,15 +31,15 @@
 {% block content %}
 <section class="hero" id="top">
   <div class="container">
-    <p class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Live estimate · {{ build_date | long_date }}</p>
+    <p class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Live estimate · <span data-live="date">{{ build_date | long_date }}</span></p>
 
     <div class="hero-main">
       <div class="hero-figure">
         <h1>Human-induced global warming</h1>
-        <p class="hero-number">{{ level | fixed(2) }}<span class="hero-unit">°C</span></p>
+        <p class="hero-number"><span data-live="warming">{{ level | fixed(2) }}</span><span class="hero-unit">°C</span></p>
         <p class="hero-detail">
-          <span class="hero-ticker">{{ level | fixed(10) }} °C</span>
-          <span>above {{ baseline }} · 5–95% range {{ low | fixed(2) }}–{{ high | fixed(2) }} °C</span>
+          <span class="hero-ticker"><span data-live="warming-ticker">{{ level | fixed(10) }}</span> °C</span>
+          <span>above {{ baseline }} · 5–95% range <span data-live="warming-low">{{ low | fixed(2) }}</span>–<span data-live="warming-high">{{ high | fixed(2) }}</span> °C</span>
         </p>
       </div>
       <div class="hero-intro">
@@ -49,8 +51,8 @@
     {# Paris bar: warming so far (red), its 5–95% range (pale red) and the Paris goals #}
     <div class="paris-bar" role="img" aria-label="{{ level | fixed(2) }} °C of human-induced warming so far, against the Paris Agreement goals of {{ paris_lower }} °C and {{ paris_upper }} °C">
       <div class="paris-track">
-        <div class="paris-range" style="left: {{ bar(low) }}; width: {{ bar(high - low) }}"></div>
-        <div class="paris-fill" style="width: {{ bar(level) }}"></div>
+        <div class="paris-range" data-live="bar-range" style="left: {{ bar(low) }}; width: {{ bar(high - low) }}"></div>
+        <div class="paris-fill" data-live="bar-fill" style="width: {{ bar(level) }}"></div>
         <div class="paris-mark" style="left: {{ bar(1.0) }}"></div>
         <div class="paris-mark paris-goal" style="left: {{ bar(paris_lower) }}"></div>
         <div class="paris-mark paris-goal" style="left: {{ bar(paris_upper) }}"></div>
@@ -76,22 +78,22 @@
     </a>
     <a class="kpi" href="#causes">
       <span class="kpi-label">Cumulative CO₂ emissions{{ arrow() }}</span>
-      <span class="kpi-value"><span class="kpi-number">{{ (co2 / 1e12) | fixed(2) }}</span> trillion tonnes</span>
-      <span class="kpi-ticker">{{ "{:,}".format(co2 | round | int) }} t</span>
+      <span class="kpi-value"><span class="kpi-number" data-live="co2">{{ (co2 / 1e12) | fixed(2) }}</span> trillion tonnes</span>
+      <span class="kpi-ticker"><span data-live="co2-ticker">{{ "{:,}".format(co2 | round | int) }}</span> t</span>
       {# 12/44: tonnes of carbon in a tonne of CO₂ #}
-      <span class="kpi-context">Since {{ emissions.since }} · {{ "{:,}".format((co2 / 1e9 * 12 / 44) | round | int) }} GtC</span>
+      <span class="kpi-context">Since {{ emissions.since }} · <span data-live="co2-carbon">{{ "{:,}".format((co2 / 1e9 * 12 / 44) | round | int) }}</span> GtC</span>
     </a>
     <a class="kpi" href="#causes">
       <span class="kpi-label">Other human influences{{ arrow() }}</span>
-      <span class="kpi-value"><span class="kpi-number">+{{ forcing | fixed(2) }}</span> W m⁻²</span>
-      <span class="kpi-ticker">+{{ forcing | fixed(9) }} W m⁻²</span>
+      <span class="kpi-value"><span class="kpi-number">+<span data-live="forcing">{{ forcing | fixed(2) }}</span></span> W m⁻²</span>
+      <span class="kpi-ticker">+<span data-live="forcing-ticker">{{ forcing | fixed(9) }}</span> W m⁻²</span>
       <span class="kpi-context">Since {{ forcing_basis.since }} · net non-CO₂ forcing: other greenhouse gases, offset by aerosols</span>
     </a>
     <a class="kpi" href="#rate">
       <span class="kpi-label">Time until {{ "%g" | format(paris_lower) }} °C{{ arrow() }}</span>
-      <span class="kpi-value"><span class="kpi-number">{{ years_left | fixed(2) }}</span> years</span>
-      <span class="kpi-ticker">{{ years_left | countdown }}</span>
-      <span class="kpi-context">At the current rate, around {{ reached }}</span>
+      <span class="kpi-value"><span class="kpi-number" data-live="years-left">{{ years_left | fixed(2) }}</span> years</span>
+      <span class="kpi-ticker" data-live="countdown">{{ years_left | countdown }}</span>
+      <span class="kpi-context">At the current rate, around <span data-live="year-reached">{{ reached }}</span></span>
     </a>
   </div></div>
 </section>
@@ -102,3 +104,11 @@
 </div>
 {% endblock %}
 
+{% block scripts %}
+{# The numbers home.js needs for the live counters, written in by the build so
+   they start straight away (site_data.json, with the chart data, is much larger) #}
+<script type="application/json" id="live-data">
+{{ {"live": site_data.live, "paris_lower": paris_lower, "bar_max": bar_max} | tojson }}
+</script>
+<script type="module" src="static/js/pages/home.js"></script>
+{% endblock %}
