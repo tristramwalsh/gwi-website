@@ -1,0 +1,164 @@
+/*
+ * tokens.css — the brand: every colour, font and size the site uses.
+ *
+ * Change the look of the whole site here. Other CSS and the chart code refer
+ * to these names (var(--ink), var(--c-human), ...), never to raw colours.
+ * Values are from the design (design spec §2). Dark mode follows the
+ * visitor's device setting; there is no toggle.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------------------------------------------------------------------
+     Highlight hue: one number sets the hue of every highlight tint below
+     (the "GWI" tag, the highlighted human-induced row, link hover).
+     Try other values to experiment: 6 matches the red accent; 24 gives the
+     design's original orange. The saturation and lightness of each tint
+     are the design's, so only the hue changes.
+     --------------------------------------------------------------------- */
+  --highlight-hue: 6;
+
+  /* Surfaces and text (light mode) */
+  --bg: #FFFFFF;        /* page background */
+  --panel: #F6F7F9;     /* utility bar, cards, equation boxes, hover background */
+  --panel2: #FAFAFB;    /* subtle row hover */
+  --ink: #0E1525;       /* headings, strong text, primary lines */
+  --text: #2A3343;      /* body text */
+  --muted: #5A6474;     /* secondary text, axis labels */
+  --faint: #8A93A3;     /* disabled values */
+  --rule: #E4E7EC;      /* dividers */
+  --rule2: #EEF0F3;     /* light dividers, chip hover, Clear button */
+  --grid: #ECEEF2;      /* chart gridlines */
+  --axis: #9AA3B2;      /* zero line, year ticks, unchecked boxes */
+  --axis2: #DDE1E6;     /* zero line in tables */
+  --border: #C9CED6;    /* input borders, dotted underlines */
+  --teal-tint: #EAF5F3; /* Methods background tints */
+  --brown-tint: #F2E9E3;
+
+  /* Highlight tints (light mode), all on --highlight-hue */
+  --tint: hsl(var(--highlight-hue) 85% 95%);       /* "GWI" tag background */
+  --tint-ink: hsl(var(--highlight-hue) 88% 32%);   /* "GWI" tag text */
+  --row-hi: hsl(var(--highlight-hue) 100% 98%);    /* highlighted human-induced row */
+  --link-hover: hsl(var(--highlight-hue) 64% 38%); /* link hover */
+
+  /* Accent: human-induced warming everywhere, and the live dot */
+  --accent: #C0392B;
+
+  /* Chart colours (design spec §2-3). Red, blue and purple are reserved:
+     red = human-induced, blue = natural, purple = internal variability. */
+  --c-human: var(--accent);
+  --c-natural: #3B6FD8;
+  --c-natural-light: #8FAEEA;   /* solar and volcanic rows */
+  --c-variability: #8B6FC6;
+  --c-observed: var(--ink);     /* observed dots and whiskers (grey in the Explorer) */
+  --c-observed-explorer: #7A8597;
+  --c-total: var(--ink);        /* total forced: solid line */
+
+  /* Home §03 "aggregates" and "over time": the hot and cold palette */
+  --c-co2: #7C3A12;
+  --c-ghg-other: #EE8A4E;       /* methane, N2O, halogenated gases */
+  --c-warm-other: #F5C89A;      /* ozone and other warming agents */
+  --c-cool: #7EA6E6;            /* aerosols and land use */
+
+  /* Home §03 "full breakdown": the family palette, one colour per tree row,
+     in tree order. Group rows use the dark shade, the components under them
+     the light one. var(--name) reuses a colour defined above, so the
+     reserved colours (human, natural, variability) are still set in one place. */
+  --c-observed-row: var(--c-observed);
+  --c-total-row: var(--c-total);
+  --c-human-group: var(--c-human);          /* human-induced (GWI) */
+  --c-ghg-group: #B5862F;                   /* greenhouse gases */
+  --c-ghg-item: #DEC48E;
+  --c-ohf-group: #2E9C8E;                   /* other human forcings */
+  --c-ohf-item: #74BFB3;
+  --c-natural-group: var(--c-natural);      /* natural */
+  --c-natural-item: var(--c-natural-light); /* solar, volcanic */
+  --c-variability-row: var(--c-variability);
+
+  /* Methods 02 step-through animation (priors -> attribution). Uses the
+     full-breakdown family colours, so each driver looks the same in both.
+     (The design mock-up used CO2 brown for greenhouse gases here.) */
+  --c-step-ghg: var(--c-ghg-group);
+  --c-step-ohf: var(--c-ohf-group);
+  --c-step-natural: var(--c-natural);
+  --c-step-human: var(--c-human);
+  --c-step-total: var(--c-total);
+  --c-step-variability: var(--c-variability);
+
+  /* Methods 06 back of the envelope */
+  --c-env-co2: #DCC0AE;
+  --c-env-warm: #F6CFA9;
+  --c-env-warm-hatch: #D9925A;
+  --c-env-cool: #B9CFF2;
+  --c-env-cool-hatch: #6F93D6;
+  --c-env-gwi: var(--c-human);       /* the Global Warming Index line */
+  --c-env-estimate: var(--ink);      /* dashed back-of-the-envelope estimate */
+
+  /* Explorer: series colours for non-reserved components, in order */
+  --c-series-1: #D9702A;
+  --c-series-2: #2E9C8E;
+  --c-series-3: #8B6FC6;
+  --c-series-4: #B8860B;
+  --c-series-5: #D45C9A;
+  --c-series-6: #4E9A2E;
+  --c-series-7: #1F6F8B;
+  --c-series-8: #7A8F3A;
+  --c-series-9: #9C6B30;
+  --c-series-10: #6A5ACD;
+  --c-series-11: #E07B91;
+  --c-series-12: #5E7C99;
+
+  /* Footer: dark in both light and dark mode, so not changed below */
+  --footer-bg: #0B1220;
+  --footer-text: #A7B0C0;
+  --footer-heading: #8B95A7;   /* column headings */
+  --footer-link: #E6E9EF;
+  --footer-strong: #F4F6FA;    /* logo and emphasised links */
+  --footer-rule: #1E2940;      /* dividing line above the licence bar */
+
+  /* Fonts (loaded from Google Fonts in site/_base.html) */
+  --font-body: Inter, system-ui, sans-serif;             /* body text */
+  --font-display: "Inter Tight", Inter, system-ui, sans-serif;  /* headings, big numbers */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* labels, axes, metadata */
+
+  /* Layout and shape */
+  --container: 1240px;          /* maximum content width */
+  --gutter: 32px;               /* side padding (16px on phones, below) */
+  --radius-button: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+  --touch: 44px;                /* minimum height of buttons and row links */
+}
+
+/* Dark mode: only the values that change */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0D1320;
+    --panel: #151C2B;
+    --panel2: #121928;
+    --ink: #F2F4F8;
+    --text: #C9D0DB;
+    --muted: #9AA4B5;
+    --faint: #7D8799;
+    --rule: #263042;
+    --rule2: #1C2534;
+    --grid: #1E2735;
+    --axis: #4F5B6E;
+    --axis2: #2C3647;
+    --border: #3A4558;
+    --teal-tint: #10302B;
+    --brown-tint: #2C2019;
+
+    --tint: hsl(var(--highlight-hue) 45% 16%);
+    --tint-ink: hsl(var(--highlight-hue) 82% 76%);
+    --row-hi: hsl(var(--highlight-hue) 39% 10%);
+    --link-hover: hsl(var(--highlight-hue) 85% 62%);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+  }
+}

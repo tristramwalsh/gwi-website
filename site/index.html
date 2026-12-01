@@ -1,8 +1,11 @@
 {% extends "_base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-  <h1>Home</h1>
-  <p>Placeholder page: built in Phase 3.</p>
-  {# Shows that data reaches the templates; replaced in Phase 3 #}
-  <p>Assessment: {{ datasets.gwi.assessment }} · Data to {{ site_data.year }}</p>
+  <div class="container">
+    <p class="label">Placeholder</p>
+    <h1>Home</h1>
+    <p>Placeholder page: built in Phase 3.</p>
+    {# Shows that data reaches the templates; replaced in Phase 3 #}
+    <p>Assessment: {{ datasets.gwi.assessment }} · Data to {{ site_data.year }}</p>
+  </div>
 {% endblock %}
