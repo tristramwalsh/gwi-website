@@ -1,0 +1,56 @@
+"""Build the Global Warming Index website into public/.
+
+    python build.py
+
+Steps:
+  1. read every input (data/, site.toml, citations.bib)       build/load.py
+  2. check them, stopping on any problem                      build/checks.py
+  3. write the data files the site serves and downloads       build/outputs.py
+  4. render the pages from the templates in site/             build/render.py
+  5. copy site/static/ (CSS, JavaScript, images) as it is
+
+site/ is the source and public/ is the result: site/methods.html becomes
+public/methods.html with its gaps filled in from the data.
+
+Since public/ is deleted and rebuilt from scratch every time, you must never
+edit files in it; instead, you should edit:
+- site/ (pages)
+- data/ (data)
+- site.toml (settings)
+and then rebuild using build.py.
+
+To preview locally, point VS Code's Live Preview extension at public/ and
+rebuild after changing templates or data.
+"""
+
+import shutil
+
+from build.checks import run_checks
+from build.load import ROOT, load_inputs
+from build.outputs import write_outputs
+from build.render import render_pages
+
+DATA_DIR = ROOT / "data"     # input data
+SITE_DIR = ROOT / "site"     # page templates and static files
+OUT_DIR = ROOT / "public"    # the built site
+
+
+def main():
+    inputs = load_inputs()
+    for warning in run_checks(inputs, ROOT / "citations.bib"):
+        print(f"Warning: {warning}")
+
+    if OUT_DIR.exists():
+        shutil.rmtree(OUT_DIR)
+    shutil.copytree(SITE_DIR / "static", OUT_DIR / "static")
+
+    site_data = write_outputs(inputs, OUT_DIR, DATA_DIR)
+
+    # The names the page templates can use (see the table in site/_base.html)
+    context = {"site": inputs.site, "datasets": inputs.datasets, "site_data": site_data}
+    render_pages(SITE_DIR, OUT_DIR, context)
+    print(f"Built the site in {OUT_DIR.relative_to(ROOT)}/")
+
+
+if __name__ == "__main__":
+    main()

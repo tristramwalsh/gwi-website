@@ -243,6 +243,9 @@ def write_json(path, data):
 def write_outputs(inputs, out_dir, data_dir):
     """Write every output file (listed at the top of this module) into out_dir.
 
+    Returns the site data (the contents of site_data.json), which the page
+    templates also use.
+
     out_dir is the built site's folder (public/); data_dir is the input data/
     folder, which the download copies are taken from.
 
@@ -270,3 +273,4 @@ def write_outputs(inputs, out_dir, data_dir):
     with zipfile.ZipFile(served_data / ZIP_NAME, "w", zipfile.ZIP_DEFLATED) as zf:
         for file_name in [*DOWNLOADS, "metadata.json", "citation.bib"]:
             zf.write(served_data / file_name, file_name)
+    return data
