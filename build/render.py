@@ -16,7 +16,8 @@ and anything else build.py adds (e.g. website_updated), plus:
   live_value(...)   a live counter's value when the site was built (see below)
 
 Filters: {{ "2026-12-01" | long_date }} gives "1 December 2026";
-         {{ -0.384 | fixed(2) }} gives "−0.38" (as fixed() in format.js).
+         {{ -0.384 | fixed(2) }} gives "−0.38" (as fixed() in format.js);
+         {{ 5.27 | countdown }} gives "5y 98d 14h 31m 12s" (as countdown() in format.js).
 
 A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
@@ -53,6 +54,17 @@ def live_value(series, basis_time):
     return series["level"] + series["rate_per_year"] * years
 
 
+def countdown(years):
+    """ A number of years as "5y 98d 14h 31m 12s" (years of 365.25 days, as in format.js)."""
+    left = max(0, int(years * SECONDS_PER_YEAR))
+    whole_years = int(left // SECONDS_PER_YEAR)
+    left -= int(whole_years * SECONDS_PER_YEAR)
+    days, left = divmod(left, 86400)
+    hours, left = divmod(left, 3600)
+    minutes, seconds = divmod(left, 60)
+    return f"{whole_years}y {days}d {hours:02}h {minutes:02}m {seconds:02}s"
+
+
 def render_pages(site_dir, out_dir, context):
     """Render every page in site_dir (site/*.html, except _*.html) into out_dir."""
     env = Environment(
@@ -64,6 +76,7 @@ def render_pages(site_dir, out_dir, context):
     )
     env.filters["long_date"] = long_date
     env.filters["fixed"] = fixed
+    env.filters["countdown"] = countdown
     env.globals["live_value"] = live_value
     env.globals["build_date"] = BUILD_TIME.date().isoformat()
     for page in sorted(site_dir.glob("*.html")):

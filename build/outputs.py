@@ -76,7 +76,8 @@ def series_json(series):
 def counter_json(basis, unit):
     """A live counter basis (derive.live_trend) for the browser: value = level + rate * years since basis."""
     return {"year": basis["year"], "basis_time": iso(basis["basis_time"]),
-            "level": basis["level"], "rate_per_year": basis["rate"], "unit": unit}
+            "level": basis["level"], "rate_per_year": basis["rate"], "unit": unit,
+            "since": basis["since"]}
 
 
 # -----------------------------------------------------------------------------

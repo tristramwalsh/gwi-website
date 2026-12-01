@@ -127,11 +127,13 @@ def live_trend(series, n_years):
     series (n_years is live_fit_years in site.toml); the counter starts from
     the fitted value at the middle of the last year and grows at the slope.
 
-    Returns a dict: year, basis_time (UTC), level, rate (per year).
+    Returns a dict: year, basis_time (UTC), level, rate (per year), and
+    since (the series' first year, e.g. "Since 1850" for emissions).
     """
     level, rate = linear_fit(series, n_years)
-    year = int(series.dropna().index[-1])
-    return {"year": year, "basis_time": mid_year(year), "level": float(level), "rate": float(rate)}
+    years = series.dropna().index
+    return {"year": int(years[-1]), "basis_time": mid_year(int(years[-1])),
+            "level": float(level), "rate": float(rate), "since": int(years[0])}
 
 
 def non_co2_forcing(erf):

@@ -70,7 +70,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Home: hero (live headline number and Paris bar) and the status line
+   Home: hero (live headline number and Paris bar), KPI row and status line
    --------------------------------------------------------------------------- */
 .hero {
   border-bottom: 1px solid var(--rule);
@@ -223,6 +223,91 @@
     width: min-content;
     white-space: normal;
   }
+}
+
+/* KPI row: four cards, each a link to its section. The 1px gaps between
+   them show the section's rule colour, which draws the dividing lines.
+   Stacked on phones, two by two on mid-size screens, four across on wide
+   ones: never three, which would leave an empty grey cell. */
+.kpis {
+  border-bottom: 1px solid var(--rule);
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: var(--rule);
+}
+@media (min-width: 640px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1200px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 32px 28px;
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.18s ease;
+}
+.kpi:hover,
+.kpi:focus-visible {
+  background: var(--panel);
+  color: var(--text);
+}
+.kpi:focus-visible {
+  outline-offset: -2px;
+}
+.kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.kpi:hover .kpi-label,
+.kpi:focus-visible .kpi-label {
+  color: var(--ink);
+}
+.kpi-go {               /* arrow that slides in on hover */
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.kpi:hover .kpi-go,
+.kpi:focus-visible .kpi-go {
+  opacity: 1;
+  transform: none;
+}
+.kpi-value {
+  margin-top: 14px;
+  font: 400 15px/1.2 var(--font-body);
+  color: var(--muted);
+}
+.kpi-number {
+  margin-right: 4px;
+  font: 400 48px/1 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.kpi-ticker {
+  margin-top: 12px;
+  font: 500 13px/1.5 var(--font-mono);
+  color: var(--text);
+}
+.kpi-context {
+  margin-top: 2px;
+  font: 400 13px/1.5 var(--font-body);
+  color: var(--muted);
 }
 
 /* One quiet line about how the index is updated, with a link to the data */
