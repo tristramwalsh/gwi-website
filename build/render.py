@@ -11,15 +11,18 @@ Templates see these variables (passed in by build.py):
   site_data  the contents of public/data/site_data.json (see outputs.site_data)
   source     the template's own path, e.g. "site/methods.html"
   page       the page's name, e.g. "methods"
-and anything else build.py adds (e.g. website_updated).
+and anything else build.py adds (e.g. website_updated), plus:
+  build_date        the date the site was built, e.g. "2026-12-01"
+  live_value(...)   a live counter's value when the site was built (see below)
 
-Filter: {{ "2026-12-01" | long_date }} gives "1 December 2026".
+Filters: {{ "2026-12-01" | long_date }} gives "1 December 2026";
+         {{ -0.384 | fixed(2) }} gives "−0.38" (as fixed() in format.js).
 
 A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
 """
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
@@ -28,6 +31,26 @@ def long_date(iso):
     """ "2026-12-01" -> "1 December 2026" (dates are written this way on the site)."""
     d = date.fromisoformat(str(iso))
     return f"{d.day} {d:%B %Y}"
+
+
+def fixed(value, decimals):
+    """ 1.3291 -> "1.33"; -0.384 -> "−0.38" (a true minus sign, as on the site)."""
+    text = f"{abs(value):.{decimals}f}"
+    negative = value < 0 and float(text) != 0   # no "−0.00"
+    return ("\u2212" if negative else "") + text
+
+
+# Live counters: the page's JavaScript (static/js/lib/live.js) updates them
+# every frame. The HTML carries their value at the time of the build, so the
+# numbers are there for search engines and before (or without) JavaScript.
+BUILD_TIME = datetime.now(timezone.utc)
+SECONDS_PER_YEAR = 365.25 * 24 * 3600   # as in live.js
+
+
+def live_value(series, basis_time):
+    """level + rate_per_year × years from basis_time to the build (as liveValue() in live.js)."""
+    years = (BUILD_TIME - datetime.fromisoformat(basis_time)).total_seconds() / SECONDS_PER_YEAR
+    return series["level"] + series["rate_per_year"] * years
 
 
 def render_pages(site_dir, out_dir, context):
@@ -40,6 +63,9 @@ def render_pages(site_dir, out_dir, context):
         lstrip_blocks=True,
     )
     env.filters["long_date"] = long_date
+    env.filters["fixed"] = fixed
+    env.globals["live_value"] = live_value
+    env.globals["build_date"] = BUILD_TIME.date().isoformat()
     for page in sorted(site_dir.glob("*.html")):
         if page.name.startswith("_"):
             continue

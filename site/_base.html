@@ -14,8 +14,11 @@
      source       this page's template, e.g. "site/methods.html"
      page         this page's name, e.g. "methods" (underlines its nav link)
      production   true only for the live site's build (GWI_ENV=production)
+     build_date   the date the site was built, e.g. "2026-12-01"
+     live_value(series, basis_time)   a live counter's value at the build
    A misspelt name stops the build with an error.
-   Filter: {{ "2026-12-01" | long_date }} gives "1 December 2026". #}
+   Filters: {{ "2026-12-01" | long_date }} gives "1 December 2026";
+            {{ -0.384 | fixed(2) }} gives "−0.38". #}
 <html lang="en">
 <head>
   <meta charset="utf-8">

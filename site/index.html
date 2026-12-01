@@ -1,11 +1,61 @@
 {% extends "_base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
+{# Values used below. The live numbers are their values when the site was
+   built; from 3.2 the page's JavaScript keeps them up to date. #}
+{% set warming = site_data.live.warming %}
+{% set level = live_value(warming.Ant["50"], warming.basis_time) %}
+{% set low = live_value(warming.Ant["5"], warming.basis_time) %}
+{% set high = live_value(warming.Ant["95"], warming.basis_time) %}
+{% set paris_lower = site.method.paris_limit_lower %}
+{% set paris_upper = site.method.paris_limit_upper %}
+{% set baseline = datasets.gwi.preindustrial | join("–") %}
+{# The Paris bar runs from 0 °C to a little past the upper Paris goal;
+   bar(x) is the position of x °C along it, in % #}
+{% set bar_max = paris_upper * 1.1 %}
+{% macro bar(x) %}{{ "%.2f" | format(x / bar_max * 100) }}%{% endmacro %}
+
+<section class="hero" id="top">
   <div class="container">
-    <p class="label">Placeholder</p>
-    <h1>Home</h1>
-    <p>Placeholder page: built in Phase 3.</p>
-    {# Shows that data reaches the templates; replaced in Phase 3 #}
-    <p>Assessment: {{ datasets.gwi.assessment }} · Data to {{ site_data.year }}</p>
+    <p class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Live estimate · {{ build_date | long_date }}</p>
+
+    <div class="hero-main">
+      <div class="hero-figure">
+        <h1>Human-induced global warming</h1>
+        <p class="hero-number">{{ level | fixed(2) }}<span class="hero-unit">°C</span></p>
+        <p class="hero-detail">
+          <span class="hero-ticker">{{ level | fixed(10) }} °C</span>
+          <span>above {{ baseline }} · 5–95% range {{ low | fixed(2) }}–{{ high | fixed(2) }} °C</span>
+        </p>
+      </div>
+      <div class="hero-intro">
+        <p>An up-to-the-second estimate of how much the world has warmed because of human activity, extrapolated from the latest assessment.</p>
+        <p>The Paris Agreement aims to hold warming well below {{ "%g" | format(paris_upper) }} °C and pursue efforts to limit it to {{ "%g" | format(paris_lower) }} °C.</p>
+      </div>
+    </div>
+
+    {# Paris bar: warming so far (red), its 5–95% range (pale red) and the Paris goals #}
+    <div class="paris-bar" role="img" aria-label="{{ level | fixed(2) }} °C of human-induced warming so far, against the Paris Agreement goals of {{ paris_lower }} °C and {{ paris_upper }} °C">
+      <div class="paris-track">
+        <div class="paris-range" style="left: {{ bar(low) }}; width: {{ bar(high - low) }}"></div>
+        <div class="paris-fill" style="width: {{ bar(level) }}"></div>
+        <div class="paris-mark" style="left: {{ bar(1.0) }}"></div>
+        <div class="paris-mark paris-goal" style="left: {{ bar(paris_lower) }}"></div>
+        <div class="paris-mark paris-goal" style="left: {{ bar(paris_upper) }}"></div>
+      </div>
+      <div class="paris-labels" aria-hidden="true">
+        <span style="left: 0">0 °C</span>
+        <span class="centred" style="left: {{ bar(1.0) }}">1.0 °C</span>
+        <span class="centred paris-goal" style="left: {{ bar(paris_lower) }}">{{ "%.1f" | format(paris_lower) }} °C<br><span>Paris aim</span></span>
+        <span class="centred paris-goal" style="left: {{ bar(paris_upper) }}">{{ "%.1f" | format(paris_upper) }} °C<br><span>Paris limit</span></span>
+      </div>
+    </div>
   </div>
+</section>
+
+{# The KPI row (3.2) goes between the hero and this line #}
+<div class="container status-line">
+  <p>The index is assessed annually by the Indicators of Global Climate Change project, and may receive interim updates from methodological advancements. The live figures extend the latest assessment ({{ datasets.gwi.assessment }}) to the present second.</p>
+  <a href="data.html#downloads">Data and technical details →</a>
+</div>
 {% endblock %}
