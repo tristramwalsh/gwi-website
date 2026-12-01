@@ -12,18 +12,22 @@ Templates see these variables (passed in by build.py):
   source     the template's own path, e.g. "site/methods.html"
   page       the page's name, e.g. "methods"
 and anything else build.py adds (e.g. website_updated), plus:
-  build_date        the date the site was built, e.g. "2026-12-01"
-  live_value(...)   a live counter's value when the site was built (see below)
+  build_date          the date the site was built, e.g. "2026-12-01"
+  live_value(...)     a live counter's value when the site was built (see below)
+  years_until(...)    years from the build until a counter reaches a target
+  year_after_build(n) the calendar year n years after the build
 
-Filters: {{ "2026-12-01" | long_date }} gives "1 December 2026";
-         {{ -0.384 | fixed(2) }} gives "−0.38" (as fixed() in format.js);
-         {{ 5.27 | countdown }} gives "5y 98d 14h 31m 12s" (as countdown() in format.js).
+Filters, each matching the function of the same name in static/js/lib/format.js:
+  {{ "2026-12-01" | long_date }}   "1 December 2026"
+  {{ -0.384 | fixed(2) }}          "−0.38"  (a true minus sign)
+  {{ 2849976199440.4 | grouped }}  "2,849,976,199,440"
+  {{ 5.27 | countdown }}           "5y 98d 14h 49m 12s"
 
 A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
 """
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
@@ -41,6 +45,11 @@ def fixed(value, decimals):
     return ("\u2212" if negative else "") + text
 
 
+def grouped(value):
+    """ A whole number with thousands separators: 2849976199440.4 -> "2,849,976,199,440"."""
+    return f"{round(value):,}".replace("-", "\u2212")
+
+
 # Live counters: the page's JavaScript (static/js/lib/live.js) updates them
 # every frame. The HTML carries their value at the time of the build, so the
 # numbers are there for search engines and before (or without) JavaScript.
@@ -52,6 +61,20 @@ def live_value(series, basis_time):
     """level + rate_per_year × years from basis_time to the build (as liveValue() in live.js)."""
     years = (BUILD_TIME - datetime.fromisoformat(basis_time)).total_seconds() / SECONDS_PER_YEAR
     return series["level"] + series["rate_per_year"] * years
+
+
+def years_until(target, series, basis_time):
+    """Years from the build until series reaches target at its current rate;
+    zero if already reached or not rising (as yearsUntil() in live.js)."""
+    remaining = target - live_value(series, basis_time)
+    if remaining <= 0 or series["rate_per_year"] <= 0:
+        return 0
+    return remaining / series["rate_per_year"]
+
+
+def year_after_build(years):
+    """The calendar year `years` after the build, e.g. when 1.5 °C is reached."""
+    return (BUILD_TIME + timedelta(seconds=years * SECONDS_PER_YEAR)).year
 
 
 def countdown(years):
@@ -76,8 +99,11 @@ def render_pages(site_dir, out_dir, context):
     )
     env.filters["long_date"] = long_date
     env.filters["fixed"] = fixed
+    env.filters["grouped"] = grouped
     env.filters["countdown"] = countdown
     env.globals["live_value"] = live_value
+    env.globals["years_until"] = years_until
+    env.globals["year_after_build"] = year_after_build
     env.globals["build_date"] = BUILD_TIME.date().isoformat()
     for page in sorted(site_dir.glob("*.html")):
         if page.name.startswith("_"):

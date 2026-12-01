@@ -8,6 +8,8 @@
  *   import { fixed, signed, grouped, longDate, countdown } from "../lib/format.js";
  */
 
+import { SECONDS_PER_YEAR } from "./live.js";
+
 const MINUS = "−";   // "−"
 
 /** 1.3291 -> "1.33";  -0.384 -> "−0.38" (decimals = 2). */
@@ -38,19 +40,18 @@ export function longDate(date) {
 }
 
 /**
- * A number of seconds as a countdown: 182000000 -> "5y 280d 05h 33m 20s".
+ * A number of years as a countdown: 5.77 -> "5y 281d 05h 31m 12s".
  * Years are average years of 365.25 days, as in live.js, so the days figure
  * can differ from a calendar count by up to a day. Negative values show as zero.
  */
-export function countdown(seconds) {
-  const YEAR = 365.25 * 86400;
-  let left = Math.max(0, Math.floor(seconds));
-  const years = Math.floor(left / YEAR);
-  left -= Math.floor(years * YEAR);
+export function countdown(years) {
+  let left = Math.max(0, Math.floor(years * SECONDS_PER_YEAR));   // seconds
+  const wholeYears = Math.floor(left / SECONDS_PER_YEAR);
+  left -= Math.floor(wholeYears * SECONDS_PER_YEAR);
   const days = Math.floor(left / 86400);
   left -= days * 86400;
   const two = (n) => String(n).padStart(2, "0");
   const hours = Math.floor(left / 3600);
   const minutes = Math.floor((left % 3600) / 60);
-  return `${years}y ${days}d ${two(hours)}h ${two(minutes)}m ${two(left % 60)}s`;
+  return `${wholeYears}y ${days}d ${two(hours)}h ${two(minutes)}m ${two(left % 60)}s`;
 }

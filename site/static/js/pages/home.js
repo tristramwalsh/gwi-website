@@ -12,7 +12,7 @@
  */
 
 import { fixed, grouped, longDate, countdown } from "../lib/format.js";
-import { liveValue, secondsUntil, everyFrame } from "../lib/live.js";
+import { liveValue, yearsUntil, everyFrame, SECONDS_PER_YEAR } from "../lib/live.js";
 
 const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
   document.getElementById("live-data").textContent,
@@ -21,7 +21,6 @@ const warming = live.warming;
 const emissions = live.co2_emissions;
 const forcing = live.non_co2_forcing;
 
-const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 const CARBON_PER_CO2 = 12 / 44;   // tonnes of carbon in a tonne of CO₂
 
 // Set an element's text (or width) only when it changes, to save the browser work
@@ -64,8 +63,8 @@ everyFrame((now) => {
   setText("forcing-ticker", fixed(netForcing, 9));
 
   // Time until the lower Paris goal, at the current rate
-  const seconds = secondsUntil(parisLower, warming.Ant["50"], warming.basis_time, now);
-  setText("years-left", fixed(seconds / SECONDS_PER_YEAR, 2));
-  setText("countdown", countdown(seconds));
-  setText("year-reached", String(new Date(now + seconds * 1000).getFullYear()));
+  const years = yearsUntil(parisLower, warming.Ant["50"], warming.basis_time, now);
+  setText("years-left", fixed(years, 2));
+  setText("countdown", countdown(years));
+  setText("year-reached", String(new Date(now + years * SECONDS_PER_YEAR * 1000).getFullYear()));
 });

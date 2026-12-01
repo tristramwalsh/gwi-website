@@ -14,14 +14,14 @@
  * year as 365.25 days, the average length with leap years included (the
  * calendar's exact average, 365.2425 days, differs by 0.002%).
  *
- *   import { liveValue, secondsUntil, everyFrame } from "../lib/live.js";
+ *   import { liveValue, yearsUntil, everyFrame } from "../lib/live.js";
  *   const w = data.live.warming;
  *   everyFrame((now) => {
  *     el.textContent = fixed(liveValue(w.Ant["50"], w.basis_time, now), 2);
  *   });
  */
 
-const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
+export const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 
 /** Years (with fractions) from basisTime, an ISO date-time text, to now (ms). */
 export function yearsSince(basisTime, now = Date.now()) {
@@ -34,13 +34,13 @@ export function liveValue(series, basisTime, now = Date.now()) {
 }
 
 /**
- * Seconds until a series reaches target at its current rate (e.g. time until
+ * Years until a series reaches target at its current rate (e.g. time until
  * 1.5 °C). Zero once it has been reached, or if the series isn't rising.
  */
-export function secondsUntil(target, series, basisTime, now = Date.now()) {
+export function yearsUntil(target, series, basisTime, now = Date.now()) {
   const remaining = target - liveValue(series, basisTime, now);
   if (remaining <= 0 || series.rate_per_year <= 0) return 0;
-  return (remaining / series.rate_per_year) * SECONDS_PER_YEAR;
+  return remaining / series.rate_per_year;
 }
 
 /**

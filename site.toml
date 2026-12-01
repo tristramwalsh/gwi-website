@@ -55,6 +55,9 @@ url = "https://github.com/tristramwalsh/global-warming-index"
 # hero's Paris bar. The lower one is also used for "Time until 1.5 °C".
 paris_limit_lower = 1.5   # "pursuing efforts to limit the temperature increase to 1.5 °C"
 paris_limit_upper = 2.0   # "well below 2 °C"
+# Right-hand end of the hero's Paris bar (°C), which starts at 0 °C. A display
+# choice: a little past the upper goal, so its mark and label have room.
+paris_bar_max = 2.2
 # Live CO2 and non-CO2 forcing counters: linear fit over this many final years
 # of each record (also used to extend emissions to the latest warming year).
 live_fit_years = 10
