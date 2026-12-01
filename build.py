@@ -24,6 +24,8 @@ rebuild after changing templates or data.
 """
 
 import shutil
+import subprocess
+from datetime import date
 
 from build.checks import run_checks
 from build.load import ROOT, load_inputs
@@ -33,6 +35,20 @@ from build.render import render_pages
 DATA_DIR = ROOT / "data"     # input data
 SITE_DIR = ROOT / "site"     # page templates and static files
 OUT_DIR = ROOT / "public"    # the built site
+
+
+def last_commit_date():
+    """Date of the latest git commit, "YYYY-MM-DD", shown as "Website last updated".
+
+    Unlike the build date, it only changes when something is actually
+    changed. Falls back to today if git isn't available.
+    """
+    try:
+        result = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=ROOT,
+                                capture_output=True, text=True, check=True)
+        return result.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return date.today().isoformat()
 
 
 def main():
@@ -47,7 +63,8 @@ def main():
     site_data = write_outputs(inputs, OUT_DIR, DATA_DIR)
 
     # The names the page templates can use (see the table in site/_base.html)
-    context = {"site": inputs.site, "datasets": inputs.datasets, "site_data": site_data}
+    context = {"site": inputs.site, "datasets": inputs.datasets, "site_data": site_data,
+               "website_updated": last_commit_date()}
     render_pages(SITE_DIR, OUT_DIR, context)
     print(f"Built the site in {OUT_DIR.relative_to(ROOT)}/")
 

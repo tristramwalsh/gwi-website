@@ -1,0 +1,14 @@
+{% extends "_base.html" %}
+{% block head_extra %}
+  {# Hosts show this page for any missing address, however deep (e.g.
+     /old/page.html), so relative links must start from the site root. #}
+  <base href="/">
+{% endblock %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+  <div class="container not-found">
+    <p class="label">404</p>
+    <h1>Page not found</h1>
+    <p>That page doesn't exist, or has moved. Try the <a href="index.html">latest Global Warming Index</a>, the <a href="methods.html">methods</a> or the <a href="data.html">data</a>.</p>
+  </div>
+{% endblock %}

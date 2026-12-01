@@ -1,0 +1,165 @@
+/*
+ * components.css — styles for the parts that make up pages.
+ *
+ * One section per component, in the order they appear on a page. Uses only
+ * the names defined in tokens.css.
+ */
+
+/* ---------------------------------------------------------------------------
+   Header: ECI/Oxford logo and site name, primary navigation
+   --------------------------------------------------------------------------- */
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+}
+.site-header .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+
+/* The ECI/Oxford logo, then the site name, with a thin divider between */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.site-name {
+  color: var(--ink);
+  font: 600 17px/1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.site-name:hover {
+  color: var(--ink);
+}
+.header-logo {
+  display: block;
+  padding-right: 16px;
+  border-right: 1px solid var(--rule);
+}
+.header-logo img {
+  height: 36px;
+  width: auto;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 12px;
+  font: 500 14px/1 var(--font-body);
+  color: var(--text);
+}
+.site-header nav a:hover,
+.site-header nav a[aria-current="page"] {
+  color: var(--ink);
+}
+/* The current page is underlined */
+.site-header nav a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   Footer (dark in both light and dark mode)
+   --------------------------------------------------------------------------- */
+.site-footer {
+  background: var(--footer-bg);
+  color: var(--footer-text);
+}
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 48px;
+  padding-top: 64px;
+  padding-bottom: 40px;
+}
+
+.footer-brand {
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+.footer-brand .site-name {
+  color: var(--footer-strong);
+}
+.footer-brand p {
+  margin: 20px 0 0;
+  font: 400 14px/1.6 var(--font-body);
+}
+.footer-brand p a {
+  color: var(--footer-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-logo {
+  display: inline-block;
+  margin-top: 24px;
+}
+.footer-logo img {
+  height: 48px;
+  width: auto;
+}
+
+.footer-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 56px;
+  font: 400 14px/1.9 var(--font-body);
+}
+.footer-columns a,
+.footer-columns span {
+  display: block;
+}
+.footer-columns a {
+  color: var(--footer-link);
+}
+.footer-columns a:hover {
+  color: var(--footer-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-heading {
+  margin-bottom: 12px;
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--footer-heading);
+}
+
+/* Bottom bar: licence and last-updated dates */
+.footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 20px;
+  padding-bottom: 32px;
+  border-top: 1px solid var(--footer-rule);
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--footer-heading);
+}
+
+/* ---------------------------------------------------------------------------
+   404 page
+   --------------------------------------------------------------------------- */
+.not-found {
+  padding-top: 96px;
+  padding-bottom: 120px;
+}
+.not-found p:not(.label) {
+  max-width: 560px;
+}
+.not-found a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

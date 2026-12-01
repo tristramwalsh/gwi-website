@@ -1,0 +1,27 @@
+{# Header, shared by every page (included from _base.html): the ECI/Oxford logo
+   and site name on the left, navigation on the right. The current
+   page's nav link is underlined, using the page variable. #}
+{% set nav = [
+  ("index", "index.html", "Indicators"),
+  ("explorer", "explorer.html", "Explorer"),
+  ("methods", "methods.html", "Methods"),
+  ("data", "data.html#downloads", "Data"),
+] %}
+<header class="site-header">
+  <div class="container">
+    <div class="header-brand">
+      <a class="header-logo" href="{{ site.organisation.url }}">
+        <img src="static/img/eci-oxford-mark.png" alt="{{ site.organisation.name }}" width="78" height="36">
+      </a>
+      <a class="site-name" href="index.html">{{ site.site.name }}</a>
+    </div>
+    <nav aria-label="Primary">
+      {% for name, href, label in nav %}
+      {# Data gets a small download-arrow icon after its label #}
+      <a href="{{ href }}"{% if page == name %} aria-current="page"{% endif %}>{{ label }}
+        {%- if name == "data" %}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif -%}
+      </a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>

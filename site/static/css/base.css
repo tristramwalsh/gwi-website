@@ -18,6 +18,13 @@ body {
   font: 400 16px/1.6 var(--font-body);
   font-variant-numeric: tabular-nums;   /* digits line up in tables and counters */
   -webkit-font-smoothing: antialiased;
+  /* Keep the footer at the bottom of the window on short pages */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+main {
+  flex: 1;
 }
 
 img,
@@ -69,6 +76,14 @@ h2 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Keep a phrase on one line, e.g. an institution's name (not on phones,
+   where it may be wider than the screen) */
+@media (min-width: 640px) {
+  .nowrap {
+    white-space: nowrap;
+  }
 }
 
 /* Visible keyboard focus */

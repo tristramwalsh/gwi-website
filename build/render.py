@@ -10,12 +10,24 @@ Templates see these variables (passed in by build.py):
   datasets   data/datasets.toml
   site_data  the contents of public/data/site_data.json (see outputs.site_data)
   source     the template's own path, e.g. "site/methods.html"
+  page       the page's name, e.g. "methods"
+and anything else build.py adds (e.g. website_updated).
+
+Filter: {{ "2026-12-01" | long_date }} gives "1 December 2026".
 
 A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
 """
 
+from datetime import date
+
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+
+
+def long_date(iso):
+    """ "2026-12-01" -> "1 December 2026" (dates are written this way on the site)."""
+    d = date.fromisoformat(str(iso))
+    return f"{d.day} {d:%B %Y}"
 
 
 def render_pages(site_dir, out_dir, context):
@@ -27,9 +39,10 @@ def render_pages(site_dir, out_dir, context):
         trim_blocks=True,                 # keep the generated HTML tidy
         lstrip_blocks=True,
     )
+    env.filters["long_date"] = long_date
     for page in sorted(site_dir.glob("*.html")):
         if page.name.startswith("_"):
             continue
         source = f"{site_dir.name}/{page.name}"
-        html = env.get_template(page.name).render(context, source=source)
+        html = env.get_template(page.name).render(context, source=source, page=page.stem)
         (out_dir / page.name).write_text(html, encoding="utf-8")

@@ -1,0 +1,43 @@
+{# Footer, shared by every page (included from _base.html). Dark in both
+   light and dark mode. The licence line and data date appear once they are
+   filled in (site.toml [licence], data/datasets.toml [gwi] released). #}
+<footer class="site-footer">
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <a class="site-name" href="index.html">{{ site.site.name }}</a>
+      <p>Run by researchers at the <a href="{{ site.organisation.url }}"><span class="nowrap">{{ site.organisation.name }}</span></a>.</p>
+      <a class="footer-logo" href="{{ site.organisation.url }}">
+        <img src="static/img/eci-oxford-mark.png" alt="{{ site.organisation.name }}" width="104" height="48">
+      </a>
+    </div>
+    <div class="footer-columns">
+      <div>
+        <div class="footer-heading">Indicators</div>
+        <a href="index.html#level">Level of warming</a>
+        <a href="index.html#rate">Rate of warming</a>
+        <a href="index.html#causes">Causes of warming</a>
+        <a href="explorer.html">Explore components</a>
+      </div>
+      <div>
+        <div class="footer-heading">About</div>
+        <a href="methods.html">Methods</a>
+        <a href="data.html#downloads">Downloads</a>
+        <a href="data.html#cite">How to cite</a>
+        <a href="data.html#about">Team</a>
+        <a href="data.html#custom">Custom analyses</a>
+      </div>
+      <div>
+        <div class="footer-heading">Design</div>
+        <span>Tristram Walsh</span>
+        <span>Myles Allen</span>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bar">
+    <span>{% if site.licence.data %}Data licence: {{ site.licence.data }}{% endif %}</span>
+    <span>
+      {% if datasets.gwi.released %}Data last updated: {{ datasets.gwi.released | long_date }} · {% endif %}
+      Website last updated: {{ website_updated | long_date }}
+    </span>
+  </div>
+</footer>
