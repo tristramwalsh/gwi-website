@@ -352,6 +352,15 @@
 .section-title {
   max-width: 720px;
 }
+/* Wide screens: the same columns as .chart-with-legend, so the headline
+   figure lines up with the legend below it */
+@media (min-width: 1100px) {
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+  }
+}
 .section-number {
   margin: 0;
   font: 500 12px/1 var(--font-mono);
@@ -475,11 +484,12 @@
 .legend {
   padding-top: 32px;
 }
-.legend-head {
+.legend-head {                /* the same height as .chart-toolbar beside it, so the
+                                labels line up and the rule sits level with the chart's top */
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: 12px;
+  align-items: center;
+  min-height: var(--touch);
   border-bottom: 1px solid var(--ink);
 }
 .legend-row {
