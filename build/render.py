@@ -20,6 +20,7 @@ and anything else build.py adds (e.g. website_updated), plus:
 Filters, each matching the function of the same name in static/js/lib/format.js:
   {{ "2026-12-01" | long_date }}   "1 December 2026"
   {{ -0.384 | fixed(2) }}          "−0.38"  (a true minus sign)
+  {{ 0.063 | signed(2) }}          "+0.06"  (where values of both signs sit together)
   {{ 2849976199440.4 | grouped }}  "2,849,976,199,440"
   {{ 5.27 | countdown }}           "5y 98d 14h 49m 12s"
 
@@ -43,6 +44,12 @@ def fixed(value, decimals):
     text = f"{abs(value):.{decimals}f}"
     negative = value < 0 and float(text) != 0   # no "−0.00"
     return ("\u2212" if negative else "") + text
+
+
+def signed(value, decimals):
+    """ As fixed(), but positive values get a "+": 0.063 -> "+0.06"."""
+    text = fixed(value, decimals)
+    return text if text.startswith("\u2212") or float(text) == 0 else "+" + text
 
 
 def grouped(value):
@@ -99,6 +106,7 @@ def render_pages(site_dir, out_dir, context):
     )
     env.filters["long_date"] = long_date
     env.filters["fixed"] = fixed
+    env.filters["signed"] = signed
     env.filters["grouped"] = grouped
     env.filters["countdown"] = countdown
     env.globals["live_value"] = live_value

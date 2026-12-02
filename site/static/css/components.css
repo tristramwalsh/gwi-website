@@ -409,6 +409,197 @@
   color: var(--muted);
 }
 
+/* A chart with its legend:
+   - wide screens: the legend in a column beside the chart;
+   - mid-size screens: the legend below, full width, its rows in two columns
+     (so it doesn't leave an empty area beside a tall, narrow legend);
+   - phones: the legend below, one row under another. */
+.chart-with-legend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* 0, not auto: the chart scrolls inside its box instead of widening the page */
+  gap: 0 48px;
+}
+@media (min-width: 1100px) {
+  .chart-with-legend {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .chart-with-legend .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;   /* header, then 3 rows per column */
+    grid-auto-flow: column;                    /* fill down, then across, keeping the list order */
+    column-gap: 48px;
+    align-items: start;
+  }
+  .chart-with-legend .legend-head {
+    grid-column: 1 / -1;   /* the header spans both columns */
+  }
+}
+
+/* Chart legend: one row per series, each a checkbox (drawn as a coloured
+   tick box, or the observed dot and whisker) with name, short description
+   and value, plus a button that opens a longer explanation */
+.legend {
+  padding-top: 32px;
+}
+.legend-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.legend-row {
+  border-bottom: 1px solid var(--rule);
+}
+.legend-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.legend-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.legend-name {
+  display: block;
+  font: 600 14px/1.35 var(--font-body);
+  color: var(--ink);
+}
+.legend-toggle:hover .legend-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border);
+}
+.legend-short {
+  display: block;
+  margin-top: 2px;
+  font: 400 13px/1.45 var(--font-body);
+  color: var(--muted);
+}
+.legend-value {
+  flex: none;
+  font: 500 18px/1 var(--font-display);
+  color: var(--ink);
+}
+.legend-highlight .legend-value {   /* e.g. the human-induced value, in red */
+  color: var(--series);
+}
+/* A series switched off: grey name and value */
+.legend-toggle input:not(:checked) ~ .legend-text .legend-name {
+  color: var(--muted);
+}
+.legend-toggle input:not(:checked) ~ .legend-value {
+  color: var(--faint);
+}
+
+/* The symbol: off = outline only; on = filled in the series colour */
+.legend-symbol {
+  flex: none;
+  overflow: visible;
+}
+.legend-box rect {
+  fill: var(--bg);
+  stroke: var(--axis);
+  stroke-width: 1.5px;
+}
+.legend-box path {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.legend-toggle input:checked + .legend-box rect {
+  fill: var(--series);
+  stroke: var(--series);
+}
+.legend-toggle input:checked + .legend-box path {
+  opacity: 1;
+}
+.legend-observed path,
+.legend-observed circle {
+  fill: var(--bg);
+  stroke: var(--axis);
+  stroke-width: 1.5px;
+}
+.legend-toggle input:checked + .legend-observed path,
+.legend-toggle input:checked + .legend-observed circle {
+  fill: var(--series);
+  stroke: var(--series);
+}
+.legend-toggle input:focus-visible + .legend-symbol {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The "more" button (a chevron that turns over when open) and the explanation */
+.legend-more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.legend-more:hover {
+  background: var(--rule2);
+}
+.legend-more svg {
+  transition: transform 0.18s ease;
+}
+.legend-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.legend-about {
+  padding: 0 40px 16px 30px;
+}
+.legend-about p {
+  margin: 0;
+  font: 400 14px/1.6 var(--font-body);
+  color: var(--text);
+}
+.legend-about .legend-range {
+  margin-top: 10px;
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--muted);
+}
+.legend-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 12px;
+}
+.legend-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 14px/1 var(--font-body);
+  color: var(--text);
+}
+.legend-links a:first-child {
+  color: var(--ink);
+}
+
 /* ---------------------------------------------------------------------------
    Footer (dark in both light and dark mode)
    --------------------------------------------------------------------------- */

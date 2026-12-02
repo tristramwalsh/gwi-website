@@ -264,6 +264,20 @@ export function bindLegend(legend, chart, onChange) {
   }
 }
 
+/**
+ * Make a legend's "more" buttons open and close their explanations:
+ *   <button aria-expanded="false" aria-controls="about-ant">   opens #about-ant
+ */
+export function bindExplainers(legend) {
+  for (const button of legend.querySelectorAll("button[aria-controls]")) {
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
+    });
+  }
+}
+
 /** Fill the legend's values: setLegendValues(legend, { ant: "+1.33", nat: "+0.02" }). */
 export function setLegendValues(legend, values) {
   for (const [series, text] of Object.entries(values)) {

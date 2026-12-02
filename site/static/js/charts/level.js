@@ -5,18 +5,16 @@
  *   - observed annual temperatures: dots, with 5–95% whiskers   (series "obs")
  *   - human-induced warming: line and 5–95% band, red            (series "ant")
  *   - natural warming: line and band, blue                       (series "nat")
- *   - total forced warming: line and band, ink; hidden at first  (series "tot")
- *   - internal variability: bars from zero, purple; hidden at first (series "res")
+ *   - total forced warming: line and band, ink                   (series "tot")
+ *   - internal variability: bars from zero, purple               (series "res")
  *   - a dashed line at the lower Paris goal (1.5 °C; the y axis labels it)
  *
  * All values are °C relative to the pre-industrial baseline. Series named
- * here can be shown and hidden with chart.show(), e.g. by the legend.
+ * here can be shown and hidden with chart.show(); the page's legend does
+ * this, and its unticked boxes set which series start hidden.
  */
 
 import { d3, createChart, svgElement, yAxis, xAxis, band, line, dots, whiskers } from "../lib/chart-kit.js";
-
-// Series switched off when the page opens (the legend can switch them on)
-const HIDDEN_AT_FIRST = ["tot", "res"];
 
 /**
  * Draw the chart into container (an empty element) and return it.
@@ -72,6 +70,5 @@ export function drawLevelChart(container, data, parisLower) {
     svgElement(plot, "line", { class: "goal-line", x1: 0, x2: width, y1: goal, y2: goal });
   });
 
-  for (const series of HIDDEN_AT_FIRST) chart.show(series, false);
   return chart;
 }

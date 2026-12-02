@@ -30,6 +30,38 @@
 {% set reached = year_after_build(years_left) %}
 {# The small arrow at the top right of each KPI card #}
 {% macro arrow() %}<svg class="kpi-go" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endmacro %}
+{# One row of a chart legend (§01): a checkbox that shows or hides the
+   series, its name, a short description and its value in the latest year,
+   then a button that opens the longer explanation (the text inside the
+   {% call %}) with the 5–95% range. values holds the series by percentile.
+   kind="observed" draws a dot-and-whisker symbol instead of a tick box;
+   highlight=true shows the value in the series colour. #}
+{% macro legend_row(series, name, short, values, color, checked=true, kind="box", highlight=false) %}
+<div class="legend-row{% if highlight %} legend-highlight{% endif %}" style="--series: {{ color }}">
+  <div class="legend-line">
+    <label class="legend-toggle">
+      <input class="visually-hidden" type="checkbox" data-series="{{ series }}"{% if checked %} checked{% endif %}>
+      {% if kind == "observed" %}
+      <svg class="legend-symbol legend-observed" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 0v18"/><circle cx="9" cy="9" r="4.75"/></svg>
+      {% else %}
+      <svg class="legend-symbol legend-box" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="0.75" y="0.75" width="16.5" height="16.5" rx="4"/><path d="M5.5 9.2 8 11.5l4.5-5"/></svg>
+      {% endif %}
+      <span class="legend-text">
+        <span class="legend-name">{{ name }}</span>
+        <span class="legend-short">{{ short }}</span>
+      </span>
+      <span class="legend-value" data-value="{{ series }}">{{ values["50"][-1] | signed(2) }}</span>
+    </label>
+    <button class="legend-more" type="button" aria-expanded="false" aria-controls="about-{{ series }}" aria-label="More about {{ name }}">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="legend-about" id="about-{{ series }}" hidden>
+    <p>{{ caller() }}</p>
+    <p class="legend-range" data-range="{{ series }}">5–95% range {{ values["5"][-1] | signed(2) }} to {{ values["95"][-1] | signed(2) }} °C</p>
+  </div>
+</div>
+{% endmacro %}
 {% macro bar(x) %}{{ "%.2f" | format(x / bar_max * 100) }}%{% endmacro %}
 
 {% block content %}
@@ -121,14 +153,48 @@
     </div>
   </div>
 
-  <figure class="chart-figure">
-    <p class="chart-units">°C relative to {{ baseline }}</p>
-    <div class="chart-scroll" id="level-chart"></div>
-    <figcaption class="chart-caption">
-      <span>Shading: 5–95% range. Dots: observed annual mean temperature, with uncertainty.</span>
-      <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
-    </figcaption>
-  </figure>
+  {% set gwi = site_data.series.gwi_annual["values"] %}
+  {% set obs = site_data.series.obs_annual["values"].Obs %}
+  {# The warmest observed year, and internal variability's part in it #}
+  {% set warmest = obs["50"].index(obs["50"] | max) %}
+  <div class="chart-with-legend">
+    <figure class="chart-figure">
+      <p class="chart-units">°C relative to {{ baseline }}</p>
+      <div class="chart-scroll" id="level-chart"></div>
+      <figcaption class="chart-caption">
+        <span>Shading: 5–95% range. Dots: observed annual mean temperature, with uncertainty.</span>
+        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+      </figcaption>
+    </figure>
+
+    {# Ticking a box shows that series on the chart (static/js/lib/chart-kit.js,
+       bindLegend); unticked boxes start hidden #}
+    <aside class="legend" id="level-legend" aria-label="Chart components">
+      <div class="legend-head label">
+        <span>Components</span>
+        <span><span data-legend-year>{{ site_data.series.gwi_annual.index[-1] }}</span>, °C</span>
+      </div>
+      {% call legend_row("obs", "Observed", "What thermometers record: the sum of everything below.", obs, "var(--c-observed)", kind="observed") %}
+        Annual global mean surface temperature, relative to {{ baseline }}, from a {{ "{:,}".format(datasets.ensemble.observation_members) }}-member ensemble of observational estimates{% if datasets.observations.name %} ({{ datasets.observations.name }}){% endif %}. Observed warming is the combination of all the components: human-induced and natural warming, plus internal variability. Error bars show the observational uncertainty for each year.
+      {% endcall %}
+      {% call legend_row("ant", "Human-induced", "Greenhouse gases, aerosols and other human activity.", gwi.Ant, "var(--c-human)", highlight=true) %}
+        Warming caused by fossil fuel burning, other pollution and land-use change. This is the Global Warming Index, and it closely follows the long-term rise in observed temperature.
+      {% endcall %}
+      {% call legend_row("nat", "Natural", "Changes in solar output and volcanic eruptions.", gwi.Nat, "var(--c-natural)") %}
+        Large eruptions such as Krakatoa (1883) and Pinatubo (1991) cause short-lived cooling, and solar output varies over an 11-year cycle. Neither can explain the long-term warming.
+      {% endcall %}
+      {% call legend_row("tot", "Total forced", "Human-induced plus natural: the forced signal.", gwi.Tot, "var(--c-total)", checked=false) %}
+        The total warming expected from every driver together. Comparing it with observations is the core of the attribution method. What remains is internal variability.
+      {% endcall %}
+      {% call legend_row("res", "Internal variability", "Year-to-year noise, such as El Niño and La Niña.", gwi.Res, "var(--c-variability)", checked=false) %}
+        Observations minus total forced warming. It does not drive the long-term trend, but explains why single years can stand out: in {{ site_data.series.obs_annual.index[warmest] }}, the warmest year on record, it added about {{ gwi.Res["50"][warmest] | signed(2) }} °C.
+      {% endcall %}
+      <div class="legend-links">
+        <a href="explorer.html">Explore every component →</a>
+        <a href="methods.html#attribution">How attribution works →</a>
+      </div>
+    </aside>
+  </div>
 </section>
 {% endblock %}
 
