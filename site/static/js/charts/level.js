@@ -19,7 +19,7 @@
 
 import {
   d3, createChart, svgElement, yAxis, xAxis, band, line, dots, whiskers,
-  crosshair, bindLegend, setLegendValues, SERIES_COLOR as COLOR,
+  endDot, crosshair, bindLegend, setLegendValues, SERIES_COLOR as COLOR,
 } from "../lib/chart-kit.js";
 import { signed } from "../lib/format.js";
 
@@ -78,15 +78,8 @@ export function drawLevelChart(container, legend, data, parisLower) {
     line(plot, x, y, years, tot["50"], { series: "tot", color: COLOR.tot, width: 1.75 });
     line(plot, x, y, years, ant["50"], { series: "ant", color: COLOR.ant, width: 3 });
 
-    // Red dot at the end of the human-induced line (hidden while hovering)
-    svgElement(plot, "circle", {
-      class: "hide-on-hover",
-      cx: x(years[latest]),
-      cy: y(ant["50"][latest]),
-      r: 6,
-      "data-series": "ant",
-      style: `fill: ${COLOR.ant}; stroke: var(--bg); stroke-width: 3px`,
-    });
+    // Red dot at the end of the human-induced line
+    endDot(plot, x, y, years[latest], ant["50"][latest], { series: "ant", color: COLOR.ant });
 
     // The lower Paris goal (labelled by the y axis)
     const goal = y(parisLower);

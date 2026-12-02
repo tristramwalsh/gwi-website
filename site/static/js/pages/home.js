@@ -17,6 +17,7 @@ import { loadSiteData } from "../lib/data.js";
 import { bindExplainers, bindViews } from "../lib/chart-kit.js";
 import { drawLevelChart } from "../charts/level.js";
 import { drawRateChart } from "../charts/rate.js";
+import { drawCausesChart } from "../charts/causes.js";
 
 const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
   document.getElementById("live-data").textContent,
@@ -87,4 +88,5 @@ bindViews(document.getElementById("causes-views"));
 loadSiteData().then((data) => {
   drawLevelChart(document.getElementById("level-chart"), levelLegend, data, parisLower);
   drawRateChart(document.getElementById("rate-chart"), rateLegend, data);
+  drawCausesChart(document.getElementById("causes-chart"), document.getElementById("causes-chips"), data);
 });

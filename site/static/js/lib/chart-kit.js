@@ -163,7 +163,7 @@ export function xAxis(plot, x, height, { every } = {}) {
 const present = (value) => value !== null && !Number.isNaN(value);
 
 /** A line through values (one per year). */
-export function line(plot, x, y, years, values, { series, color, width = 2 } = {}) {
+export function line(plot, x, y, years, values, { series, color, width = 2, opacity = 1 } = {}) {
   const path = d3.line()
     .defined(present)
     .x((_, i) => x(years[i]))
@@ -172,7 +172,7 @@ export function line(plot, x, y, years, values, { series, color, width = 2 } = {
     class: "series-line",
     d: path(values),
     "data-series": series,
-    style: `stroke: ${color}; stroke-width: ${width}px`,
+    style: `stroke: ${color}; stroke-width: ${width}px; stroke-opacity: ${opacity}`,
   });
 }
 
@@ -188,6 +188,21 @@ export function band(plot, x, y, years, low, high, { series, color, opacity = 0.
     d: path(years),
     "data-series": series,
     style: `fill: ${color}; fill-opacity: ${opacity}`,
+  });
+}
+
+/**
+ * The large dot marking the latest value at the end of a line. It shrinks
+ * away while the hover readout is showing ("hide-on-hover", components.css).
+ */
+export function endDot(plot, x, y, year, value, { series, color } = {}) {
+  return svgElement(plot, "circle", {
+    class: "hide-on-hover",
+    cx: x(year),
+    cy: y(value),
+    r: 6,
+    "data-series": series,
+    style: `fill: ${color}; stroke: var(--bg); stroke-width: 3px`,
   });
 }
 

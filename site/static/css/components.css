@@ -667,6 +667,48 @@
 }
 
 /* Questions under a chart: each opens to show its answer (<details>) */
+/* Value chips above a chart (Home §03 over time): a swatch, a name and the
+   value in the year shown */
+.chips {
+  margin-top: 8px;
+}
+.chips-head {
+  margin: 0 0 6px;
+}
+.chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 14px/1.4 var(--font-body);
+  color: var(--ink);
+}
+.chip-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+.chip-line {                      /* the net line */
+  height: 3px;
+  border-radius: 0;
+  background: var(--c-human);
+}
+.chip-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.chip-net .chip-value {
+  color: var(--c-human);
+}
+
 /* Horizontal bar chart (Home §03 aggregates): a table, one row per bar.
    The build sets each bar's left and width in %, and --zero, the position
    of the zero line */
@@ -1076,12 +1118,16 @@
   transform: scale(1);
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);   /* overshoot, then settle */
 }
-/* Elements to hide while the readout is showing, e.g. §01's end-point dot */
+/* Elements to hide while the readout is showing, e.g. the end-point dots:
+   they shrink away and pop back like the hover dots */
 .chart .hide-on-hover {
-  transition: opacity 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .chart.hovering .hide-on-hover {
-  opacity: 0;
+  transform: scale(0);
+  transition: transform 0.25s ease-in;
 }
 .chart .hover-target {
   fill: transparent;

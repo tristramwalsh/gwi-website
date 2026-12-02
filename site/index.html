@@ -34,6 +34,13 @@
 {% set reached = year_after_build(years_left) %}
 {# The small arrow at the top right of each KPI card #}
 {% macro arrow() %}<svg class="kpi-go" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endmacro %}
+{# A chart's units, and the link to its data (the PNG button joins it in Phase 8) #}
+{% macro chart_toolbar(units) %}
+<div class="chart-toolbar">
+  <p class="chart-units">{{ units }}</p>
+  <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
+</div>
+{% endmacro %}
 {% macro bar(x) %}{{ "%.2f" | format(x / bar_max * 100) }}%{% endmacro %}
 
 {% block content %}
@@ -134,11 +141,7 @@
   {% set warmest = obs["50"].index(obs["50"] | max) %}
   <div class="chart-with-legend">
     <figure class="chart-figure">
-      <div class="chart-toolbar">
-        <p class="chart-units">°C relative to {{ baseline }}</p>
-        {# The PNG button joins this link in Phase 8 #}
-        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
-      </div>
+      {{ chart_toolbar("°C relative to " ~ baseline) }}
       <div class="chart-scroll" id="level-chart"></div>
       <figcaption class="chart-caption">
         <span>Lines and shading: attributed warming, with 5–95% uncertainty. Dots: observed annual mean temperature, with 5–95% uncertainty.</span>
@@ -226,11 +229,7 @@
 
   <div class="chart-with-legend">
     <figure class="chart-figure">
-      <div class="chart-toolbar">
-        <p class="chart-units">°C per decade, plotted at the final year of each decade</p>
-        {# The PNG button joins this link in Phase 8 #}
-        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
-      </div>
+      {{ chart_toolbar("°C per decade, plotted at the final year of each decade") }}
       <div class="chart-scroll" id="rate-chart"></div>
       <figcaption class="chart-caption">
         <span>Ten-year rates (AR6 definition), plotted at each decade’s final year. Lines and shading: attributed rates, with 5–95% uncertainty. Dots: observed rate, with 5–95% uncertainty.</span>
@@ -289,8 +288,9 @@
 </section>
 
 {# §03 Causes: warming from each human driver in the latest year, as three
-   views of the same data (aggregates and full breakdown so far). The bars
-   are plain HTML tables, written here by the build: no JavaScript needed. #}
+   views of the same data. The aggregates and full breakdown are plain HTML
+   tables, written here by the build; the over-time chart is drawn by
+   static/js/charts/causes.js. #}
 {% set latest_year = years[-1] %}
 {# One bar per driver group: (name, latest median in °C, colour). Single
    components come from the GWI file; combined ones are sums of medians
@@ -301,8 +301,8 @@
   ("Methane (CH₄)", gwi.ch4["50"][-1], "var(--c-ghg-other)"),
   ("Nitrous oxide (N₂O)", gwi.n2o["50"][-1], "var(--c-ghg-other)"),
   ("Halogenated gases", gwi.halogen["50"][-1], "var(--c-ghg-other)"),
-  ("Ozone", gwi.o3["50"][-1], "var(--c-warm-other)"),
-  ("Contrails, BC on snow, strat. H₂O", group.minor_warming["values"][-1], "var(--c-warm-other)"),
+  ("Ozone (O₃)", gwi.o3["50"][-1], "var(--c-warm-other)"),
+  ("Contrails, black carbon on snow and stratospheric water vapour", group.minor_warming["values"][-1], "var(--c-warm-other)"),
   ("Land use", gwi.land_use["50"][-1], "var(--c-cool)"),
   ("Aerosols", group.aerosols["values"][-1], "var(--c-cool)"),
 ] %}
@@ -341,15 +341,15 @@
         {"name": "Carbon dioxide (CO₂)", "values": gwi.co2, "color": ghg_item},
         {"name": "Methane (CH₄)", "values": gwi.ch4, "color": ghg_item},
         {"name": "Nitrous oxide (N₂O)", "values": gwi.n2o, "color": ghg_item},
-        {"name": "F-gases and halogens", "values": gwi.halogen, "color": ghg_item},
+        {"name": "Halogenated gases", "values": gwi.halogen, "color": ghg_item},
       ]},
       {"name": "Other human forcings", "values": gwi.OHF, "color": "var(--c-ohf-group)", "children": [
         {"name": "Aerosol–radiation", "values": gwi["aerosol-radiation_interactions"], "color": ohf_item},
         {"name": "Aerosol–cloud", "values": gwi["aerosol-cloud_interactions"], "color": ohf_item},
         {"name": "Black carbon on snow", "values": gwi.bc_snow, "color": ohf_item},
         {"name": "Contrails", "values": gwi.contrails, "color": ohf_item},
-        {"name": "Ozone", "values": gwi.o3, "color": ohf_item},
-        {"name": "Stratospheric H₂O", "values": gwi.h2o_strat, "color": ohf_item},
+        {"name": "Ozone (O₃)", "values": gwi.o3, "color": ohf_item},
+        {"name": "Stratospheric water vapour", "values": gwi.h2o_strat, "color": ohf_item},
         {"name": "Land use", "values": gwi.land_use, "color": ohf_item},
       ]},
     ]},
@@ -380,10 +380,7 @@
   <div class="chart-with-legend">
     {# View 1: aggregates #}
     <figure class="chart-figure" id="causes-aggregates">
-      <div class="chart-toolbar">
-        <p class="chart-units">°C relative to {{ baseline }}</p>
-        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
-      </div>
+      {{ chart_toolbar("°C relative to " ~ baseline) }}
       <table class="bar-chart" style="--zero: {{ pos(0, bars_axis) }}">
         <thead>
           <tr class="label">
@@ -407,10 +404,7 @@
 
     {# View 2: full breakdown (scrolls sideways on narrow screens) #}
     <figure class="chart-figure" id="causes-breakdown" hidden>
-      <div class="chart-toolbar">
-        <p class="chart-units">°C relative to {{ baseline }}</p>
-        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
-      </div>
+      {{ chart_toolbar("°C relative to " ~ baseline) }}
       <div class="chart-scroll">
         <table class="bar-chart tree-chart" style="--zero: {{ pos(0, tree_axis) }}">
           <thead>
@@ -451,13 +445,40 @@
       </figcaption>
     </figure>
 
+    {# View 3: over time. The chart is drawn by static/js/charts/causes.js
+       from site_data.json; the chips show each group's value in the hovered
+       year (the latest when not hovering) #}
+    {% set chip_groups = [
+      ("co2", "Carbon dioxide", gwi.co2["50"][-1], "var(--c-co2)"),
+      ("ghg_other", "Methane, nitrous oxide and halogenated gases", group.ghg_other["values"][-1], "var(--c-ghg-other)"),
+      ("warming_other", "Ozone and other warming agents", group.warming_other["values"][-1], "var(--c-warm-other)"),
+      ("aerosols_land_use", "Aerosols and land use", group.aerosols_land_use["values"][-1], "var(--c-cool)"),
+    ] %}
+    <figure class="chart-figure" id="causes-over-time" hidden>
+      {{ chart_toolbar("°C relative to " ~ baseline) }}
+      <div class="chart-scroll" id="causes-chart"></div>
+      <div class="chips" id="causes-chips">
+        <p class="chips-head label"><span data-legend-year>{{ latest_year }}</span>, °C</p>
+        <ul class="chips-list">
+          {% for name, label, value, color in chip_groups %}
+          <li class="chip"><span class="chip-swatch" style="background: {{ color }}"></span>{{ label }} <span class="chip-value" data-value="{{ name }}">{{ value | signed(2) }}</span></li>
+          {% endfor %}
+          <li class="chip chip-net"><span class="chip-swatch chip-line"></span>Net human-induced <span class="chip-value" data-value="net">{{ net | signed(2) }}</span></li>
+        </ul>
+      </div>
+      <figcaption class="chart-caption">
+        <span>Contributions to human-induced warming, {{ years[0] }}–{{ latest_year }}, °C relative to {{ baseline }}. Median estimates.</span>
+        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+      </figcaption>
+    </figure>
+
     <aside class="legend" id="causes-views" aria-label="Chart view">
       <div class="legend-head label">
         <span>View</span>
       </div>
       {{ view_option("causes-view", "causes-aggregates", latest_year ~ " aggregates", "Contributions by main driver in " ~ latest_year, checked=true) }}
       {{ view_option("causes-view", "causes-breakdown", latest_year ~ " full breakdown", "All " ~ rows | length ~ " components in " ~ latest_year) }}
-      {{ view_option("causes-view", "causes-over-time", "Over time", "Contributions by driver since " ~ years[0], disabled=true) }}
+      {{ view_option("causes-view", "causes-over-time", "Over time", "Contributions by driver since " ~ years[0]) }}
       <div class="legend-links">
         <a href="explorer.html">Explore every driver in detail →</a>
       </div>
