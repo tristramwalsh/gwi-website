@@ -483,6 +483,27 @@
         <a href="explorer.html">Explore every driver in detail →</a>
       </div>
     </aside>
+
+    {# FAQ. Every figure is from the latest year of the data: CO₂, all
+       greenhouse gases, aerosols (a sum of medians, site_data.groups) and
+       the 5–95% range of aerosol–cloud interactions #}
+    {% set co2 = gwi.co2["50"][-1] %}
+    {% set aerosol_cloud = gwi["aerosol-cloud_interactions"] %}
+    <div class="faq">
+      <details>
+        <summary>Why does net zero CO₂ matter?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>Carbon dioxide caused {{ co2 | fixed(2) }} °C of warming in {{ latest_year }}, {{ "%.0f" | format(co2 / net * 100) }}% of the human-induced total. Much of the CO₂ we emit stays in the atmosphere for centuries, so warming from CO₂ is roughly proportional to the total amount emitted over history, our cumulative emissions (see <a href="methods.html#envelope">warming on the back of an envelope</a>).</p>
+        <p>As a result, warming from CO₂ keeps rising for as long as cumulative emissions do. Stopping the increase in warming means stopping the increase in cumulative emissions: bringing CO₂ emissions to net zero.</p>
+        <p>In the 2015 Paris Agreement, countries agreed to aim for a balance between greenhouse gas emissions and removals in the second half of this century (Article 4), which for CO₂ means net zero emissions. First and foremost, this means reducing CO₂ emissions. However, there is a limit to how fast we can reduce our emissions, so the IPCC and other scenario assessments found that meeting those climate targets will also require removing some CO₂ from the atmosphere. This could be done through biological pathways such as forest restoration, or through technologies that capture CO₂ from the air and store it underground.</p>
+        <p>Other gases behave differently. Methane lasts only around a decade in the atmosphere, so warming from methane follows its rate of emission rather than the total emitted. Cutting methane emissions quickly lowers warming within a few decades, which complements net zero CO₂ but cannot replace it.</p>
+      </details>
+      <details>
+        <summary>Why do aerosols cool the climate?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>Aerosols are tiny particles in the air, mostly from burning fossil fuels and biomass. They cool the climate in two ways: by reflecting sunlight back to space (aerosol–radiation interactions), and by making clouds brighter and longer-lasting (aerosol–cloud interactions). In {{ latest_year }}, aerosols cooled the climate by about {{ group.aerosols["values"][-1] | abs | fixed(2) }} °C, masking part of the {{ gwi.GHG["50"][-1] | fixed(2) }} °C of warming from greenhouse gases.</p>
+        <p>Aerosols stay in the air for only days to weeks, so their cooling follows current emissions closely. As air pollution is cut, which is good for health, this masking weakens, adding to the rate of warming.</p>
+        <p>Aerosol–cloud interactions are one of the largest uncertainties in human-induced warming: their cooling in {{ latest_year }} is estimated at between {{ aerosol_cloud["95"][-1] | abs | fixed(2) }} and {{ aerosol_cloud["5"][-1] | abs | fixed(2) }} °C (5–95% range).</p>
+      </details>
+    </div>
   </div>
 </section>
 {% endblock %}
