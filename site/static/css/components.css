@@ -1036,7 +1036,8 @@
   }
 }
 
-/* Contents menu above the text; beside it, staying in view, on wide screens */
+/* Contents menu above the text; on wide screens, to its right and staying in
+   view, so the text lines up with the title band and the header */
 .contents-layout {
   padding-top: 64px;
   padding-bottom: 120px;
@@ -1073,11 +1074,14 @@
 @media (min-width: 900px) {
   .contents-layout {
     display: grid;
-    grid-template-columns: 240px minmax(0, 860px);
+    grid-template-columns: minmax(0, 860px) 240px;
+    justify-content: space-between;   /* menu against the right edge */
     gap: 64px;
     align-items: start;
   }
   .contents {
+    grid-column: 2;   /* first in the page (so above the text on narrow screens) */
+    grid-row: 1;
     position: sticky;
     top: 24px;
   }
