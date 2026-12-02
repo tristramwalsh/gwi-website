@@ -43,16 +43,19 @@ OUT_DIR = ROOT / "public"    # the built site
 PRODUCTION = os.environ.get("GWI_ENV") == "production"
 
 
-def last_commit_date():
-    """Date of the latest git commit, "YYYY-MM-DD", shown as "Website last updated".
+def last_commit_date(path=None):
+    """Date of the latest git commit, "YYYY-MM-DD": of the whole repository
+    (shown as "Website last updated"), or of one file, e.g. "site/methods.html"
+    (the Methods page's "Last revised").
 
     Unlike the build date, it only changes when something is actually
-    changed. Falls back to today if git isn't available.
+    changed. Falls back to today if git isn't available or the file has no
+    commits yet.
     """
+    command = ["git", "log", "-1", "--format=%cs"] + (["--", path] if path else [])
     try:
-        result = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=ROOT,
-                                capture_output=True, text=True, check=True)
-        return result.stdout.strip()
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
+        return result.stdout.strip() or date.today().isoformat()
     except (OSError, subprocess.CalledProcessError):
         return date.today().isoformat()
 
@@ -70,7 +73,8 @@ def main():
 
     # The names the page templates can use (see the table in site/_base.html)
     context = {"site": inputs.site, "datasets": inputs.datasets, "site_data": site_data,
-               "website_updated": last_commit_date(), "production": PRODUCTION}
+               "website_updated": last_commit_date(), "last_commit_date": last_commit_date,
+               "production": PRODUCTION}
     render_pages(SITE_DIR, OUT_DIR, context)
     kind = "production" if PRODUCTION else "dev (noindex, no analytics)"
     print(f"Built the {kind} site in {OUT_DIR.relative_to(ROOT)}/")

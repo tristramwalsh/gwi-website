@@ -1,9 +1,51 @@
 {% extends "_base.html" %}
 {% block title %}Methods{% endblock %}
+
+{# The page's sections, in order: (id, name in the contents menu). Each
+   section below has the matching id. Later sections join the list as they
+   are written (PLAN 4.2–4.8), so the menu never links to a missing one. #}
+{% set sections = [
+  ("overview", "Overview"),
+] %}
+
 {% block content %}
+<section class="page-head">
   <div class="container">
-    <p class="label">Placeholder</p>
-    <h1>Methods</h1>
-    <p>Placeholder page: built in Phase 4.</p>
+    <p class="section-number">Methods</p>
+    <h1 class="page-title">How the Global Warming Index is calculated</h1>
+    <p class="page-intro">How observed warming is separated into its causes, which datasets go into it, and where the uncertainty comes from.</p>
+    <p class="page-meta">
+      <span>Assessment: {{ datasets.gwi.assessment }}</span>
+      <span>Data: to {{ site_data.year }}</span>
+      <span>Last revised: {{ last_commit_date(source) | long_date }}</span>
+    </p>
   </div>
+</section>
+
+<div class="container contents-layout">
+  {# Contents menu: beside the text (and staying in view) on wide screens,
+     above it on narrow ones. static/js/pages/methods.js marks the section
+     being read. #}
+  <nav class="contents" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      {% for id, name in sections %}
+      <li><a href="#{{ id }}">{{ name }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <article class="prose">
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>The Global Warming Index (GWI) estimates how much of observed global warming has been caused by human activity. It separates observed global temperature into contributions from each human and natural driver, plus the year-to-year fluctuations known as internal variability. Warming can be measured relative to any baseline period, but our calculations typically use {{ datasets.gwi.preindustrial | join("–") }}, the period that the IPCC uses to approximate pre-industrial conditions.</p>
+      <p>The methodology is actively maintained and developed at the {{ site.organisation.name }}, in partnership with other institutes globally. Each year the GWI is formally assessed in the Indicators of Global Climate Change project, a peer-reviewed annual update of the IPCC assessment, which is released annually for delegates at the UNFCCC meetings in Bonn.</p>
+      <p>We also frequently collaborate on projects that need specific attribution assessments aligned with the Global Warming Index (see <a href="data.html#custom">custom analyses</a>).</p>
+    </section>
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="static/js/pages/methods.js"></script>
 {% endblock %}
