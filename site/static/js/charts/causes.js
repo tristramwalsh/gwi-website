@@ -62,7 +62,7 @@ export function drawCausesChart(container, chips, data) {
 
   const chart = createChart(container, {
     height: 460,
-    label: `Stacked area chart of warming from CO₂, other greenhouse gases, ozone and other warming agents, and cooling from aerosols and land use, with net human-induced warming, ${years[0]} to ${years[latest]}`,
+    label: `Stacked area chart of warming from carbon dioxide; methane, nitrous oxide and halogenated gases; and ozone and other warming agents, and of cooling from aerosols and land use, with net human-induced warming, ${years[0]} to ${years[latest]}`,
   });
 
   chart.draw(({ plot, width, height }) => {

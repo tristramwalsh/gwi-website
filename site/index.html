@@ -476,9 +476,9 @@
       <div class="legend-head label">
         <span>View</span>
       </div>
-      {{ view_option("causes-view", "causes-aggregates", latest_year ~ " aggregates", "Contributions by main driver in " ~ latest_year, checked=true) }}
-      {{ view_option("causes-view", "causes-breakdown", latest_year ~ " full breakdown", "All " ~ rows | length ~ " components in " ~ latest_year) }}
-      {{ view_option("causes-view", "causes-over-time", "Over time", "Contributions by driver since " ~ years[0]) }}
+      {{ view_option("causes-view", "causes-aggregates", "Aggregates in " ~ latest_year, "Contributions by main driver in " ~ latest_year, checked=true) }}
+      {{ view_option("causes-view", "causes-over-time", "Aggregates over time", "Contributions by main driver since " ~ years[0]) }}
+      {{ view_option("causes-view", "causes-breakdown", "Full breakdown for " ~ latest_year, "All " ~ rows | length ~ " components in " ~ latest_year) }}
       <div class="legend-links">
         <a href="explorer.html">Explore every driver in detail →</a>
       </div>
