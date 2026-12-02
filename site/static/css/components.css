@@ -440,11 +440,19 @@
 .chart-with-legend {
   display: grid;
   grid-template-columns: minmax(0, 1fr);   /* 0, not auto: the chart scrolls inside its box instead of widening the page */
+  grid-template-areas: "chart" "legend" "faq";
   gap: 0 48px;
 }
+.chart-with-legend .chart-figure { grid-area: chart; }
+.chart-with-legend .legend       { grid-area: legend; }
+.chart-with-legend .faq          { grid-area: faq; }
+/* Wide screens: the FAQ goes under the chart, beside the legend, so opening
+   a legend explanation never pushes the FAQ down */
 @media (min-width: 1100px) {
   .chart-with-legend {
     grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: "chart legend" "faq legend";
+    grid-template-rows: auto 1fr;   /* the chart row keeps its height; extra legend height goes beside the FAQ */
   }
 }
 @media (min-width: 640px) and (max-width: 1099px) {
@@ -624,6 +632,48 @@
 }
 .legend-links a:first-child {
   color: var(--ink);
+}
+
+/* Questions under a chart: each opens to show its answer (<details>) */
+.faq {
+  max-width: 820px;
+  margin-top: 48px;
+  border-top: 1px solid var(--rule);
+}
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  font: 600 16px/1.4 var(--font-display);
+  color: var(--ink);
+  list-style: none;          /* no browser triangle: the "+" shows it opens */
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;             /* the same, for Safari */
+}
+.faq-icon {                  /* "+" that turns into "×" when open */
+  flex: none;
+  font: 400 22px/1 var(--font-body);
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+.faq details[open] .faq-icon {
+  transform: rotate(45deg);
+}
+.faq p {
+  max-width: 720px;
+  margin: 0 0 14px;
+  font: 400 15px/1.65 var(--font-body);
+  color: var(--text);
+}
+.faq p:last-child {
+  margin-bottom: 18px;
 }
 
 /* ---------------------------------------------------------------------------

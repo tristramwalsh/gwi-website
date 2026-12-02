@@ -199,6 +199,22 @@
         <a href="methods.html#attribution">How attribution works →</a>
       </div>
     </aside>
+
+    {# FAQ. The first observed year above the lower Paris goal comes from the
+       data (the question only makes sense once there is one). #}
+    {% set above = obs["50"] | select(">", paris_lower) | list %}
+    {% if above %}
+    {% set first_above = obs["50"].index(above[0]) %}
+    <div class="faq">
+      <details>
+        <summary>Haven’t we already passed {{ "%g" | format(paris_lower) }} °C?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>For a single year, yes. Global temperature in {{ site_data.series.obs_annual.index[first_above] }} was about {{ obs["50"][first_above] | fixed(2) }} °C above {{ baseline }}, the first calendar year above {{ "%g" | format(paris_lower) }} °C. That record temperature was due to the combination of a natural fluctuation on top of a very high level of warming caused by human activity.</p>
+        <p>However, this does not mean we have surpassed the {{ "%g" | format(paris_lower) }} °C level of the Paris Agreement, as that refers to the underlying signal, <em>not</em> to the noise of individual years. The UN Framework Convention on Climate Change defines climate change as change attributed directly or indirectly to human activity (Article 1), and the IPCC Special Report on Global Warming of 1.5 °C uses human-induced warming to measure the level of global warming. The Global Warming Index provided here is used by the IPCC for its assessments of global warming.</p>
+        <p>The Global Warming Index uses multiple lines of evidence to track the human contribution to warming, removing year-to-year fluctuations that do not come from our emissions or other activities. Today, the level stands at <span data-live="warming">{{ level | fixed(2) }}</span> °C.</p>
+        <p>One way to picture it: each year is a roll of the dice (of internal variability) that sets how far observed temperature lands above or below the warming driven by human and natural factors. A high roll in one year does not mean the underlying level has reached {{ "%g" | format(paris_lower) }} °C.</p>
+      </details>
+    </div>
+    {% endif %}
   </div>
 </section>
 {% endblock %}
