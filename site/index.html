@@ -204,17 +204,18 @@
 {# §02 Rate. The chart is drawn by static/js/charts/rate.js from site_data.json.
    Rates are for the ten years ending in each year; the files give °C per
    year, shown here per decade (× 10). #}
+{% set rate_years = site_data.series.gwi_rates.index %}   {# the final year of each decade #}
 {% set rates = site_data.series.gwi_rates["values"] %}
+{% set ant_rates = rates.Ant["50"] %}
 {% set obs_rates = site_data.series.obs_rates["values"].Obs %}
-{# The title says the rate is around its highest on record while the latest
-   rate is within 10% of the record (the fastest decade so far); otherwise
-   it gives the latest rate #}
-{% set near_record = rates.Ant["50"][-1] >= 0.9 * (rates.Ant["50"] | max) %}
+{% set fastest = ant_rates.index(ant_rates | max) %}       {# the fastest decade so far #}
+{# The ten years ending in year, e.g. "2016–2025" #}
+{% macro decade_to(year) %}{{ year - 9 }}–{{ year }}{% endmacro %}
 <section class="container section" id="rate">
   <div class="section-head">
     <div class="section-title">
       <p class="section-number">02 — Rate of warming</p>
-      <h2>{% if near_record %}Warming caused by humans is rising at around its highest rate on record{% else %}Warming caused by humans is rising by {{ rate_mid | fixed(2) }} °C per decade{% endif %}</h2>
+      <h2>Warming caused by humans is rising at around its highest rate on record</h2>
       <p class="section-intro">The rate of human-induced warming over each ten-year period. Long-term changes in the rate are driven mostly by greenhouse gases, and shorter-term changes mostly by short-lived climate pollutants such as aerosols and methane.</p>
     </div>
     <div class="section-stat">
@@ -268,16 +269,13 @@
 
     {# FAQ. The rate twenty years before the latest, and the fastest decade
        so far (mentioned only if the latest rate is below it), from the data #}
-    {% set rate_years = site_data.series.gwi_rates.index %}
-    {% set ant_rates = rates.Ant["50"] %}
     {% set earlier = rate_years.index(rate_years[-1] - 20) %}
-    {% set fastest = ant_rates.index(ant_rates | max) %}
     <div class="faq">
       <details>
         <summary>Is global warming accelerating?<span class="faq-icon" aria-hidden="true">+</span></summary>
-        <p>The rate of human-induced warming has increased. Over {{ decade }} it was {{ rate_mid | fixed(2) }} °C per decade, compared with {{ (ant_rates[earlier] * 10) | fixed(2) }} °C per decade over {{ rate_years[earlier] - 9 }}–{{ rate_years[earlier] }}.{% if fastest != ant_rates | length - 1 %} The fastest so far was {{ (ant_rates[fastest] * 10) | fixed(2) }} °C per decade, over {{ rate_years[fastest] - 9 }}–{{ rate_years[fastest] }}.{% endif %}</p>
+        <p>The rate of human-induced warming has increased. Over {{ decade }} it was {{ rate_mid | fixed(2) }} °C per decade, compared with {{ (ant_rates[earlier] * 10) | fixed(2) }} °C per decade over {{ decade_to(rate_years[earlier]) }}.{% if fastest != ant_rates | length - 1 %} The fastest so far was {{ (ant_rates[fastest] * 10) | fixed(2) }} °C per decade, over {{ decade_to(rate_years[fastest]) }}.{% endif %}</p>
         <p>Two things have pushed it up: greenhouse gas emissions remain at record highs, and the cooling from aerosol pollution has weakened as air quality has improved, for example through cleaner shipping fuels and lower sulphur emissions from coal burning.</p>
-        <p>Short term noise in observed warming can make warming look faster or slower than the underlying forced response. Over a few years, internal variability can add or remove a large part of the observed rate (tick Internal variability on the chart to see it), which can lead to confusion that global warming is unexpecedly accelerating or stalling; history has shown that these past periods of rate fluctuation tend to later reverse. Attribution separates the human-induced rate, the underlying signal, from these fluctuations, helping to cut through the noise and eliminate confusion.</p>
+        <p>Short-term noise in observed warming can make warming look faster or slower than the underlying forced response. Over a few years, internal variability can add or remove a large part of the observed rate (tick Internal variability on the chart to see it), which can make it look as if global warming is suddenly accelerating or stalling; history has shown that these past periods of rate fluctuation tend to later reverse. Attribution separates the human-induced rate, the underlying signal, from these fluctuations, helping to cut through the noise.</p>
         <p>The rate will start to fall only once greenhouse gas emissions fall substantially. Further cuts in aerosol pollution, which are good for health, will tend to keep it high for a while.</p>
       </details>
       <details>
