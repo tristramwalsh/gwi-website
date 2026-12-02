@@ -86,12 +86,12 @@
   --c-step-total: var(--c-total);
   --c-step-variability: var(--c-variability);
 
-  /* Methods 06 back of the envelope */
-  --c-env-co2: #DCC0AE;
-  --c-env-warm: #F6CFA9;
-  --c-env-warm-hatch: #D9925A;
-  --c-env-cool: #B9CFF2;
-  --c-env-cool-hatch: #6F93D6;
+  /* Methods 05 back of the envelope: the Home §03 hot and cold palette, so
+     the two stacked charts match, drawn at half strength (envelope.js). The
+     slow parts are hatched in the same colour as the part they adjust. */
+  --c-env-co2: var(--c-co2);
+  --c-env-warm: var(--c-ghg-other);  /* all non-CO2 warming agents */
+  --c-env-cool: var(--c-cool);
   --c-env-gwi: var(--c-human);       /* the Global Warming Index line */
   --c-env-estimate: var(--ink);      /* dashed back-of-the-envelope estimate */
 

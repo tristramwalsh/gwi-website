@@ -1291,6 +1291,72 @@
   }
 }
 
+/* The back-of-the-envelope chart (Methods 05): title and the κ switch,
+   legend, chart and caption */
+.envelope {
+  margin: 56px 0 0;
+}
+.envelope-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+.prose .envelope-head h3 {
+  margin: 0;
+  font: 600 19px/1.3 var(--font-display);
+  color: var(--ink);
+}
+.envelope-legend {
+  margin-bottom: 20px;
+}
+.envelope-legend .chip-swatch:not(.chip-line) {
+  opacity: 0.5;                   /* the areas' half strength (AREA_OPACITY in envelope.js) */
+}
+.envelope .chip sub,
+.envelope .chip sup {
+  font-size: 0.7em;
+}
+.envelope .chart-units {
+  margin-bottom: 8px;
+}
+.chip-hatch {                     /* the slow parts' diagonal stripes */
+  background: repeating-linear-gradient(45deg, var(--ink) 0 1.5px, transparent 1.5px 4.5px);
+  border: 1px solid var(--rule);
+}
+.chip-dashed {                    /* the dashed estimate line */
+  background: repeating-linear-gradient(90deg, var(--c-env-estimate) 0 5px, transparent 5px 8px);
+}
+
+/* Two buttons, one pressed: a choice between two ways of showing a chart */
+.toggle {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.toggle button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font: 500 14px/1 var(--font-body);
+  color: var(--muted);
+  cursor: pointer;
+}
+.toggle button:hover {
+  color: var(--ink);
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  color: var(--ink);
+}
+
 /* A formula in a dark box, written as code (Methods 04). Dark in both light
    and dark mode, like the footer, so it uses the footer colours. */
 .formula {

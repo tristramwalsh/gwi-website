@@ -275,6 +275,41 @@
         </details>
         {% endfor %}
       </div>
+
+      {# The chart (static/js/charts/envelope.js): the estimate built up from
+         its parts, with κ_E and κ_F either fitted to the index (build/derive.py)
+         or the assessed central values. One caption per choice; the script
+         shows the one chosen. #}
+      {% set fitted = site_data.back_of_envelope %}
+      {% set first_year = site_data.series.gwi_annual.index[0] %}
+      {% set extended = fitted.emissions_extrapolated_years %}
+      {% set assessed_now = envelope.kappa_e * terms.E["values"][-1] + envelope.kappa_f * (forcing_now + envelope.rho * summed_forcing) %}
+      {% set rho_text = "%g" | format(envelope.rho * 100) ~ "% per year" %}
+      {% set extended_text = (" Cumulative CO₂ emissions after " ~ emissions_year ~ " are extended along their recent trend.") if extended else "" %}
+      <figure class="envelope" data-rho="{{ envelope.rho }}" data-kappa-e="{{ envelope.kappa_e }}" data-kappa-f="{{ envelope.kappa_f }}"
+              data-label="Back-of-the-envelope estimate of human-induced warming, built from CO₂, other warming agents and aerosol and land-use cooling, compared with the Global Warming Index, {{ first_year }} to {{ latest }}">
+        <div class="envelope-head">
+          <h3>Where the back-of-the-envelope estimate comes from</h3>
+          <div class="toggle" role="group" aria-label="Values of κ">
+            <button type="button" data-kappas="calibrated" aria-pressed="true">Calibrated to the index</button>
+            <button type="button" data-kappas="assessed" aria-pressed="false">Assessed central values</button>
+          </div>
+        </div>
+        <ul class="chips-list envelope-legend">
+          <li class="chip"><span class="chip-swatch" style="background: var(--c-env-co2)"></span><span>CO₂ · κ<sub>E</sub>&#8202;ΣE</span></li>
+          <li class="chip"><span class="chip-swatch" style="background: var(--c-env-warm)"></span><span>Other warming agents · κ<sub>F</sub>&#8202;F<sup>+</sup></span></li>
+          <li class="chip"><span class="chip-swatch" style="background: var(--c-env-cool)"></span><span>Aerosol and land-use cooling · κ<sub>F</sub>&#8202;F<sup>−</sup></span></li>
+          <li class="chip"><span class="chip-swatch chip-hatch"></span><span>Slow adjustment to each · κ<sub>F</sub>&#8202;ρ&#8202;ΣF</span></li>
+          <li class="chip"><span class="chip-swatch chip-line chip-dashed"></span><span>Back-of-the-envelope estimate · T</span></li>
+          <li class="chip"><span class="chip-swatch chip-line" style="background: var(--c-env-gwi)"></span><span>Global Warming Index</span></li>
+        </ul>
+        <p class="chart-units">°C vs {{ datasets.gwi.preindustrial | join("–") }}</p>
+        <div id="envelope-chart"></div>
+        <figcaption class="chart-caption">
+          <span data-caption="calibrated">κ<sub>E</sub> = {{ fitted.kappa_e | fixed(2) }} °C per TtCO₂ and κ<sub>F</sub> = {{ fitted.kappa_f | fixed(2) }} °C per W m⁻², fitted together by least squares to the index, {{ first_year }}–{{ latest }}; ρ = {{ rho_text }}. Hatched: slow adjustment. RMS difference from the index: {{ fitted.rms | fixed(2) }} °C.{{ extended_text }}</span>
+          <span data-caption="assessed" hidden>κ<sub>E</sub> = {{ envelope.kappa_e | fixed(2) }} °C per TtCO₂ and κ<sub>F</sub> = {{ envelope.kappa_f | fixed(2) }} °C per W m⁻² (assessed central values); ρ = {{ rho_text }}. Hatched: slow adjustment. The estimate is {{ assessed_now | fixed(2) }} °C in {{ latest }}, against {{ site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) }} °C from the index.{{ extended_text }}</span>
+        </figcaption>
+      </figure>
     </section>
   </article>
 </div>

@@ -5,11 +5,13 @@
  * has scrolled past the top third of the screen), with aria-current so
  * screen readers announce it too.
  *
- * §02 step-through: drawn once site_data.json has loaded.
+ * §02 step-through and §05 back-of-the-envelope chart: drawn once
+ * site_data.json has loaded.
  */
 
 import { loadSiteData } from "../lib/data.js";
 import { drawStepThrough } from "../charts/step-through.js";
+import { drawEnvelope } from "../charts/envelope.js";
 
 const links = [...document.querySelectorAll(".contents a")];
 const sections = links.map((link) => document.querySelector(link.getAttribute("href")));
@@ -31,4 +33,7 @@ window.addEventListener("scroll", markCurrent, { passive: true });
 window.addEventListener("resize", markCurrent);
 markCurrent();
 
-loadSiteData().then((data) => drawStepThrough(document.getElementById("stepper"), data));
+loadSiteData().then((data) => {
+  drawStepThrough(document.getElementById("stepper"), data);
+  drawEnvelope(document.querySelector(".envelope"), data);
+});
