@@ -722,13 +722,155 @@
 .bar-axis {
   height: 36px;
 }
+.bar-chart thead th {             /* column labels, and the axis labels above the bars */
+  width: auto;                    /* column widths come from the body rows */
+  height: 36px;
+  padding: 0;
+  font: inherit;                  /* the .label style on the row */
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+.bar-chart thead .col-value {     /* over the values (right-aligned) */
+  text-align: right;
+}
+.bar-chart thead .col-range {     /* over the ranges (right-aligned) */
+  text-align: right;
+}
 .bar-axis span {                  /* tick labels, centred on their value */
   position: absolute;
-  top: 12px;
+  top: 0;
+  bottom: 0;
+  padding-top: 8px;
   transform: translateX(-50%);
   white-space: nowrap;
   font: 400 12px/1 var(--font-mono);
   color: var(--muted);
+}
+.bar-axis span::after {           /* a small tick mark, like the charts' year ticks */
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 6px;
+  border-left: 1px solid var(--grid);
+}
+.bar-axis span:last-child {       /* the last ends at the axis end, clear of the next column */
+  transform: translateX(-100%);
+}
+.bar-axis span:last-child::after {
+  left: auto;
+  right: 0;
+}
+
+/* The full breakdown (Home §03): the bar chart as a tree, with thinner
+   bars, 5–95% whiskers and a range column. Each name is preceded by tree
+   rails: .tree-rail (a line running down past the row, if .is-on) for each
+   level above, then .tree-elbow (├, or └ if .is-last) at its own level */
+.tree-chart {
+  min-width: 680px;               /* narrow screens scroll sideways */
+}
+
+.tree-chart th {
+  width: auto;
+  padding: 0;
+}
+.tree-chart .bar-cell {
+  width: 42%;
+  height: 52px;
+}
+.tree-chart .bar {
+  height: 12px;
+}
+.whisker {                        /* the 5–95% range */
+  position: absolute;
+  top: 50%;
+  height: 1.5px;
+  transform: translateY(-50%);
+  background: var(--ink);
+}
+.whisker.has-halo {               /* stays visible on a dark bar */
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.tree-range {
+  width: 9.5em;
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font: 400 12px/1 var(--font-mono);
+  color: var(--muted);
+}
+.tree-chart .bar-value {
+  font-size: 16px;
+}
+.tree-label {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  white-space: nowrap;
+}
+.tree-rail,
+.tree-elbow {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: 18px;
+}
+.tree-rail.is-on::before,
+.tree-elbow::before {             /* vertical line */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  border-left: 1px solid var(--border);
+}
+.tree-elbow.is-last::before {     /* └: stops halfway */
+  bottom: 50%;
+}
+.tree-elbow::after {              /* horizontal line to the name */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  width: 7px;
+  border-top: 1px solid var(--border);
+}
+.tree-key {                       /* a square in the bar colour, or a legend symbol (always "on") */
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 18px;                    /* the symbols' width, so every name lines up */
+  margin-right: 10px;
+}
+.tree-square {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--series);
+}
+.tree-key .legend-symbol {
+  color: var(--series);
+}
+.tree-key .legend-observed circle {
+  fill: currentColor;
+}
+.tree-name {
+  font: 400 15px/1.35 var(--font-body);
+  color: var(--ink);
+}
+.tree-name.is-group {
+  font-weight: 600;
+}
+.tree-tag {                       /* "GWI" */
+  margin-left: 10px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font: 500 11px/1 var(--font-mono);
+  color: var(--c-human);
+  background: color-mix(in srgb, var(--c-human) 10%, transparent);
+}
+.tree-highlight {
+  background: color-mix(in srgb, var(--c-human) 5%, transparent);
 }
 
 .faq {

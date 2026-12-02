@@ -313,7 +313,8 @@ export function bindExplainers(legend) {
  * shows #causes-aggregates and hides the panels of the other radios in container.
  */
 export function bindViews(container) {
-  const radios = [...container.querySelectorAll('input[type="radio"][aria-controls]')];
+  // (a disabled radio is a view not built yet, with no panel)
+  const radios = [...container.querySelectorAll('input[type="radio"][aria-controls]:not(:disabled)')];
   for (const radio of radios) {
     radio.addEventListener("change", () => {
       for (const other of radios) {

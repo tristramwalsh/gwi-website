@@ -16,6 +16,8 @@ and anything else build.py adds (e.g. website_updated), plus:
   live_value(...)     a live counter's value when the site was built (see below)
   years_until(...)    years from the build until a counter reaches a target
   year_after_build(n) the calendar year n years after the build
+  bar_axis(values)    the ends of a bar chart's axis (Home §03)
+  tree_rows(tree)     a tree's rows in order, with their rails (Home §03)
 
 Filters, each matching the function of the same name in static/js/lib/format.js:
   {{ "2026-12-01" | long_date }}   "1 December 2026"
@@ -28,6 +30,7 @@ A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
 """
 
+import math
 from datetime import date, datetime, timedelta, timezone
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -84,6 +87,39 @@ def year_after_build(years):
     return (BUILD_TIME + timedelta(seconds=years * SECONDS_PER_YEAR)).year
 
 
+# Home §03 bar charts (HTML tables written by the build)
+
+def bar_axis(values, step=0.5):
+    """(low, high) of a bar chart's axis: zero and every value, out to whole
+    multiples of step, e.g. [-0.36, 1.33] gives (-0.5, 1.5)."""
+    low, high = min(0, *values), max(0, *values)
+    return math.floor(low / step) * step, math.ceil(high / step) * step
+
+
+def tree_rows(node, rails=(), last=True, depth=0):
+    """Every row of a tree, in display order (each node, then its children).
+
+    A node is a dict with "values" (by percentile, one value per year) and
+    optionally "children" (a list of nodes). Each row is a dict:
+      node        the node itself
+      low, mid, high   its latest 5th, 50th and 95th percentiles
+      depth       0 for the root, 1 for its children, ...
+      last        true if it is the last of its parent's children
+      rails       for each level between the root and its parent: true if
+                  a tree line runs down past the row at that level (rows
+                  follow at that level), so the page can draw ├, └ and │
+    """
+    values = node["values"]
+    rows = [{"node": node, "low": values["5"][-1], "mid": values["50"][-1],
+             "high": values["95"][-1], "depth": depth, "last": last, "rails": list(rails)}]
+    children = node.get("children", [])
+    # The root has no line of its own, so its children's rails start empty
+    child_rails = [*rails, not last] if depth > 0 else []
+    for i, child in enumerate(children):
+        rows += tree_rows(child, child_rails, i == len(children) - 1, depth + 1)
+    return rows
+
+
 def countdown(years):
     """ A number of years as "5y 98d 14h 31m 12s" (years of 365.25 days, as in format.js)."""
     left = max(0, int(years * SECONDS_PER_YEAR))
@@ -112,6 +148,8 @@ def render_pages(site_dir, out_dir, context):
     env.globals["live_value"] = live_value
     env.globals["years_until"] = years_until
     env.globals["year_after_build"] = year_after_build
+    env.globals["bar_axis"] = bar_axis
+    env.globals["tree_rows"] = tree_rows
     env.globals["build_date"] = BUILD_TIME.date().isoformat()
     for page in sorted(site_dir.glob("*.html")):
         if page.name.startswith("_"):
