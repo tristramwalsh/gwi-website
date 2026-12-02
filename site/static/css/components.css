@@ -957,6 +957,47 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Home: Go further (three cards: Explorer, Methods, Data)
+   --------------------------------------------------------------------------- */
+#data {
+  padding-bottom: 120px;
+}
+.go-further-title {
+  margin: 16px 0 40px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+/* Title, text, then a link at the bottom (cards in a row share a height) */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.card h3 {
+  margin: 0;
+  font: 600 18px/1.3 var(--font-display);
+  color: var(--ink);
+}
+.card p {
+  margin: 0;
+  font: 400 14px/1.6 var(--font-body);
+  color: var(--muted);
+}
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin-top: auto;   /* at the bottom of the card */
+  font: 500 14px/1 var(--font-body);
+}
+
+/* ---------------------------------------------------------------------------
    Footer (dark in both light and dark mode)
    --------------------------------------------------------------------------- */
 .site-footer {

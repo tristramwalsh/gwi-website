@@ -506,6 +506,30 @@
     </div>
   </div>
 </section>
+
+{# Go further: links to the Explorer, Methods and the Data page, where the
+   downloads and how to cite them are (kept in that one place) #}
+<section class="container section" id="data">
+  <p class="section-number">Go further</p>
+  <h2 class="go-further-title">Explore, check and reuse the data</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Explore the data</h3>
+      <p>Plot any of the {{ rows | length }} components of warming, and their rates, over any period since {{ years[0] }}.</p>
+      <a class="card-link" href="explorer.html">Open the Explorer →</a>
+    </div>
+    <div class="card">
+      <h3>Methods</h3>
+      <p>How warming is attributed, how the live estimate works, and where the uncertainty comes from.</p>
+      <a class="card-link" href="methods.html">Read the methods →</a>
+    </div>
+    <div class="card">
+      <h3>Download data and citation</h3>
+      <p>Annual attributed warming, rates and headline values, with uncertainty ranges, and how to cite them.</p>
+      <a class="card-link" href="data.html#downloads">Go to downloads →</a>
+    </div>
+  </div>
+</section>
 {% endblock %}
 
 {% block scripts %}
