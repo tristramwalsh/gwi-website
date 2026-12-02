@@ -31,8 +31,10 @@ GROUPS = {
     "warming_other": ["o3", "h2o_strat", "contrails", "bc_snow"],  # ozone and other warming agents
     "aerosols_land_use": ["aerosol-radiation_interactions",
                           "aerosol-cloud_interactions", "land_use"],
-    # "Aggregates" bar chart: the small warming agents shown as one bar
+    # "Aggregates" bar chart: the small warming agents shown as one bar, and
+    # the two aerosol effects as another
     "minor_warming": ["contrails", "bc_snow", "h2o_strat"],
+    "aerosols": ["aerosol-radiation_interactions", "aerosol-cloud_interactions"],
 }
 
 

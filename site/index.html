@@ -1,5 +1,5 @@
 {% extends "_base.html" %}
-{% from "_legend.html" import legend_row %}
+{% from "_legend.html" import legend_row, view_option %}
 {% block title %}Home{% endblock %}
 
 {# Values used below. Live numbers are written in with their values when
@@ -285,6 +285,98 @@
         <p>Because these cycles only move heat around which already exists within the Earth system, rather than adding or removing heat, this dynamic does not build up into a long-term trend; warm phases are followed by cool phases, and their effects largely average out over time. That is why internal variability can make a single year or decade stand out on these charts while contributing essentially nothing to the long-term level or rate of warming. Long-term warming comes from forcing, mainly greenhouse gases trapping extra heat, which changes the balance of energy coming into and out of the Earth system itself.</p>
       </details>
     </div>
+  </div>
+</section>
+
+{# §03 Causes: warming from each human driver in the latest year, as three
+   views of the same data (only "aggregates" is built so far). The bars are
+   plain HTML, written here by the build: no JavaScript needed. #}
+{% set latest_year = years[-1] %}
+{# One bar per driver group: (name, latest median in °C, colour). Single
+   components come from the GWI file; combined ones are sums of medians
+   (site_data.groups, build/derive.py). Sorted largest first below. #}
+{% set group = site_data.groups %}
+{% set drivers = [
+  ("Carbon dioxide (CO₂)", gwi.co2["50"][-1], "var(--c-co2)"),
+  ("Methane (CH₄)", gwi.ch4["50"][-1], "var(--c-ghg-other)"),
+  ("Nitrous oxide (N₂O)", gwi.n2o["50"][-1], "var(--c-ghg-other)"),
+  ("Halogenated gases", gwi.halogen["50"][-1], "var(--c-ghg-other)"),
+  ("Ozone", gwi.o3["50"][-1], "var(--c-warm-other)"),
+  ("Contrails, BC on snow, strat. H₂O", group.minor_warming["values"][-1], "var(--c-warm-other)"),
+  ("Land use", gwi.land_use["50"][-1], "var(--c-cool)"),
+  ("Aerosols", group.aerosols["values"][-1], "var(--c-cool)"),
+] %}
+{% set net = gwi.Ant["50"][-1] %}
+{# The bar axis: from the lowest to the highest value (and zero), out to
+   whole multiples of 0.5 °C. pos(x) is the position of x °C along it, in % #}
+{% set values = drivers | map(attribute="1") | list + [net, 0] %}
+{% set axis_low = ((values | min) / 0.5) | round(0, "floor") * 0.5 %}
+{% set axis_high = ((values | max) / 0.5) | round(0, "ceil") * 0.5 %}
+{% macro pos(x) %}{{ "%.2f" | format((x - axis_low) / (axis_high - axis_low) * 100) }}%{% endmacro %}
+{% macro driver_bar(name, value, color, net=false) %}
+<tr{% if net %} class="bar-net"{% endif %}>
+  <th scope="row">{{ name }}</th>
+  <td class="bar-cell" aria-hidden="true"><span class="bar" style="left: {{ pos([value, 0] | min) }}; width: {{ pos(axis_low + value | abs) }}; background: {{ color }}"></span></td>
+  <td class="bar-value">{{ value | signed(2) }}</td>
+</tr>
+{% endmacro %}
+<section class="container section" id="causes">
+  <div class="section-head">
+    <div class="section-title">
+      <p class="section-number">03 — Causes of warming</p>
+      <h2>Carbon dioxide emissions are the largest single cause of warming</h2>
+      <p class="section-intro">Many human emissions and activities contribute to warming. Greenhouse gases warm the planet, whereas aerosol pollution cools it, masking part of the warming which would otherwise occur.</p>
+    </div>
+    <div class="section-stat">
+      <p class="section-stat-number section-stat-ink">{{ "%.0f" | format(gwi.co2["50"][-1] / net * 100) }}<span>%</span></p>
+      <p class="section-stat-text">of human-induced warming in {{ latest_year }} is from CO₂</p>
+    </div>
+  </div>
+
+  <div class="chart-with-legend">
+    {# View 1: aggregates #}
+    <figure class="chart-figure" id="causes-aggregates">
+      <div class="chart-toolbar">
+        <p class="chart-units">°C relative to {{ baseline }}</p>
+        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
+      </div>
+      <table class="bar-chart" style="--zero: {{ pos(0) }}">
+        <tbody>
+          {% for name, value, color in drivers | sort(attribute="1", reverse=true) %}
+          {{ driver_bar(name, value, color) }}
+          {% endfor %}
+          {{ driver_bar("Net human-induced", net, "var(--c-human)", net=true) }}
+        </tbody>
+        <tfoot aria-hidden="true">
+          <tr>
+            <td></td>
+            <td class="bar-axis">
+              {% for i in range(((axis_high - axis_low) / 0.5) | round | int + 1) %}
+              {% set tick = axis_low + i * 0.5 %}
+              <span style="left: {{ pos(tick) }}">{{ "0" if tick == 0 else tick | signed(1) }}{% if loop.last %} °C{% endif %}</span>
+              {% endfor %}
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+      <figcaption class="chart-caption">
+        <span>Contributions to human-induced warming in {{ latest_year }}, °C relative to {{ baseline }}. Median estimates.</span>
+        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+      </figcaption>
+    </figure>
+
+    <aside class="legend" id="causes-views" aria-label="Chart view">
+      <div class="legend-head label">
+        <span>View</span>
+      </div>
+      {{ view_option("causes-view", "causes-aggregates", latest_year ~ " aggregates", "Contributions by main driver in " ~ latest_year, checked=true) }}
+      {{ view_option("causes-view", "causes-breakdown", latest_year ~ " full breakdown", "Every component, branch by branch", disabled=true) }}
+      {{ view_option("causes-view", "causes-over-time", "Over time", "Contributions by driver since " ~ years[0], disabled=true) }}
+      <div class="legend-links">
+        <a href="explorer.html">Explore every driver in detail →</a>
+      </div>
+    </aside>
   </div>
 </section>
 {% endblock %}

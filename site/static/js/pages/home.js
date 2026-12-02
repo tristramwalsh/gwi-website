@@ -14,7 +14,7 @@
 import { fixed, grouped, longDate, countdown } from "../lib/format.js";
 import { liveValue, yearsUntil, everyFrame, SECONDS_PER_YEAR } from "../lib/live.js";
 import { loadSiteData } from "../lib/data.js";
-import { bindExplainers } from "../lib/chart-kit.js";
+import { bindExplainers, bindViews } from "../lib/chart-kit.js";
 import { drawLevelChart } from "../charts/level.js";
 import { drawRateChart } from "../charts/rate.js";
 
@@ -79,6 +79,9 @@ const levelLegend = document.getElementById("level-legend");
 const rateLegend = document.getElementById("rate-legend");
 bindExplainers(levelLegend);
 bindExplainers(rateLegend);
+
+// §03 view switcher (aggregates, full breakdown, over time)
+bindViews(document.getElementById("causes-views"));
 
 // Charts: drawn once site_data.json (with the full time series) has loaded
 loadSiteData().then((data) => {

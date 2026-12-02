@@ -308,6 +308,22 @@ export function bindExplainers(legend) {
 }
 
 /**
+ * Make a view switcher's radio buttons show one panel at a time:
+ *   <input type="radio" name="causes-view" aria-controls="causes-aggregates">
+ * shows #causes-aggregates and hides the panels of the other radios in container.
+ */
+export function bindViews(container) {
+  const radios = [...container.querySelectorAll('input[type="radio"][aria-controls]')];
+  for (const radio of radios) {
+    radio.addEventListener("change", () => {
+      for (const other of radios) {
+        document.getElementById(other.getAttribute("aria-controls")).hidden = !other.checked;
+      }
+    });
+  }
+}
+
+/**
  * Fill one series' numbers in a legend:
  *   setLegendValues(legend, "ant", { value: "+1.33", low: "+1.18", high: "+1.48" })
  * fills <span data-value="ant">, <span data-low="ant"> and <span data-high="ant">.

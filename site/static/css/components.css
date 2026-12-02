@@ -382,6 +382,9 @@
   letter-spacing: -0.03em;
   color: var(--c-human);
 }
+.section-stat-ink {           /* a headline that is not human-induced warming, e.g. CO₂ */
+  color: var(--ink);
+}
 .section-stat-number span {   /* the unit, e.g. "%" */
   font-size: 28px;
   letter-spacing: 0;
@@ -585,6 +588,25 @@
 .legend-toggle input:checked + .legend-observed circle {
   fill: currentColor;
 }
+.legend-radio .ring {             /* view switcher: a ring, with a dot when chosen */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
+.legend-radio .dot {
+  fill: var(--ink);
+  opacity: 0;
+}
+.legend-toggle input:checked + .legend-radio {
+  color: var(--ink);
+}
+.legend-toggle input:checked + .legend-radio .dot {
+  opacity: 1;
+}
+.legend-toggle.is-disabled {         /* a view not built yet */
+  cursor: default;
+  opacity: 0.5;
+}
 .legend-toggle input:focus-visible + .legend-symbol {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -645,6 +667,70 @@
 }
 
 /* Questions under a chart: each opens to show its answer (<details>) */
+/* Horizontal bar chart (Home §03 aggregates): a table, one row per bar.
+   The build sets each bar's left and width in %, and --zero, the position
+   of the zero line */
+.bar-chart {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.bar-chart tbody tr {
+  border-bottom: 1px solid var(--rule);
+}
+.bar-chart th {
+  width: 34%;
+  padding: 0 16px 0 0;
+  text-align: left;
+  font: 400 15px/1.35 var(--font-body);
+  color: var(--ink);
+}
+.bar-cell,
+.bar-axis {
+  position: relative;
+}
+.bar-cell {
+  height: 56px;
+}
+.bar-cell::before {               /* the zero line */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--zero);
+  border-left: 1px solid var(--axis);
+}
+.bar {
+  position: absolute;
+  top: 50%;
+  height: 22px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+}
+.bar-value {
+  width: 5em;
+  text-align: right;
+  font: 500 18px/1 var(--font-display);
+  color: var(--ink);
+}
+.bar-chart tbody tr:has(+ .bar-net) {   /* the rule above net human-induced: */
+  border-bottom-color: var(--axis);      /* as strong as a chart's zero line */
+}
+.bar-net th {
+  font-weight: 600;
+}
+.bar-axis {
+  height: 36px;
+}
+.bar-axis span {                  /* tick labels, centred on their value */
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 400 12px/1 var(--font-mono);
+  color: var(--muted);
+}
+
 .faq {
   max-width: 820px;
   margin-top: 48px;
