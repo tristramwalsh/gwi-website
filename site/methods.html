@@ -6,6 +6,7 @@
    are written (PLAN 4.2–4.8), so the menu never links to a missing one. #}
 {% set sections = [
   ("overview", "Overview"),
+  ("history", "Background"),
 ] %}
 
 {% block content %}
@@ -41,6 +42,24 @@
       <p>The Global Warming Index (GWI) estimates how much of observed global warming has been caused by human activity. It separates observed global temperature into contributions from each human and natural driver, plus the year-to-year fluctuations known as internal variability. Warming can be measured relative to any baseline period, but our calculations typically use {{ datasets.gwi.preindustrial | join("–") }}, the period that the IPCC uses to approximate pre-industrial conditions.</p>
       <p>The methodology is actively maintained and developed at the {{ site.organisation.name }}, in partnership with other institutes globally. Each year the GWI is formally assessed in the Indicators of Global Climate Change project, a peer-reviewed annual update of the IPCC assessment, which is released annually for delegates at the UNFCCC meetings in Bonn.</p>
       <p>We also frequently collaborate on projects that need specific attribution assessments aligned with the Global Warming Index (see <a href="data.html#custom">custom analyses</a>).</p>
+    </section>
+
+    {# The history of the method, as a timeline: (years, what happened). The
+       text is written here, so it may contain links (shown as HTML: | safe) #}
+    {% set history = [
+      ("2015", "Otto et al. propose the Global Warming Index for policy use."),
+      ("2017", "Haustein et al. publish the index with a full uncertainty analysis."),
+      ("2018–21", "Used by the IPCC to assess the level of warming in the Special Report on 1.5 °C and the Sixth Assessment Report."),
+      ("2023–present", "Updated annually in the Indicators of Global Climate Change, presented at UNFCCC meetings and included in the WMO State of the Climate report. According to <a href='https://www.carbonbrief.org/analysis-the-climate-papers-most-featured-in-the-media-in-2025'>Carbon Brief</a>, the 2024 assessment was the most featured climate paper in the media in 2025."),
+    ] %}
+    <section id="history">
+      <p class="section-number">01</p>
+      <h2>Background</h2>
+      <ol class="timeline">
+        {% for years, event in history %}
+        <li><span class="timeline-years">{{ years }}</span><span>{{ event | safe }}</span></li>
+        {% endfor %}
+      </ol>
     </section>
   </article>
 </div>

@@ -1104,6 +1104,34 @@
   max-width: 720px;
   margin: 0 0 18px;
 }
+.prose h2 + .timeline {
+  margin-top: 24px;
+}
+
+/* A timeline (Methods 01): years on the left, what happened on the right */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);   /* room for "2023–present" */
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.timeline-years {
+  font: 500 15px/1.7 var(--font-mono);
+  color: var(--ink);
+}
+@media (max-width: 639px) {
+  .timeline li {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
 
 /* ---------------------------------------------------------------------------
    Footer (dark in both light and dark mode)
