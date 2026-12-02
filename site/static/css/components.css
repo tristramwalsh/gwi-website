@@ -1133,6 +1133,41 @@
   }
 }
 
+/* A row of big figures, each with a name and a note (Methods 03 Uncertainty) */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);   /* two by two; one row on wide screens */
+  margin: 28px 0;   /* the same space above and below, before any text that follows */
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.figures li {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+@media (min-width: 1100px) {
+  .figures {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+}
+.figures-number {
+  margin-bottom: 10px;
+  font: 400 36px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.figures-name {
+  font: 500 14px/1.4 var(--font-body);
+  color: var(--ink);
+}
+.figures-about {
+  font: 400 13px/1.5 var(--font-body);
+  color: var(--muted);
+}
+
 /* ---------------------------------------------------------------------------
    Methods 02: the step-through (static/js/charts/step-through.js)
    --------------------------------------------------------------------------- */

@@ -9,6 +9,7 @@
   ("overview", "Overview"),
   ("history", "Background"),
   ("attribution", "The method, step by step"),
+  ("uncertainty", "Uncertainty"),
 ] %}
 
 {% block content %}
@@ -155,6 +156,34 @@
           {% endfor %}
         </div>
       </div>
+    </section>
+
+    {# 03 Uncertainty: the four ensembles combined, with their sizes
+       (hand-written in datasets.toml [ensemble] each update): (count, name,
+       what the members are) #}
+    {% set ensemble = datasets.ensemble %}
+    {% set observations = datasets.observations.name or datasets.observations.id %}
+    {% set sources = [
+      (ensemble.forcing_members, "Forcing estimates", "ERF ensemble members"),
+      (ensemble.observation_members, "Observation records", observations ~ " ensemble members"),
+      (ensemble.climate_responses, "Climate responses", "FaIR parameter sets emulating CMIP6"),
+      (ensemble.internal_variability_realisations, "Variability realisations", "CMIP6 pre-industrial control runs"),
+    ] %}
+    {% set members = ensemble.forcing_members * ensemble.observation_members * ensemble.climate_responses * ensemble.internal_variability_realisations %}
+    <section id="uncertainty">
+      <p class="section-number">03</p>
+      <h2>Uncertainty</h2>
+      <p>To account for uncertainty, the above step-by-step method is repeated to combine different possible values across multiple dimensions of uncertainty in a large ensemble.</p>
+      <ul class="figures">
+        {% for count, name, about in sources %}
+        <li>
+          <span class="figures-number">{{ count | grouped }}</span>
+          <span class="figures-name">{{ name }}</span>
+          <span class="figures-about">{{ about }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <p>While one ensemble member is cheap to compute, full coverage across every combination requires around {{ (members / 1e6) | round | int | grouped }} million members, which is very computationally intensive. The full ensemble is therefore run on high-performance scientific computing clusters, and advanced multi-stage sampling algorithms are used to ensure that the smaller subsample released for download is statistically equivalent to the full ensemble.</p>
     </section>
   </article>
 </div>
