@@ -139,14 +139,16 @@ def author_year(reference):
 
     One author gives "Smith, 2021", two give "Smith & Jones, 2021" and three
     or more "Smith et al., 2021". Authors are written "Family, Given" in
-    citations.bib, so the family name is everything before the comma.
+    citations.bib, so the family name is everything before the comma. An
+    entry with no year (e.g. a Zenodo concept DOI, covering every version)
+    gives the names alone: "Walsh".
     """
     families = [name.split(",")[0].strip() for name in reference["authors"]]
     if len(families) > 2:
         names = families[0] + " et al."
     else:
         names = " & ".join(families)
-    return f"{names}, {reference['year']}"
+    return f"{names}, {reference['year']}" if "year" in reference else names
 
 
 def render_pages(site_dir, out_dir, context):

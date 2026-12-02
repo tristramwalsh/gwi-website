@@ -12,6 +12,7 @@
   ("attribution", "The method, step by step"),
   ("uncertainty", "Uncertainty"),
   ("rate", "Live estimate and rate"),
+  ("envelope", "Back of the envelope"),
 ] %}
 
 {% block content %}
@@ -217,6 +218,63 @@
         <li><strong>Time until {{ goal }}&nbsp;°C</strong> is ({{ goal }} − T(t)) / R: how long the live estimate takes to reach {{ goal }}&nbsp;°C at the current rate. Only the central estimate is shown.</li>
       </ul>
       <p>The rates in the data files are per year of an annual series. To extend them to the present second, the counters take a year to be 365.25 days, its average length including leap years. The countdown to {{ goal }}&nbsp;°C splits its time into these average years, so its days figure can differ from a calendar count by up to a day. Dates and times are shown in your local time zone. The starting values and the formula are also published as <a href="api/current.json">api/current.json</a>.</p>
+    </section>
+    {# 05 Warming on the back of an envelope: the one-line model and its terms.
+       κ_E, κ_F and ρ are the IPCC values in site.toml [envelope]; the other
+       values are the latest from the data (site_data.back_of_envelope,
+       worked out in build/derive.py). Each term opens to explain it; giving
+       every <details> the same name lets only one be open at a time. #}
+    {% macro source(dataset) %}{{ dataset.name }}{% if dataset.reference %} ({{ cite(dataset.reference) }}){% endif %}{% endmacro %}
+    {% set envelope = site.envelope %}
+    {% set terms = site_data.back_of_envelope.terms %}
+    {% set latest = terms.F_warm.index[-1] %}
+    {% set emissions_year = site_data.live.co2_emissions.year %}   {# last year of the emissions record #}
+    {% set cumulative_e = terms.E["values"][terms.E.index.index(emissions_year)] %}
+    {% set forcing_now = terms.F_warm["values"][-1] + terms.F_cool["values"][-1] %}
+    {% set summed_forcing = terms.sum_F_warm["values"][-1] + terms.sum_F_cool["values"][-1] %}
+    {% set envelope_terms = [
+      ("T", "Human-induced warming",
+       site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) ~ " °C (" ~ latest ~ ")",
+       "Global mean surface temperature change caused by human activity, relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". This is what the Global Warming Index measures (" ~ cite(site.cite.zenodo) ~ "), and what the equation approximates."),
+      ("κ<sub>E</sub>", "Warming per unit of cumulative CO₂ emissions (TCRE)",
+       envelope.kappa_e | fixed(2) ~ " ± " ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C / TtCO₂",
+       "The transient climate response to cumulative CO₂ emissions: how much the world warms for each trillion tonnes of CO₂ emitted. Assessed by the IPCC (" ~ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") ~ "), with a likely range of ±" ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C per TtCO₂."),
+      ("ΣE", "Cumulative CO₂ emissions",
+       cumulative_e | fixed(2) ~ " TtCO₂ (" ~ emissions_year ~ ")",
+       "E is the CO₂ emitted in a single year, from fossil fuels, industry and land-use change. ΣE adds up every year’s emissions since " ~ site_data.live.co2_emissions.since ~ ". Source: " ~ source(datasets.emissions) ~ "."),
+      ("κ<sub>F</sub>", "Warming per unit of forcing (TCRF)",
+       envelope.kappa_f | fixed(2) ~ " ± " ~ envelope.kappa_f_uncertainty | fixed(2) ~ " °C / W m⁻²",
+       "The transient climate response to forcing: the sum of the fast components of the climate response to any change in forcing. A value of " ~ envelope.kappa_f | fixed(2) ~ " ± " ~ envelope.kappa_f_uncertainty | fixed(2) ~ " °C per W m⁻² is consistent with the rate of adjustment ρ and the other climate system properties assessed by the IPCC (" ~ cite("Allen.2022") ~ ")."),
+      ("F", "Non-CO₂ effective radiative forcing",
+       forcing_now | fixed(2) ~ " W m⁻² (" ~ latest ~ ")",
+       "The net effect on the Earth’s energy balance of all human influences other than CO₂. Other greenhouse gases, ozone and contrails warm; aerosols and land-use change cool. Source: " ~ source(datasets.forcing) ~ "."),
+      ("ρ", "Rate of adjustment to constant forcing",
+       "%g" | format(envelope.rho * 100) ~ "% per year",
+       "The fractional rate at which temperatures keep changing in the decades after forcing stops changing, as the deep ocean slowly adjusts. It depends on past forcing as well as on the climate response; " ~ "%g" | format(envelope.rho * 100) ~ "% per year is a representative maximum value, consistent with best-estimate climate system properties when forcing has mostly increased in recent decades (" ~ cite("Seshadri.2017.fast-slow") ~ "; " ~ cite("Allen.2022") ~ ")."),
+      ("ΣF", "Accumulated non-CO₂ forcing",
+       summed_forcing | fixed(1) ~ " W m⁻² yr (" ~ latest ~ ")",
+       "Non-CO₂ forcing added up over every year since " ~ site_data.back_of_envelope.forcing_since ~ "." ~ (" It is negative because accumulated aerosol cooling outweighs the other non-CO₂ agents." if summed_forcing < 0 else "") ~ " Source: " ~ source(datasets.forcing) ~ "."),
+    ] %}
+    <section id="envelope">
+      <p class="section-number">05</p>
+      <h2>Warming on the back of an envelope</h2>
+      <p>The full attribution uses a climate model, observational constraints and hundreds of millions of uncertainty samples. The physics underneath is simple, though: warming from CO₂ scales with cumulative emissions, and warming from everything else scales with its radiative forcing, plus a small, slow adjustment that builds up in proportion to that forcing accumulated over time. That gives a one-line model ({{ cite("Allen.2022") }}):</p>
+      <p class="equation">T ≈ κ<sub>E</sub>&#8202;ΣE + κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF)</p>
+      <p class="equation-note">Every term is measured relative to pre-industrial conditions, when each is zero by definition. Select a term for more detail.</p>
+      <div class="terms">
+        <div class="terms-head" aria-hidden="true"><span>Term</span><span>Meaning</span><span>Value</span></div>
+        {% for symbol, meaning, value, about in envelope_terms %}
+        <details name="envelope-term">
+          <summary>
+            <span class="terms-symbol">{{ symbol | safe }}</span>
+            <span class="terms-meaning">{{ meaning }}</span>
+            <span class="terms-value">{{ value }}</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <p>{{ about | safe }}</p>
+        </details>
+        {% endfor %}
+      </div>
     </section>
   </article>
 </div>

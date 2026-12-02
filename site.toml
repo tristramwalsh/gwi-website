@@ -66,13 +66,14 @@ live_fit_years = 10
 emissions_lag_warn_years = 2
 
 [envelope]
-# Methods, "Warming on the back of an envelope". IPCC AR6 assessed central
+# Methods, "Warming on the back of an envelope". Assessed central
 # values and their uncertainties, and the slow-adjustment rate.
-kappa_e = 0.45              # TCRE, °C per TtCO2 (Arias et al., 2021)
-kappa_e_uncertainty = 0.18
-kappa_f = 0.45              # TCRF = TCR / F2xCO2, °C per W m-2
+kappa_e = 0.45              # TCRE, °C per TtCO2 (Canadell et al., 2021, IPCC AR6 WGI Ch5)
+kappa_e_uncertainty = 0.18  # likely range
+kappa_f = 0.42              # TCRF, fast response to forcing, °C per W m-2 (Allen et al., 2022)
 kappa_f_uncertainty = 0.10
-rho = 0.003                 # slow adjustment, fraction per year (Seshadri, 2017)
+rho = 0.003                 # rate of adjustment to constant forcing (RACF), fraction per year
+                            # (Seshadri, 2017; Allen et al., 2022)
 
 
 # -----------------------------------------------------------------------------

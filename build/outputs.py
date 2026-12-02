@@ -146,6 +146,7 @@ def site_data(inputs):
             "rms": estimate["rms"],
             "terms": {name: series_json(values) for name, values in estimate["terms"].items()},
             "emissions_extrapolated_years": filled_years,
+            "forcing_since": int(s["erf"].index[0]),   # ΣF is summed from here
         },
         "step_through_rms": derive.step_through_mismatch(s["priors"], gwi, s["obs_annual"]),
     }

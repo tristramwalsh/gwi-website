@@ -40,7 +40,8 @@ def check_citations_file(path, errors):
 
 
 # The input datasets in datasets.toml, each with a name and a reference
-INPUT_DATASETS = ("observations", "forcing", "climate_responses", "internal_variability")
+INPUT_DATASETS = ("observations", "forcing", "climate_responses", "internal_variability",
+                  "emissions")
 
 
 def check_cited_keys(citations, datasets, site, errors):
