@@ -1,4 +1,5 @@
 {% extends "_base.html" %}
+{% from "_legend.html" import legend_symbol %}
 {% block title %}Methods{% endblock %}
 
 {# The page's sections, in order: (id, name in the contents menu). Each
@@ -7,6 +8,7 @@
 {% set sections = [
   ("overview", "Overview"),
   ("history", "Background"),
+  ("attribution", "The method, step by step"),
 ] %}
 
 {% block content %}
@@ -61,10 +63,104 @@
         {% endfor %}
       </ol>
     </section>
+
+    {# 02 The method, step by step. Each step's text, legend, mismatch box
+       and source line are written here; static/js/charts/step-through.js
+       draws the chart and shows one step at a time (without JavaScript,
+       every step's text is shown). Legend entries are (name, symbol, colour);
+       the symbols are those of the chart legends (_legend.html). #}
+    {% set gwi = site_data.series.gwi_annual["values"] %}
+    {% set rms = site_data.step_through_rms %}
+    {% set baseline = datasets.gwi.preindustrial | join("–") %}
+    {% set model_source = "Source: " ~ site.site.name ~ " (model-only estimates)" %}
+    {% set gwi_source = "Source: " ~ site.site.name ~ "; " ~ datasets.gwi.assessment %}
+    {% set steps = [
+      {"short": "Forcing data", "title": "Aggregate the forcing data",
+       "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty (IGCC, following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings and natural forcings.",
+       "legend": [("Greenhouse gases", "band", "var(--c-step-ghg)"), ("Other human forcings", "band", "var(--c-step-ohf)"), ("Natural", "band", "var(--c-step-natural)")],
+       "source": "Source: " ~ (datasets.forcing.name or datasets.forcing.id) ~ " forcing"},
+      {"short": "Model warming", "title": "Estimate the warming with a simple model",
+       "text": "A simple climate model widely used by the IPCC (FaIR v2.0; Leach et al., 2021) turns each forcing into a first estimate of the warming it causes. The ranges are deliberately wide, spanning the plausible climate responses.",
+       "legend": [("Greenhouse gases", "band", "var(--c-step-ghg)"), ("Other human forcings", "band", "var(--c-step-ohf)"), ("Natural", "band", "var(--c-step-natural)")],
+       "source": model_source},
+      {"short": "Combine", "title": "Combine the components",
+       "text": "Warming from greenhouse gases and from other human forcings are summed to give the human-induced warming. Adding the naturally forced warming to that gives the total forced warming.",
+       "legend": [("Human-induced", "band", "var(--c-step-human)"), ("Total forced", "band", "var(--c-step-total)")],
+       "source": model_source},
+      {"short": "Compare", "title": "Compare with observations",
+       "text": "The first estimate of total forced warming is broadly consistent with observed temperature, but it is not yet as accurate or precise as it could be, because no information from the observations has been used.",
+       "legend": [("Total forced (model only)", "band", "var(--c-step-total)"), ("Observed", "observed", "var(--c-observed)"), ("Difference", "bars", "var(--c-step-variability)")],
+       "rms": rms.compare, "source": gwi_source},
+      {"short": "Constrain", "title": "Constrain with observations",
+       "text": "A least-squares fit scales each component so that the forced warming best matches observations, across many possible realisations of internal variability. The ranges narrow sharply, and what remains (purple) is internal variability.",
+       "legend": [("Total forced (constrained)", "band", "var(--c-step-total)"), ("Observed", "observed", "var(--c-observed)"), ("Internal variability", "bars", "var(--c-step-variability)")],
+       "rms": rms.constrain, "source": gwi_source},
+      {"short": "The index", "title": "Extract the Global Warming Index",
+       "text": "The Global Warming Index is the human-induced component: " ~ gwi.Ant["50"][-1] | fixed(2) ~ " °C in " ~ site_data.year ~ " (5–95% range " ~ gwi.Ant["5"][-1] | fixed(2) ~ "–" ~ gwi.Ant["95"][-1] | fixed(2) ~ " °C). The other components are also used in climate assessments, but the index refers to this one.",
+       "legend": [("Human-induced warming", "band", "var(--c-step-human)")],
+       "source": gwi_source},
+    ] %}
+    <section id="attribution">
+      <p class="section-number">02</p>
+      <h2>The method, step by step</h2>
+      <p>From forcing data to the Global Warming Index in {{ steps | length }} steps, using this year’s data. Shading shows 5–95% ranges at every step.</p>
+
+      <div class="stepper" id="stepper" data-baseline="{{ baseline }}">
+        <ol class="stepper-tabs">
+          {% for step in steps %}
+          <li><button type="button" data-step="{{ loop.index0 }}"{% if loop.first %} aria-current="step"{% endif %}>
+            <span class="label">Step {{ loop.index }}</span>
+            <span>{{ step.short }}</span>
+          </button></li>
+          {% endfor %}
+        </ol>
+
+        <div class="stepper-body">
+          {% for step in steps %}
+          <div class="stepper-step" data-step-panel="{{ loop.index0 }}">
+            <div class="stepper-text">
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.text }}</p>
+            </div>
+            {# The mismatch box (in the purple of the bars it measures) keeps its
+               space on every step, so the chart doesn't jump; it is only
+               visible on the steps that have one #}
+            <div class="stepper-rms"{% if step.rms is not defined %} aria-hidden="true" data-empty{% endif %}>
+              <p class="label">Mean mismatch vs observed</p>
+              <p class="stepper-rms-value"{% if step.rms is defined %} data-rms="{{ step.rms }}"{% endif %}><span data-rms-number>{{ (step.rms if step.rms is defined else 0) | fixed(3) }}</span> <span class="stepper-rms-unit">°C RMS</span></p>
+            </div>
+            <ul class="stepper-legend">
+              {% for name, kind, color in step.legend %}
+              <li style="--series: {{ color }}">{{ legend_symbol(kind) }}{{ name }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endfor %}
+          <div class="chart-scroll" id="stepper-chart"></div>
+        </div>
+
+        <div class="stepper-controls">
+          <div class="stepper-buttons">
+            <button type="button" data-step-move="-1" aria-label="Previous step"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="stepper-play" data-step-play aria-label="Play the walk-through">
+              <span class="stepper-play-fill" aria-hidden="true"></span>
+              <svg class="icon-play" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8 5 3.2Z" fill="currentColor"/></svg>
+              <svg class="icon-pause" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span data-play-label>Play</span>
+            </button>
+            <button type="button" data-step-move="1" aria-label="Next step"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          {% for step in steps %}
+          <span class="stepper-source" data-step-panel="{{ loop.index0 }}">{{ step.source }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
   </article>
 </div>
 {% endblock %}
 
 {% block scripts %}
+<script src="static/vendor/d3-7.9.0.min.js"></script>
 <script type="module" src="static/js/pages/methods.js"></script>
 {% endblock %}

@@ -1,8 +1,15 @@
 /*
- * methods.js — the Methods page: marks, in the contents menu, the section
- * being read (the last one whose heading has scrolled past the top third of
- * the screen), with aria-current so screen readers announce it too.
+ * methods.js — the Methods page.
+ *
+ * Contents menu: marks the section being read (the last one whose heading
+ * has scrolled past the top third of the screen), with aria-current so
+ * screen readers announce it too.
+ *
+ * §02 step-through: drawn once site_data.json has loaded.
  */
+
+import { loadSiteData } from "../lib/data.js";
+import { drawStepThrough } from "../charts/step-through.js";
 
 const links = [...document.querySelectorAll(".contents a")];
 const sections = links.map((link) => document.querySelector(link.getAttribute("href")));
@@ -23,3 +30,5 @@ function markCurrent() {
 window.addEventListener("scroll", markCurrent, { passive: true });
 window.addEventListener("resize", markCurrent);
 markCurrent();
+
+loadSiteData().then((data) => drawStepThrough(document.getElementById("stepper"), data));

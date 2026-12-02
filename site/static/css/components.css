@@ -1134,6 +1134,219 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Methods 02: the step-through (static/js/charts/step-through.js)
+   --------------------------------------------------------------------------- */
+.stepper {
+  margin-top: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+/* One tab per step: the current one white with a dark bar above it, the
+   ones before it with a grey bar */
+.stepper-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* two rows of three; one row on wide screens */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+.stepper-tabs li {
+  display: flex;
+}
+.stepper-tabs button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: var(--panel2);
+  text-align: left;
+  font: 500 13px/1.3 var(--font-body);
+  color: var(--muted);
+  cursor: pointer;
+}
+.stepper-tabs button:hover {
+  background: var(--panel);
+}
+.stepper-tabs button.is-done {
+  border-top-color: var(--axis);
+}
+.stepper-tabs button[aria-current] {
+  border-top-color: var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+}
+.stepper-tabs .label {
+  color: inherit;
+}
+
+.stepper-body {
+  padding: 28px 28px 24px;
+}
+/* The step's text, its mismatch box beside it, and its legend below */
+.stepper-step {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px 32px;
+}
+.stepper-step[hidden] {
+  display: none;
+}
+.stepper-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: 160px;   /* the same height on every step, so the chart doesn't jump */
+}
+.prose .stepper-text h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.prose .stepper-text p {
+  margin: 0;
+  max-width: 620px;
+  font: 400 15px/1.6 var(--font-body);
+}
+.stepper-rms {
+  flex: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.stepper-rms[data-empty] {
+  visibility: hidden;
+}
+.prose .stepper-rms p {
+  margin: 0;
+}
+.stepper-rms .label {
+  color: var(--muted);
+}
+.prose .stepper-rms-value {
+  margin-top: 6px;
+  font: 400 28px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;   /* digits don't shift while counting */
+  color: var(--c-step-variability);     /* the purple bars it measures */
+}
+.stepper-rms-unit {
+  font-size: 15px;
+  color: var(--muted);
+}
+.stepper-legend {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 8px 0 8px;
+  padding: 0;
+  list-style: none;
+  font: 500 13px/1.3 var(--font-body);
+  color: var(--text);
+}
+.stepper-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.stepper-legend .legend-symbol {
+  color: var(--series);
+}
+.stepper-legend .legend-observed circle {
+  fill: currentColor;
+}
+/* The unit above each y axis */
+#stepper-chart .axis-y > text:last-child {
+  text-anchor: start;
+}
+
+/* Previous, play/pause and next, and the step's source */
+.stepper-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--rule);
+  background: var(--panel2);
+}
+.stepper-buttons {
+  display: flex;
+  gap: 4px;
+}
+.stepper-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  font: 500 13px/1 var(--font-body);
+  color: var(--ink);
+  cursor: pointer;
+}
+.stepper-buttons button:hover {
+  background: var(--rule2);
+}
+/* Play/pause: the same width either way; while playing it fills from left
+   to right in darker grey until the next step (step-through.js) */
+.stepper-buttons .stepper-play {
+  position: relative;
+  width: 104px;
+  overflow: hidden;
+}
+.stepper-play > :not(.stepper-play-fill) {
+  position: relative;   /* above the fill */
+}
+.stepper-play-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--rule);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.stepper-play .icon-pause,
+.stepper.is-playing .stepper-play .icon-play {
+  display: none;
+}
+.stepper.is-playing .stepper-play .icon-pause {
+  display: inline;
+}
+.stepper-source {
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--muted);
+}
+@media (min-width: 1100px) {
+  .stepper-tabs {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .stepper-body {
+    padding: 20px 16px;
+  }
+  .stepper-text {
+    min-height: 0;
+  }
+  .stepper-rms[data-empty] {   /* on phones the box sits below the text: no gap where it isn't */
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Footer (dark in both light and dark mode)
    --------------------------------------------------------------------------- */
 .site-footer {

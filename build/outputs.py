@@ -84,6 +84,12 @@ def counter_json(basis, unit):
 # site_data.json
 # -----------------------------------------------------------------------------
 
+def step_through_table(df, gwi, variables):
+    """The 5th, 50th and 95th percentiles of variables in df, over the GWI's years."""
+    columns = [(variable, p) for variable in variables for p in (5, 50, 95)]
+    return df.loc[gwi.index, columns]
+
+
 def site_data(inputs):
     """Everything the pages' JavaScript needs, as one dict (written as site_data.json)."""
     s = inputs.summaries
@@ -122,6 +128,11 @@ def site_data(inputs):
             "gwi_rates": table_json(s["gwi_rates"]),
             "obs_annual": table_json(s["obs_annual"]),
             "obs_rates": table_json(s["obs_rates"]),
+            # Methods 02 step-through: the forcing (W m-2) and the model-only
+            # (prior) warming of each group, over the GWI's years
+            "erf": table_json(step_through_table(s["erf"], gwi, ["GHG", "OHF", "Nat"])),
+            "priors": table_json(step_through_table(s["priors"], gwi,
+                                                    ["GHG", "OHF", "Nat", "Ant", "Tot"])),
         },
         "headlines": {
             "gwi": table_json(s["gwi_headlines"]),
