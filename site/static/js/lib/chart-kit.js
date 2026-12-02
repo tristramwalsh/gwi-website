@@ -216,32 +216,49 @@ export function whiskers(plot, x, y, years, low, high, { series, color, width = 
  * get no dot. onMove(i) is called with the index of the hovered year, and
  * with null when the pointer leaves, so the page can update the legend.
  * Draw this last, so it sits on top and catches the pointer.
+ *
+ * Only classes change here; components.css does the animation. Each line
+ * has two dots that take turns: on moving to a new year, the dot at the old
+ * year shrinks away while the other pops up at the new one. While the
+ * pointer is over the plot the SVG has the class "hovering", which hides
+ * any element marked "hide-on-hover".
  */
 export function crosshair(plot, { x, y, width, height, years, lines, isVisible, onMove }) {
-  const layer = svgElement(plot, "g", { class: "crosshair", visibility: "hidden" });
+  const layer = svgElement(plot, "g", { class: "crosshair" });
   const rule = svgElement(layer, "line", { y1: 0, y2: height });
-  const markers = lines.map(({ color }) => svgElement(layer, "circle", { r: 4.5, style: `fill: ${color}` }));
+  const dotPairs = lines.map(({ color }) =>
+    [0, 1].map(() => svgElement(layer, "circle", { r: 4.5, style: `fill: ${color}` })));
   const target = svgElement(plot, "rect", { class: "hover-target", width, height });
+  const svg = plot.ownerSVGElement;
+  let turn = 0;          // which dot of each pair marks the current year
+  let current = null;    // index of the year shown, or null
 
   target.addEventListener("pointermove", (event) => {
     const [left] = d3.pointer(event, plot);
     const i = d3.leastIndex(years, (year) => Math.abs(x(year) - left));
+    if (i === current) return;   // same year: nothing changes
+    current = i;
+    turn = 1 - turn;
     const at = x(years[i]);
     rule.setAttribute("x1", at);
     rule.setAttribute("x2", at);
     lines.forEach(({ series, values }, n) => {
+      const dot = dotPairs[n][turn];
+      dotPairs[n][1 - turn].classList.remove("shown");   // shrinks away at the old year
       const show = isVisible(series) && present(values[i]);
-      markers[n].setAttribute("visibility", show ? "visible" : "hidden");
       if (show) {
-        markers[n].setAttribute("cx", at);
-        markers[n].setAttribute("cy", y(values[i]));
+        dot.setAttribute("cx", at);
+        dot.setAttribute("cy", y(values[i]));
       }
+      dot.classList.toggle("shown", show);  // pops up at the new year
     });
-    layer.setAttribute("visibility", "visible");
+    svg.classList.add("hovering");
     onMove(i);
   });
   target.addEventListener("pointerleave", () => {
-    layer.setAttribute("visibility", "hidden");
+    current = null;
+    svg.classList.remove("hovering");
+    for (const dot of dotPairs.flat()) dot.classList.remove("shown");
     onMove(null);
   });
   return layer;
@@ -278,11 +295,15 @@ export function bindExplainers(legend) {
   }
 }
 
-/** Fill the legend's values: setLegendValues(legend, { ant: "+1.33", nat: "+0.02" }). */
-export function setLegendValues(legend, values) {
-  for (const [series, text] of Object.entries(values)) {
-    for (const element of legend.querySelectorAll(`[data-value="${series}"]`)) {
-      element.textContent = text;
+/**
+ * Fill one series' numbers in a legend:
+ *   setLegendValues(legend, "ant", { value: "+1.33", low: "+1.18", high: "+1.48" })
+ * fills <span data-value="ant">, <span data-low="ant"> and <span data-high="ant">.
+ */
+export function setLegendValues(legend, series, fields) {
+  for (const [field, text] of Object.entries(fields)) {
+    for (const element of legend.querySelectorAll(`[data-${field}="${series}"]`)) {
+      if (element.textContent !== text) element.textContent = text;
     }
   }
 }

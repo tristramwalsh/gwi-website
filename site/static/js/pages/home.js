@@ -14,7 +14,7 @@
 import { fixed, grouped, longDate, countdown } from "../lib/format.js";
 import { liveValue, yearsUntil, everyFrame, SECONDS_PER_YEAR } from "../lib/live.js";
 import { loadSiteData } from "../lib/data.js";
-import { bindLegend, bindExplainers } from "../lib/chart-kit.js";
+import { bindExplainers } from "../lib/chart-kit.js";
 import { drawLevelChart } from "../charts/level.js";
 
 const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
@@ -72,13 +72,12 @@ everyFrame((now) => {
   setText("year-reached", String(new Date(now + years * SECONDS_PER_YEAR * 1000).getFullYear()));
 });
 
-// §01 legend: the explanations open straight away; the boxes work once
-// the chart is drawn (they set which series start hidden)
+// §01 legend: the explanations open straight away; the boxes and hover
+// readout work once the chart is drawn
 const levelLegend = document.getElementById("level-legend");
 bindExplainers(levelLegend);
 
 // Charts: drawn once site_data.json (with the full time series) has loaded
 loadSiteData().then((data) => {
-  const level = drawLevelChart(document.getElementById("level-chart"), data, parisLower);
-  bindLegend(levelLegend, level);
+  drawLevelChart(document.getElementById("level-chart"), levelLegend, data, parisLower);
 });

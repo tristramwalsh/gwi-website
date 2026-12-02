@@ -58,7 +58,7 @@
   </div>
   <div class="legend-about" id="about-{{ series }}" hidden>
     <p>{{ caller() }}</p>
-    <p class="legend-range" data-range="{{ series }}">5–95% range {{ values["5"][-1] | signed(2) }} to {{ values["95"][-1] | signed(2) }} °C</p>
+    <p class="legend-range">5–95% range <span data-low="{{ series }}">{{ values["5"][-1] | signed(2) }}</span> to <span data-high="{{ series }}">{{ values["95"][-1] | signed(2) }}</span> °C</p>
   </div>
 </div>
 {% endmacro %}
@@ -159,7 +159,11 @@
   {% set warmest = obs["50"].index(obs["50"] | max) %}
   <div class="chart-with-legend">
     <figure class="chart-figure">
-      <p class="chart-units">°C relative to {{ baseline }}</p>
+      <div class="chart-toolbar">
+        <p class="chart-units">°C relative to {{ baseline }}</p>
+        {# The PNG button joins this link in Phase 8 #}
+        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
+      </div>
       <div class="chart-scroll" id="level-chart"></div>
       <figcaption class="chart-caption">
         <span>Shading: 5–95% range. Dots: observed annual mean temperature, with uncertainty.</span>
@@ -167,8 +171,9 @@
       </figcaption>
     </figure>
 
-    {# Ticking a box shows that series on the chart (static/js/lib/chart-kit.js,
-       bindLegend); unticked boxes start hidden #}
+    {# Ticking a box shows that series on the chart; unticked boxes start
+       hidden. While the pointer is over the chart, the year and values
+       follow it (static/js/charts/level.js). #}
     <aside class="legend" id="level-legend" aria-label="Chart components">
       <div class="legend-head label">
         <span>Components</span>

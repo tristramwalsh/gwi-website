@@ -392,10 +392,33 @@
   margin: 0;
   padding-top: 32px;
 }
+/* Units on the left; "Data" (and later "PNG") on the right */
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
 .chart-units {
-  margin: 0 0 8px;
+  margin: 0;
   font: 500 12px/1 var(--font-mono);
   color: var(--muted);
+}
+.chart-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border-radius: 6px;
+  font: 500 13px/1 var(--font-body);
+  color: var(--text);
+}
+.chart-tool:hover {
+  background: var(--rule2);
+  color: var(--ink);
 }
 .chart-caption {
   display: flex;
@@ -491,7 +514,10 @@
 }
 .legend-value {
   flex: none;
+  min-width: 3em;               /* room for the widest value ("−0.08"), so the */
+  text-align: right;            /* text beside it never re-wraps on hover */
   font: 500 18px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;   /* every digit the same width */
   color: var(--ink);
 }
 .legend-highlight .legend-value {   /* e.g. the human-induced value, in red */
@@ -738,14 +764,36 @@
 .chart .off {
   opacity: 0;
 }
-/* Hover readout */
+/* Hover readout (chart-kit.js crosshair). The line fades in and out. At each
+   new year a dot pops up from nothing, overshooting slightly before
+   settling, while the dot at the previous year shrinks away. */
 .chart .crosshair line {
   stroke: var(--ink);
   stroke-opacity: 0.35;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.chart.hovering .crosshair line {
+  opacity: 1;
 }
 .chart .crosshair circle {
   stroke: var(--bg);
   stroke-width: 2px;
+  transform: scale(0);
+  transform-box: fill-box;      /* scale each dot about its own centre */
+  transform-origin: center;
+  transition: transform 0.25s ease-in;
+}
+.chart .crosshair circle.shown {
+  transform: scale(1);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);   /* overshoot, then settle */
+}
+/* Elements to hide while the readout is showing, e.g. §01's end-point dot */
+.chart .hide-on-hover {
+  transition: opacity 0.2s ease;
+}
+.chart.hovering .hide-on-hover {
+  opacity: 0;
 }
 .chart .hover-target {
   fill: transparent;
