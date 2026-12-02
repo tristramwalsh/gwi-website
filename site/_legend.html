@@ -1,0 +1,53 @@
+{# Chart legends, shared by every page with a chart. Import with
+     {% from "_legend.html" import legend_row %}
+   The legend's styles are under "Chart legend" in static/css/components.css,
+   and bindLegend() in static/js/lib/chart-kit.js connects it to the chart. #}
+
+{# A legend symbol: a small copy of how the series is drawn on the chart.
+   It is grey while the series is hidden and takes the series colour (the
+   row's --series) when shown.
+     "band"      a line through its shaded 5–95% range (most series)
+     "observed"  a dot with a whisker (observations with uncertainty)
+     "bars"      bars above and below zero (internal variability) #}
+{% macro legend_symbol(kind) %}
+{% if kind == "observed" %}
+<svg class="legend-symbol legend-observed" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 0v18"/><circle cx="9" cy="9" r="4.75"/></svg>
+{% elif kind == "bars" %}
+<svg class="legend-symbol legend-bars" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="0.5" y="5" width="3" height="6" rx="0.75"/><rect x="5.25" y="1" width="3" height="10" rx="0.75"/><rect x="10" y="11" width="3" height="6" rx="0.75"/><rect x="14.75" y="7" width="3" height="4" rx="0.75"/></svg>
+{% else %}
+<svg class="legend-symbol legend-band" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="0.5" y="2" width="17" height="14" rx="2.5"/><path d="M1.5 9h15"/></svg>
+{% endif %}
+{% endmacro %}
+
+{# One row of a chart legend: a checkbox that shows or hides the series, its
+   symbol, name, short description and value in the latest year, then a
+   button that opens the longer explanation (the text inside the {% call %})
+   with the 5–95% range.
+     series     the chart's name for the series, e.g. "ant" (data-series)
+     values     the series by percentile ("5", "50", "95"), one value per year
+     color      a CSS colour, e.g. "var(--c-human)"
+     checked    false: the series starts hidden
+     kind       the symbol (see legend_symbol): "band", "observed" or "bars"
+     highlight  true: the value is shown in the series colour #}
+{% macro legend_row(series, name, short, values, color, checked=true, kind="band", highlight=false) %}
+<div class="legend-row{% if highlight %} legend-highlight{% endif %}" style="--series: {{ color }}">
+  <div class="legend-line">
+    <label class="legend-toggle">
+      <input class="visually-hidden" type="checkbox" data-series="{{ series }}"{% if checked %} checked{% endif %}>
+      {{ legend_symbol(kind) }}
+      <span class="legend-text">
+        <span class="legend-name">{{ name }}</span>
+        <span class="legend-short">{{ short }}</span>
+      </span>
+      <span class="legend-value" data-value="{{ series }}">{{ values["50"][-1] | signed(2) }}</span>
+    </label>
+    <button class="legend-more" type="button" aria-expanded="false" aria-controls="about-{{ series }}" aria-label="More about {{ name }}">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="legend-about" id="about-{{ series }}" hidden>
+    <p>{{ caller() }}</p>
+    <p class="legend-range">5–95% range <span data-low="{{ series }}">{{ values["5"][-1] | signed(2) }}</span> to <span data-high="{{ series }}">{{ values["95"][-1] | signed(2) }}</span> °C</p>
+  </div>
+</div>
+{% endmacro %}

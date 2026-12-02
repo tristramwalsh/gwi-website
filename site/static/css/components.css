@@ -549,41 +549,41 @@
   color: var(--faint);
 }
 
-/* The symbol: off = outline only; on = filled in the series colour */
+/* The symbol (drawn like the series on the chart): grey when the series is
+   off, in the series colour when it is on */
 .legend-symbol {
   flex: none;
   overflow: visible;
+  color: var(--axis);              /* off */
+  transition: color 0.15s ease;
 }
-.legend-box rect {
-  fill: var(--bg);
-  stroke: var(--axis);
-  stroke-width: 1.5px;
+.legend-toggle input:checked + .legend-symbol {
+  color: var(--series);            /* on */
 }
-.legend-box path {
+.legend-band rect {                /* the shaded range */
+  fill: currentColor;
+  fill-opacity: 0.22;
+}
+.legend-band path {                /* the line through it */
   fill: none;
-  stroke: var(--bg);
-  stroke-width: 1.8px;
+  stroke: currentColor;
+  stroke-width: 2.5px;
   stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
 }
-.legend-toggle input:checked + .legend-box rect {
-  fill: var(--series);
-  stroke: var(--series);
+.legend-bars rect {
+  fill: currentColor;
 }
-.legend-toggle input:checked + .legend-box path {
-  opacity: 1;
-}
-.legend-observed path,
-.legend-observed circle {
-  fill: var(--bg);
-  stroke: var(--axis);
+.legend-observed path {            /* whisker */
+  stroke: currentColor;
   stroke-width: 1.5px;
 }
-.legend-toggle input:checked + .legend-observed path,
+.legend-observed circle {          /* dot: an outline when off, filled when on */
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 1.5px;
+}
 .legend-toggle input:checked + .legend-observed circle {
-  fill: var(--series);
-  stroke: var(--series);
+  fill: currentColor;
 }
 .legend-toggle input:focus-visible + .legend-symbol {
   outline: 2px solid var(--ink);
