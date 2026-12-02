@@ -41,6 +41,19 @@ a {
 a:hover {
   color: var(--link-hover);
 }
+/* Links within running text (section intros, FAQ answers, legend
+   explanations, the 404 page) get a thin, light underline so they read as
+   links; it takes the hover colour with the text. Standalone links (menus,
+   buttons, "… →" links) stay plain. */
+:is(.section-intro, .faq, .legend-about, .not-found) a {
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:is(.section-intro, .faq, .legend-about, .not-found) a:hover {
+  text-decoration-color: currentColor;
+}
 
 /* Headings */
 h1,

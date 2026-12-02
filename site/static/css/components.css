@@ -1046,10 +1046,6 @@
 .not-found p:not(.label) {
   max-width: 560px;
 }
-.not-found a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 /* ---------------------------------------------------------------------------
    Charts (drawn by static/js/lib/chart-kit.js)
