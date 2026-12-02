@@ -72,7 +72,8 @@ def main():
     site_data = write_outputs(inputs, OUT_DIR, DATA_DIR)
 
     # The names the page templates can use (see the table in site/_base.html)
-    context = {"site": inputs.site, "datasets": inputs.datasets, "site_data": site_data,
+    context = {"site": inputs.site, "datasets": inputs.datasets, "citations": inputs.citations,
+               "site_data": site_data,
                "website_updated": last_commit_date(), "last_commit_date": last_commit_date,
                "production": PRODUCTION}
     render_pages(SITE_DIR, OUT_DIR, context)

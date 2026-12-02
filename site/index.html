@@ -1,5 +1,6 @@
 {% extends "_base.html" %}
 {% from "_legend.html" import legend_row, legend_symbol, view_option %}
+{% from "_sources.html" import cite with context %}
 {% block title %}Home{% endblock %}
 
 {# Values used below. Live numbers are written in with their values when
@@ -158,7 +159,7 @@
         <span><span data-legend-year>{{ years[-1] }}</span>, °C</span>
       </div>
       {% call legend_row("level", "obs", "Observed", "What thermometers record: the sum of everything below.", obs, "var(--c-observed)", kind="observed") %}
-        Annual global mean surface temperature, relative to {{ baseline }}, from a {{ "{:,}".format(datasets.ensemble.observation_members) }}-member ensemble of observational estimates{% if datasets.observations.name %} ({{ datasets.observations.name }}){% endif %}. Observed warming is the combination of all the components: human-induced and natural warming, plus internal variability. Error bars show the observational uncertainty for each year, which is much larger before the mid-20th century, when observational coverage and reliability were much lower than today.
+        Annual global mean surface temperature, relative to {{ baseline }}, from a {{ "{:,}".format(datasets.ensemble.observation_members) }}-member ensemble of observational estimates ({{ datasets.observations.name }}{% if datasets.observations.reference %}; {{ cite(datasets.observations.reference) }}{% endif %}). Observed warming is the combination of all the components: human-induced and natural warming, plus internal variability. Error bars show the observational uncertainty for each year, which is much larger before the mid-20th century, when observational coverage and reliability were much lower than today.
       {% endcall %}
       {% call legend_row("level", "ant", "Human-induced", "Greenhouse gases, aerosols and other human activity.", gwi.Ant, "var(--c-human)", highlight=true) %}
         The net warming caused by fossil fuel burning, other pollution and land-use change. This is the Global Warming Index, and it closely follows the long-term rise in observed temperature.

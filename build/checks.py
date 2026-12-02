@@ -39,10 +39,20 @@ def check_citations_file(path, errors):
             errors.append(f"citations.bib line {number} is a local file path; delete it")
 
 
+# The input datasets in datasets.toml, each with a name and a reference
+INPUT_DATASETS = ("observations", "forcing", "climate_responses", "internal_variability")
+
+
 def check_cited_keys(citations, datasets, site, errors):
-    """Every BibTeX key named in site.toml and datasets.toml is in citations.bib."""
+    """Every BibTeX key named in site.toml and datasets.toml is in citations.bib.
+
+    An input dataset's reference may be left "" until its paper is added.
+    """
     cited = {f"site.toml [cite] {name}": key for name, key in site["cite"].items()}
     cited["datasets.toml [gwi] citation"] = datasets["gwi"]["citation"]
+    for name in INPUT_DATASETS:
+        if datasets[name]["reference"]:
+            cited[f"datasets.toml [{name}] reference"] = datasets[name]["reference"]
     for where, key in cited.items():
         if key not in citations:
             errors.append(f"{where} is '{key}', but citations.bib has no entry with that key")

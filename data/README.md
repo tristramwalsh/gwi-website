@@ -104,16 +104,19 @@ attribution dataset is used.
    - `[gwi]`: run name, assessment, pre-industrial baseline, release version
      and date, code version, the paper it is published in (`citation`, its
      BibTeX key in `citations.bib`), and the Zenodo version DOI of this release.
-   - `[observations]` and `[forcing]`: name, version, institution, reference
-     and DOI. Check these carefully if the observational dataset or forcing
+   - `[observations]`, `[forcing]`, `[climate_responses]` and
+     `[internal_variability]`: the pipeline `id` (never shown), the `name`
+     shown on the site, and `reference`, the BibTeX key in `citations.bib` of
+     the paper that describes the dataset. Check these carefully if any input
      dataset has changed.
    - `[emissions]`: version and download date.
    - `[ensemble]`: **check every ensemble size by hand.** They are shown in
      Methods ("Uncertainty") and are not read from the data files.
-4. **Add the release paper to `citations.bib`** (in the repository root):
-   copy its entry from your reference manager, **delete any `local-url` or
+4. **Add the release paper to `citations.bib`** (in the repository root),
+   and the paper of any new input dataset: copy each entry from your
+   reference manager, **delete any `local-url` or
    other file-path lines** (the build refuses to run if it finds one), and
-   set `citation` in `datasets.toml` `[gwi]` to its BibTeX key. `site.toml`
+   set `citation` (and any `reference`) in `datasets.toml` to the BibTeX keys. `site.toml`
    doesn't usually change at an update.
 5. **Rebuild and check:** run `python build.py`. The build stops with a clear
    message if a file is missing, a column is missing, or the years don't line

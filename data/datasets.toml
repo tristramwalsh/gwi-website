@@ -49,29 +49,51 @@ url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # 
 
 
 # -----------------------------------------------------------------------------
-# Input datasets (shown in captions, the Methods sources table and the footer)
+# Input datasets (shown in captions, the Methods page and the footer)
 # -----------------------------------------------------------------------------
+# Every input has the same three names:
+#   id         the pipeline's identifier, as in its file names. For provenance
+#              only; never shown on the site.
+#   name       the name shown on the site, e.g. in chart captions and the
+#              Methods page.
+#   reference  BibTeX key (in citations.bib) of what to cite for it: its
+#              data record (e.g. on Zenodo) if it has one, else the paper
+#              that describes it. Shown as e.g. "(Leach et al., 2021)" with
+#              a DOI link. "" for none yet.
 
 # Observed global mean surface temperature (obs/). Also the observations the
 # attribution is regressed onto.
 [observations]
-id = "GMT--JK_multi-2025"   # identifier used in the pipeline's file names
-name = ""                   # display name, e.g. in chart captions
+id = "GMT--JK_multi-2025"
+name = "Global mean temperature meta-ensemble"
+reference = "Kennedy.2026"
 version = ""
 institution = ""
-reference = ""              # short citation, e.g. "Author et al. (2026)"
-doi = ""                    # DOI only, without https://doi.org/
-url = ""                    # landing page, if there is no DOI
+url = "https://github.com/jjk-code-otter/global_temperature_merge"
 
 # Effective radiative forcing (erf/), the input to the attribution.
 [forcing]
 id = "ERF--IGCC-2025"
-name = ""
+name = "IGCC"
+reference = "Smith.2026.IGCC-2025"
 version = ""
 institution = ""
-reference = ""
-doi = ""
 url = "https://github.com/ClimateIndicator/forcing-timeseries"
+
+# The climate response parameter sets the simple climate model (FaIR) is run
+# with, each calibrated to emulate a CMIP6 model.
+[climate_responses]
+id = ""
+name = "FaIR parameter sets emulating CMIP6"
+reference = "Leach.2021"
+url = ""
+
+# Internal variability realisations, from CMIP6 pre-industrial control runs.
+[internal_variability]
+id = ""
+name = "CMIP6 pre-industrial control runs"
+reference = "Nicholls.2021"
+url = ""
 
 # Cumulative CO2 emissions (emissions/), downloaded from Our World in Data.
 # Details are in emissions/cumulative-co2-including-land.metadata.json.
@@ -79,8 +101,8 @@ url = "https://github.com/ClimateIndicator/forcing-timeseries"
 name = "Global Carbon Budget"
 version = "2025"
 institution = "Global Carbon Project, via Our World in Data"
-reference = "Global Carbon Budget (2025), with major processing by Our World in Data"
-doi = ""
+reference = ""
+credit = "Global Carbon Budget (2025), with major processing by Our World in Data"  # attribution Our World in Data asks for
 url = "https://ourworldindata.org/grapher/cumulative-co2-including-land"
 downloaded = "2026-01-15"
 

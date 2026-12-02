@@ -1,0 +1,13 @@
+{# References, shared by every page that cites a paper. Import with
+     {% from "_sources.html" import cite with context %}
+   ("with context" lets the macro see citations). An input dataset's
+   reference is its BibTeX key in data/datasets.toml, e.g.
+     {% if datasets.forcing.reference %}({{ cite(datasets.forcing.reference) }}){% endif %} #}
+
+{# A short in-text citation of a citations.bib entry, linked to its DOI (or
+   its url), e.g. cite("Leach.2021") gives: Leach et al., 2021 #}
+{% macro cite(key) %}
+{% set reference = citations[key] %}
+{% set link = "https://doi.org/" ~ reference.doi if "doi" in reference else reference.get("url") %}
+{% if link %}<a href="{{ link }}">{{ reference | author_year }}</a>{% else %}{{ reference | author_year }}{% endif %}
+{% endmacro %}

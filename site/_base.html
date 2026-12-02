@@ -7,6 +7,8 @@
    Names every page can use in {{ ... }}:
      site.…       site.toml, as written            e.g. site.site.name
      datasets.…   data/datasets.toml, as written   e.g. datasets.gwi.assessment
+     citations[key]  a citations.bib entry, e.g. citations["Otto.2015"].year;
+                  cite one with cite() in _sources.html
      site_data.…  values read or worked out from the data files by the build,
                   i.e. everything in public/data/site_data.json
                   (listed in site_data() in build/outputs.py)   e.g. site_data.year

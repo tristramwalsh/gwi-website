@@ -1,5 +1,6 @@
 {% extends "_base.html" %}
 {% from "_legend.html" import legend_symbol %}
+{% from "_sources.html" import cite with context %}
 {% block title %}Methods{% endblock %}
 
 {# The page's sections, in order: (id, name in the contents menu). Each
@@ -79,7 +80,7 @@
       {"short": "Forcing data", "title": "Aggregate the forcing data",
        "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty (IGCC, following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings and natural forcings.",
        "legend": [("Greenhouse gases", "band", "var(--c-step-ghg)"), ("Other human forcings", "band", "var(--c-step-ohf)"), ("Natural", "band", "var(--c-step-natural)")],
-       "source": "Source: " ~ (datasets.forcing.name or datasets.forcing.id) ~ " forcing"},
+       "source": "Source: " ~ datasets.forcing.name ~ " forcing"},
       {"short": "Model warming", "title": "Estimate the warming with a simple model",
        "text": "A simple climate model widely used by the IPCC (FaIR v2.0; Leach et al., 2021) turns each forcing into a first estimate of the warming it causes. The ranges are deliberately wide, spanning the plausible climate responses.",
        "legend": [("Greenhouse gases", "band", "var(--c-step-ghg)"), ("Other human forcings", "band", "var(--c-step-ohf)"), ("Natural", "band", "var(--c-step-natural)")],
@@ -160,14 +161,13 @@
 
     {# 03 Uncertainty: the four ensembles combined, with their sizes
        (hand-written in datasets.toml [ensemble] each update): (count, name,
-       what the members are) #}
+       what the members are, the input dataset they come from) #}
     {% set ensemble = datasets.ensemble %}
-    {% set observations = datasets.observations.name or datasets.observations.id %}
     {% set sources = [
-      (ensemble.forcing_members, "Forcing estimates", "ERF ensemble members"),
-      (ensemble.observation_members, "Observation records", observations ~ " ensemble members"),
-      (ensemble.climate_responses, "Climate responses", "FaIR parameter sets emulating CMIP6"),
-      (ensemble.internal_variability_realisations, "Variability realisations", "CMIP6 pre-industrial control runs"),
+      (ensemble.forcing_members, "Forcing estimates", datasets.forcing.name ~ " ERF ensemble members", datasets.forcing),
+      (ensemble.observation_members, "Observation records", datasets.observations.name ~ " members", datasets.observations),
+      (ensemble.climate_responses, "Climate responses", datasets.climate_responses.name, datasets.climate_responses),
+      (ensemble.internal_variability_realisations, "Variability realisations", datasets.internal_variability.name, datasets.internal_variability),
     ] %}
     {% set members = ensemble.forcing_members * ensemble.observation_members * ensemble.climate_responses * ensemble.internal_variability_realisations %}
     <section id="uncertainty">
@@ -175,11 +175,11 @@
       <h2>Uncertainty</h2>
       <p>To account for uncertainty, the above step-by-step method is repeated to combine different possible values across multiple dimensions of uncertainty in a large ensemble.</p>
       <ul class="figures">
-        {% for count, name, about in sources %}
+        {% for count, name, about, source in sources %}
         <li>
           <span class="figures-number">{{ count | grouped }}</span>
           <span class="figures-name">{{ name }}</span>
-          <span class="figures-about">{{ about }}</span>
+          <span class="figures-about">{{ about }}{% if source.reference %} ({{ cite(source.reference) }}){% endif %}</span>
         </li>
         {% endfor %}
       </ul>

@@ -8,6 +8,7 @@ pages, not pages themselves, so they are not written out.
 Templates see these variables (passed in by build.py):
   site       site.toml
   datasets   data/datasets.toml
+  citations  citations.bib, BibTeX key -> reference (see load.read_citations)
   site_data  the contents of public/data/site_data.json (see outputs.site_data)
   source     the template's own path, e.g. "site/methods.html"
   page       the page's name, e.g. "methods"
@@ -25,6 +26,8 @@ Filters, each matching the function of the same name in static/js/lib/format.js:
   {{ 0.063 | signed(2) }}          "+0.06"  (where values of both signs sit together)
   {{ 2849976199440.4 | grouped }}  "2,849,976,199,440"
   {{ 5.27 | countdown }}           "5y 98d 14h 49m 12s"
+and one for references (citations.bib entries, see load.read_citations):
+  {{ citations["Leach.2021"] | author_year }}   "Leach et al., 2021"
 
 A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
@@ -131,6 +134,21 @@ def countdown(years):
     return f"{whole_years}y {days}d {hours:02}h {minutes:02}m {seconds:02}s"
 
 
+def author_year(reference):
+    """Short in-text citation of a reference: "Leach et al., 2021".
+
+    One author gives "Smith, 2021", two give "Smith & Jones, 2021" and three
+    or more "Smith et al., 2021". Authors are written "Family, Given" in
+    citations.bib, so the family name is everything before the comma.
+    """
+    families = [name.split(",")[0].strip() for name in reference["authors"]]
+    if len(families) > 2:
+        names = families[0] + " et al."
+    else:
+        names = " & ".join(families)
+    return f"{names}, {reference['year']}"
+
+
 def render_pages(site_dir, out_dir, context):
     """Render every page in site_dir (site/*.html, except _*.html) into out_dir."""
     env = Environment(
@@ -145,6 +163,7 @@ def render_pages(site_dir, out_dir, context):
     env.filters["signed"] = signed
     env.filters["grouped"] = grouped
     env.filters["countdown"] = countdown
+    env.filters["author_year"] = author_year
     env.globals["live_value"] = live_value
     env.globals["years_until"] = years_until
     env.globals["year_after_build"] = year_after_build
