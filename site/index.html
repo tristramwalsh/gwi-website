@@ -265,6 +265,28 @@
         <a href="methods.html#rate">How rates are calculated →</a>
       </div>
     </aside>
+
+    {# FAQ. The rate twenty years before the latest, and the fastest decade
+       so far (mentioned only if the latest rate is below it), from the data #}
+    {% set rate_years = site_data.series.gwi_rates.index %}
+    {% set ant_rates = rates.Ant["50"] %}
+    {% set earlier = rate_years.index(rate_years[-1] - 20) %}
+    {% set fastest = ant_rates.index(ant_rates | max) %}
+    <div class="faq">
+      <details>
+        <summary>Is global warming accelerating?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>The rate of human-induced warming has increased. Over {{ decade }} it was {{ rate_mid | fixed(2) }} °C per decade, compared with {{ (ant_rates[earlier] * 10) | fixed(2) }} °C per decade over {{ rate_years[earlier] - 9 }}–{{ rate_years[earlier] }}.{% if fastest != ant_rates | length - 1 %} The fastest so far was {{ (ant_rates[fastest] * 10) | fixed(2) }} °C per decade, over {{ rate_years[fastest] - 9 }}–{{ rate_years[fastest] }}.{% endif %}</p>
+        <p>Two things have pushed it up: greenhouse gas emissions remain at record highs, and the cooling from aerosol pollution has weakened as air quality has improved, for example through cleaner shipping fuels and lower sulphur emissions from coal burning.</p>
+        <p>Short term noise in observed warming can make warming look faster or slower than the underlying forced response. Over a few years, internal variability can add or remove a large part of the observed rate (tick Internal variability on the chart to see it), which can lead to confusion that global warming is unexpecedly accelerating or stalling; history has shown that these past periods of rate fluctuation tend to later reverse. Attribution separates the human-induced rate, the underlying signal, from these fluctuations, helping to cut through the noise and eliminate confusion.</p>
+        <p>The rate will start to fall only once greenhouse gas emissions fall substantially. Further cuts in aerosol pollution, which are good for health, will tend to keep it high for a while.</p>
+      </details>
+      <details>
+        <summary>Why don’t the swings from natural variability affect long-term warming?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>Internal variability comes from the climate system’s own cycles. The best known is El Niño, the warm phase of an ocean–atmosphere cycle in the tropical Pacific that recurs roughly every two to seven years. It temporarily raises sea surface temperatures, and many of the hottest years on record occur during El Niño events.</p>
+        <p>But El Niño does not add new heat to the planet. It releases heat that the ocean has already been storing beneath the surface, moving it around within the Earth system. Slower cycles in the Pacific and Atlantic oceans, lasting a decade or more, work in a similar way, moving heat between the deep ocean, the surface and the atmosphere.</p>
+        <p>Because these cycles only move heat around which already exists within the Earth system, rather than adding or removing heat, this dynamic does not build up into a long-term trend; warm phases are followed by cool phases, and their effects largely average out over time. That is why internal variability can make a single year or decade stand out on these charts while contributing essentially nothing to the long-term level or rate of warming. Long-term warming comes from forcing, mainly greenhouse gases trapping extra heat, which changes the balance of energy coming into and out of the Earth system itself.</p>
+      </details>
+    </div>
   </div>
 </section>
 {% endblock %}
