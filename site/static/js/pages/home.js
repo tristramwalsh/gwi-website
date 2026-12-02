@@ -16,6 +16,7 @@ import { liveValue, yearsUntil, everyFrame, SECONDS_PER_YEAR } from "../lib/live
 import { loadSiteData } from "../lib/data.js";
 import { bindExplainers } from "../lib/chart-kit.js";
 import { drawLevelChart } from "../charts/level.js";
+import { drawRateChart } from "../charts/rate.js";
 
 const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
   document.getElementById("live-data").textContent,
@@ -72,12 +73,15 @@ everyFrame((now) => {
   setText("year-reached", String(new Date(now + years * SECONDS_PER_YEAR * 1000).getFullYear()));
 });
 
-// §01 legend: the explanations open straight away; the boxes and hover
-// readout work once the chart is drawn
+// §01 and §02 legends: the explanations open straight away; the boxes and
+// hover readout work once the charts are drawn
 const levelLegend = document.getElementById("level-legend");
+const rateLegend = document.getElementById("rate-legend");
 bindExplainers(levelLegend);
+bindExplainers(rateLegend);
 
 // Charts: drawn once site_data.json (with the full time series) has loaded
 loadSiteData().then((data) => {
   drawLevelChart(document.getElementById("level-chart"), levelLegend, data, parisLower);
+  drawRateChart(document.getElementById("rate-chart"), rateLegend, data);
 });

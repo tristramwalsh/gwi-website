@@ -23,13 +23,18 @@
    symbol, name, short description and value in the latest year, then a
    button that opens the longer explanation (the text inside the {% call %})
    with the 5–95% range.
+     legend     the chart's name, e.g. "level": makes the explanation's id
+                unique when a page has several legends ("level-ant-about")
      series     the chart's name for the series, e.g. "ant" (data-series)
      values     the series by percentile ("5", "50", "95"), one value per year
      color      a CSS colour, e.g. "var(--c-human)"
      checked    false: the series starts hidden
      kind       the symbol (see legend_symbol): "band", "observed" or "bars"
-     highlight  true: the value is shown in the series colour #}
-{% macro legend_row(series, name, short, values, color, checked=true, kind="band", highlight=false) %}
+     highlight  true: the value is shown in the series colour
+     scale      multiplies every value shown, e.g. 10 for per-year rates
+                shown per decade
+     unit       the unit after the 5–95% range #}
+{% macro legend_row(legend, series, name, short, values, color, checked=true, kind="band", highlight=false, scale=1, unit="°C") %}
 <div class="legend-row{% if highlight %} legend-highlight{% endif %}" style="--series: {{ color }}">
   <div class="legend-line">
     <label class="legend-toggle">
@@ -39,15 +44,15 @@
         <span class="legend-name">{{ name }}</span>
         <span class="legend-short">{{ short }}</span>
       </span>
-      <span class="legend-value" data-value="{{ series }}">{{ values["50"][-1] | signed(2) }}</span>
+      <span class="legend-value" data-value="{{ series }}">{{ (values["50"][-1] * scale) | signed(2) }}</span>
     </label>
-    <button class="legend-more" type="button" aria-expanded="false" aria-controls="about-{{ series }}" aria-label="More about {{ name }}">
+    <button class="legend-more" type="button" aria-expanded="false" aria-controls="{{ legend }}-{{ series }}-about" aria-label="More about {{ name }}">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
-  <div class="legend-about" id="about-{{ series }}" hidden>
+  <div class="legend-about" id="{{ legend }}-{{ series }}-about" hidden>
     <p>{{ caller() }}</p>
-    <p class="legend-range">5–95% range <span data-low="{{ series }}">{{ values["5"][-1] | signed(2) }}</span> to <span data-high="{{ series }}">{{ values["95"][-1] | signed(2) }}</span> °C</p>
+    <p class="legend-range">5–95% range <span data-low="{{ series }}">{{ (values["5"][-1] * scale) | signed(2) }}</span> to <span data-high="{{ series }}">{{ (values["95"][-1] * scale) | signed(2) }}</span> {{ unit }}</p>
   </div>
 </div>
 {% endmacro %}

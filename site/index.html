@@ -154,19 +154,19 @@
         <span>Components</span>
         <span><span data-legend-year>{{ years[-1] }}</span>, °C</span>
       </div>
-      {% call legend_row("obs", "Observed", "What thermometers record: the sum of everything below.", obs, "var(--c-observed)", kind="observed") %}
-        Annual global mean surface temperature, relative to {{ baseline }}, from a {{ "{:,}".format(datasets.ensemble.observation_members) }}-member ensemble of observational estimates{% if datasets.observations.name %} ({{ datasets.observations.name }}){% endif %}. Observed warming is the combination of all the components: human-induced and natural warming, plus internal variability. Error bars show the observational uncertainty for each year.
+      {% call legend_row("level", "obs", "Observed", "What thermometers record: the sum of everything below.", obs, "var(--c-observed)", kind="observed") %}
+        Annual global mean surface temperature, relative to {{ baseline }}, from a {{ "{:,}".format(datasets.ensemble.observation_members) }}-member ensemble of observational estimates{% if datasets.observations.name %} ({{ datasets.observations.name }}){% endif %}. Observed warming is the combination of all the components: human-induced and natural warming, plus internal variability. Error bars show the observational uncertainty for each year, which is much larger before the mid-20th century, when observational coverage and reliability were much lower than today.
       {% endcall %}
-      {% call legend_row("ant", "Human-induced", "Greenhouse gases, aerosols and other human activity.", gwi.Ant, "var(--c-human)", highlight=true) %}
+      {% call legend_row("level", "ant", "Human-induced", "Greenhouse gases, aerosols and other human activity.", gwi.Ant, "var(--c-human)", highlight=true) %}
         The net warming caused by fossil fuel burning, other pollution and land-use change. This is the Global Warming Index, and it closely follows the long-term rise in observed temperature.
       {% endcall %}
-      {% call legend_row("nat", "Natural", "Changes in solar output and volcanic eruptions.", gwi.Nat, "var(--c-natural)") %}
+      {% call legend_row("level", "nat", "Natural", "Changes in solar output and volcanic eruptions.", gwi.Nat, "var(--c-natural)") %}
         Large eruptions such as Krakatoa (1883) and Pinatubo (1991) cause short-lived cooling, and solar output varies over an 11-year cycle. Neither can explain the long-term warming.
       {% endcall %}
-      {% call legend_row("tot", "Total forced", "Human-induced plus natural: the forced signal.", gwi.Tot, "var(--c-total)", checked=false) %}
+      {% call legend_row("level", "tot", "Total forced", "Human-induced plus natural: the forced signal.", gwi.Tot, "var(--c-total)", checked=false) %}
         The total warming expected from every driver together. Comparing it with observations is the core of the attribution method. What remains is internal variability.
       {% endcall %}
-      {% call legend_row("res", "Internal variability", "Year-to-year noise, such as El Niño and La Niña.", gwi.Res, "var(--c-variability)", checked=false, kind="bars") %}
+      {% call legend_row("level", "res", "Internal variability", "Year-to-year noise, such as El Niño and La Niña.", gwi.Res, "var(--c-variability)", checked=false, kind="bars") %}
         Observations minus total forced warming. It does not drive the long-term trend, but explains why single years can stand out: in {{ obs_years[warmest] }}, the warmest year on record, it added about {{ gwi.Res["50"][warmest] | signed(2) }} °C.
       {% endcall %}
       <div class="legend-links">
@@ -198,6 +198,73 @@
         <p>A recent comparison of over 40 methods for tracking the current level of warming (Thorne et al. 2026) found the Global Warming Index method to be the best available attribution method for calculating current levels of warming.</p>
       </details>
     </div>
+  </div>
+</section>
+
+{# §02 Rate. The chart is drawn by static/js/charts/rate.js from site_data.json.
+   Rates are for the ten years ending in each year; the files give °C per
+   year, shown here per decade (× 10). #}
+{% set rates = site_data.series.gwi_rates["values"] %}
+{% set obs_rates = site_data.series.obs_rates["values"].Obs %}
+{# The title says the rate is around its highest on record while the latest
+   rate is within 10% of the record (the fastest decade so far); otherwise
+   it gives the latest rate #}
+{% set near_record = rates.Ant["50"][-1] >= 0.9 * (rates.Ant["50"] | max) %}
+<section class="container section" id="rate">
+  <div class="section-head">
+    <div class="section-title">
+      <p class="section-number">02 — Rate of warming</p>
+      <h2>{% if near_record %}Warming caused by humans is rising at around its highest rate on record{% else %}Warming caused by humans is rising by {{ rate_mid | fixed(2) }} °C per decade{% endif %}</h2>
+      <p class="section-intro">The rate of human-induced warming over each ten-year period. Long-term changes in the rate are driven mostly by greenhouse gases, and shorter-term changes mostly by short-lived climate pollutants such as aerosols and methane.</p>
+    </div>
+    <div class="section-stat">
+      <p class="section-stat-number">{{ rate_mid | fixed(2) }}<span> °C</span></p>
+      <p class="section-stat-text">per decade, human-induced, <span>{{ decade }}</span></p>
+    </div>
+  </div>
+
+  <div class="chart-with-legend">
+    <figure class="chart-figure">
+      <div class="chart-toolbar">
+        <p class="chart-units">°C per decade, plotted at the final year of each decade</p>
+        {# The PNG button joins this link in Phase 8 #}
+        <a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>
+      </div>
+      <div class="chart-scroll" id="rate-chart"></div>
+      <figcaption class="chart-caption">
+        <span>Ten-year rates (AR6 definition), plotted at each decade’s final year. Lines and shading: attributed rates, with 5–95% uncertainty. Dots: observed rate, with 5–95% uncertainty.</span>
+        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+      </figcaption>
+    </figure>
+
+    {# As §01: ticking a box shows that series (and the y axis rescales to
+       fit); the decade and values follow the pointer
+       (static/js/charts/rate.js). #}
+    <aside class="legend" id="rate-legend" aria-label="Chart components">
+      <div class="legend-head label">
+        <span>Components</span>
+        <span><span data-legend-period>{{ decade }}</span>, °C/decade</span>
+      </div>
+      {% call legend_row("rate", "obs", "Observed", "The rate of warming in observed temperature.", obs_rates, "var(--c-observed)", checked=false, kind="observed", scale=10, unit="°C per decade") %}
+        The observed rate over each ten-year period, from the same observational ensemble as the level of warming above. It combines all the components, so it varies more than the human-induced rate. Its uncertainty is much larger before the mid-20th century, when observational coverage and reliability were much lower than today.
+      {% endcall %}
+      {% call legend_row("rate", "ant", "Human-induced", "The rate this index tracks.", rates.Ant, "var(--c-human)", highlight=true, scale=10, unit="°C per decade") %}
+        How fast warming caused by human activity is rising, measured over each ten-year period (the definition used in AR6). It changes slowly, following changes in emissions of greenhouse gases and aerosols.
+      {% endcall %}
+      {% call legend_row("rate", "nat", "Natural", "Solar and volcanic changes.", rates.Nat, "var(--c-natural)", checked=false, scale=10, unit="°C per decade") %}
+        Large volcanic eruptions make the natural rate swing: cooling in the decade of the eruption, then recovery afterwards. Over the long term it averages close to zero.
+      {% endcall %}
+      {% call legend_row("rate", "tot", "Total forced", "Human-induced plus natural: the forced rate.", rates.Tot, "var(--c-total)", checked=false, scale=10, unit="°C per decade") %}
+        The rate of warming expected from every driver together. What remains of the observed rate is internal variability.
+      {% endcall %}
+      {% call legend_row("rate", "res", "Internal variability", "Natural ups and downs of the climate system.", rates.Res, "var(--c-variability)", checked=false, kind="bars", scale=10, unit="°C per decade") %}
+        The part of the observed rate that human and natural forcing do not directly cause. It comes from the climate system’s own fluctuations: El Niño and La Niña from year to year, and slower variability in the Atlantic and Pacific oceans from decade to decade. Rates over a single decade can look large, but these ups and downs cancel out over time, adding essentially nothing to the long-term level of warming (see the <a href="#level">level of warming</a> above).
+      {% endcall %}
+      <div class="legend-links">
+        <a href="explorer.html">Rates for every component →</a>
+        <a href="methods.html#rate">How rates are calculated →</a>
+      </div>
+    </aside>
   </div>
 </section>
 {% endblock %}

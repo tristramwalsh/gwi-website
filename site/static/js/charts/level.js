@@ -19,18 +19,9 @@
 
 import {
   d3, createChart, svgElement, yAxis, xAxis, band, line, dots, whiskers,
-  crosshair, bindLegend, setLegendValues,
+  crosshair, bindLegend, setLegendValues, SERIES_COLOR as COLOR,
 } from "../lib/chart-kit.js";
 import { signed } from "../lib/format.js";
-
-// Each series' colour (tokens.css), as used on the chart and its hover dots
-const COLOR = {
-  obs: "var(--c-observed)",
-  ant: "var(--c-human)",
-  nat: "var(--c-natural)",
-  tot: "var(--c-total)",
-  res: "var(--c-variability)",
-};
 
 /**
  * Draw the chart into container (an empty element), connect it to legend,

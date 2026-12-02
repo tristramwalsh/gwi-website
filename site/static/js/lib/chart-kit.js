@@ -33,6 +33,18 @@ export const d3 = window.d3;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+/**
+ * Each series' colour (tokens.css), the same on every chart. The legends
+ * (site/_legend.html) are given the same tokens by the page templates.
+ */
+export const SERIES_COLOR = {
+  obs: "var(--c-observed)",
+  ant: "var(--c-human)",
+  nat: "var(--c-natural)",
+  tot: "var(--c-total)",
+  res: "var(--c-variability)",
+};
+
 // Space around the plot for the axis labels, in pixels
 const MARGIN = { top: 12, right: 56, bottom: 32, left: 52 };
 
