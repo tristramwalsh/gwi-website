@@ -1172,6 +1172,48 @@
   color: var(--muted);
 }
 
+/* A bulleted list in running text */
+.bullets {
+  max-width: 720px;
+  margin: 0 0 18px;
+  padding-left: 22px;
+}
+.bullets li + li {
+  margin-top: 8px;
+}
+
+/* A formula in a dark box, written as code (Methods 04). Dark in both light
+   and dark mode, like the footer, so it uses the footer colours. */
+.formula {
+  margin: 24px 0;
+  padding: 24px 28px;
+  border-radius: 10px;
+  background: var(--footer-bg);
+  color: var(--footer-link);
+  font: 400 15px/1.8 var(--font-mono);
+  overflow-x: auto;
+}
+.formula p {
+  margin: 0;
+  max-width: none;
+}
+.formula-comment {
+  color: var(--footer-heading);
+}
+.formula .formula-values {
+  margin-top: 12px;
+  color: var(--footer-text);
+}
+.formula-values span {
+  white-space: nowrap;   /* wrap between terms, never inside one */
+}
+@media (max-width: 639px) {
+  .formula {
+    padding: 20px;
+    font-size: 13px;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Methods 02: the step-through (static/js/charts/step-through.js)
    --------------------------------------------------------------------------- */
