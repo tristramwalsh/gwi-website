@@ -45,23 +45,25 @@ released = ""              # release date, YYYY-MM-DD
 code_version = ""          # global-warming-index code version (tag or commit) used for the run
 url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # official dataset repository
 
-# What to cite for this release: a BibTeX key in citations.bib, and "about",
-# one line on what it is in relation to the data. Both go into the README and
-# citation.bib in the Data page's ZIP, release record first. (The method and
-# policy papers, which don't change, are in site.toml [cite].)
+# What to cite for this release: a BibTeX key in citations.bib, a short
+# "label" for its card under "How to cite" on the Data page, and "about", one
+# line on what it is in relation to the data. They go on the Data page and
+# into the README and citation.bib in its ZIP, release record first. (The
+# method and policy papers, which don't change, are in site.toml [cite].)
 [gwi.cite]
 # This release on Zenodo: the record of the exact GWI code and data this
 # website shows, by its VERSION DOI (10.5281/zenodo.…), never the concept DOI.
 # This is the website's own release: either the one made for the assessment
 # below, or a later interim update of it. Never a release made for another
 # project, even if it is newer. Add its BibTeX entry (Zenodo exports one on
-# the record's page) to citations.bib. "" until the release is on Zenodo.
-release = { key = "", about = "This release of the data and the code that produced it, archived on Zenodo" }
+# the record's page) to citations.bib. Until the release is on Zenodo, leave
+# it "": the concept record (site.toml [code] zenodo) is cited instead.
+release = { key = "Walsh.GWI.IGCC-2025", label = "Code and data", about = "This release of the data, and the code that produced it: the current version of the Global Warming Index method, archived on Zenodo" }
 # The peer-reviewed assessment this release is from, or, for an interim
 # release, the latest assessment it updates. For an interim release, change
 # "about" to say so, e.g. "The latest peer-reviewed assessment, which this
 # interim release updates".
-assessment = { key = "Forster.2026", about = "The peer-reviewed assessment this release of the data is part of" }
+assessment = { key = "Forster.2026", label = "Assessment", about = "The peer-reviewed assessment this release of the data is part of" }
 
 
 # -----------------------------------------------------------------------------

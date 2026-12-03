@@ -52,6 +52,7 @@ def check_cited_keys(citations, datasets, site, errors):
     An input dataset's reference may be left "" until its paper is added.
     """
     cited = {f"site.toml [cite] {name}": ref["key"] for name, ref in site["cite"].items()}
+    cited["site.toml [code] zenodo"] = site["code"]["zenodo"]
     for name, ref in datasets["gwi"]["cite"].items():
         if ref["key"]:
             cited[f"datasets.toml [gwi.cite] {name}"] = ref["key"]
@@ -80,11 +81,11 @@ def check_variables(summaries, errors):
 def check_release_record(datasets, warnings):
     """Warn while this release's Zenodo record is not set (datasets.toml [gwi.cite]).
 
-    Until it is, the downloads cite only the papers, not the exact release.
+    Until it is, the concept record (all versions) is cited instead.
     """
     if not datasets["gwi"]["cite"]["release"]["key"]:
-        warnings.append("datasets.toml [gwi.cite] release is empty: the downloads "
-                        "won't cite this release's Zenodo record")
+        warnings.append("datasets.toml [gwi.cite] release is empty: the Data page and "
+                        "downloads cite the Zenodo concept record instead of this release's")
 
 
 def check_emissions_lag(emissions, gwi_end, max_lag, warnings):

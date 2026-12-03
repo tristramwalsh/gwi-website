@@ -42,17 +42,11 @@ code = ""     # e.g. "MIT"
 holder = ""   # e.g. "Environmental Change Institute, University of Oxford"
 
 [code]
-# The global-warming-index code that produces the data, and the BibTeX key of
-# its Zenodo concept record (all versions). What a download cites is this
-# release's own version record, set in data/datasets.toml [gwi.cite].
-url = "https://github.com/tristramwalsh/global-warming-index"
+# BibTeX key of the Zenodo concept record (all versions) of the
+# global-warming-index code and data. The Data page and the downloads cite
+# this release's own version record instead (data/datasets.toml [gwi.cite]),
+# and use this only until that record exists.
 zenodo = "Walsh.GWI.Concept"
-
-[igcc]
-# The Indicators of Global Climate Change, which assess the index each year.
-# The Data page links to where they publish their warming and forcing data.
-name = "Indicators of Global Climate Change"
-url = "https://github.com/ClimateIndicator"
 
 [downloads]
 # What each file in the Data page's ZIP contains: shown in the page's table,
@@ -101,11 +95,11 @@ rho = 0.003                 # rate of adjustment to constant forcing (RACF), fra
 # manager; delete any local-url / file path lines first). This table picks,
 # by their BibTeX keys, the long-lived references that go with every
 # download (citation.bib and the README in the ZIP) and fill the citation
-# cards. "about" says what each one is, in relation to the data, so people
-# know why they are given several. The paper for the current data release
-# come first: this release's Zenodo record and its assessment paper, chosen
-# in data/datasets.toml [gwi.cite].
+# cards under "How to cite" on the Data page. "label" heads its card, and
+# "about" says what it is in relation to the data, so people know why they
+# are given several. This release's own references come first: its Zenodo
+# record and its assessment paper, chosen in data/datasets.toml [gwi.cite].
 
 [cite]
-methodology = { key = "Haustein.2017", about = "The method: how observed warming is attributed to human and natural causes" }
-policy = { key = "Otto.2015", about = "The proposal to track an index of human-induced warming against temperature goals" }
+methodology = { key = "Haustein.2017", label = "Methodology", about = "The method: how observed warming is attributed to human and natural causes" }
+policy = { key = "Otto.2015", label = "Policy proposal", about = "The proposal to track an index of human-induced warming against temperature goals" }

@@ -113,7 +113,8 @@ attribution dataset is used.
        GWI code and data that the website shows, whether that is the release
        made for the assessment or a later interim update. Use its version
        DOI, never the concept DOI, and never a release made for another
-       project, even if that one is newer.
+       project, even if that one is newer. Until the release is on Zenodo,
+       leave its key `""`: the concept record is cited instead.
      - `assessment`: the peer-reviewed assessment the release is from or,
        for an interim release, the latest assessment it updates. For an
        interim release, change its `about` line to say so.

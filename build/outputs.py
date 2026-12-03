@@ -204,14 +204,15 @@ def references(inputs):
 
     This release's own (datasets.toml [gwi.cite]: its Zenodo record and its
     assessment) first, then the long-lived ones in site.toml [cite]. Each is
-    {"key", "about"}. Each key comes once, and a key left "" (the Zenodo
-    record, until the release is archived) is skipped.
+    {"key", "label", "about"}, and each key comes once. Until this release's
+    Zenodo record exists (its key is ""), the concept record (all versions,
+    site.toml [code] zenodo) stands in for it.
     """
-    about = {}   # key -> about, in order
+    refs = {}   # key -> reference, in order
     for ref in [*inputs.datasets["gwi"]["cite"].values(), *inputs.site["cite"].values()]:
-        if ref["key"]:
-            about.setdefault(ref["key"], ref["about"])
-    return [{"key": key, "about": text} for key, text in about.items()]
+        key = ref["key"] or inputs.site["code"]["zenodo"]
+        refs.setdefault(key, {"key": key, "label": ref["label"], "about": ref["about"]})
+    return list(refs.values())
 
 
 def metadata(inputs, generated, served_data):
@@ -248,7 +249,7 @@ def metadata(inputs, generated, served_data):
         "units": units,
         "files": files,
         "licence": inputs.site["licence"]["data"],
-        "references": [{**cited(inputs, ref["key"]), "about": ref["about"]}
+        "references": [{**cited(inputs, ref["key"]), "label": ref["label"], "about": ref["about"]}
                        for ref in references(inputs)],
         "website": inputs.site["site"]["url"],
         "generated": iso(generated),

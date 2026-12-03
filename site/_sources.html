@@ -11,3 +11,17 @@
 {% set link = "https://doi.org/" ~ reference.doi if "doi" in reference else reference.get("url") %}
 {% if link %}<a href="{{ link }}">{{ reference | author_year }}</a>{% else %}{{ reference | author_year }}{% endif %}
 {% endmacro %}
+
+{# A full reference, for reading or copying, e.g. reference_text("Haustein.2017")
+   gives: Haustein et al., 2017. A real-time Global Warming Index. Scientific
+   Reports. https://doi.org/10.1038/s41598-017-14828-5
+   reference(key) is the same in HTML, with the journal in italics and the
+   DOI as a link. #}
+{% macro reference_text(key) -%}
+{% set r = citations[key] -%}
+{{ r | author_year }}. {{ r.title }}.{% if r.journal %} {{ r.journal }}.{% endif %}{% if r.doi %} https://doi.org/{{ r.doi }}{% endif %}
+{%- endmacro %}
+{% macro reference(key) -%}
+{% set r = citations[key] -%}
+{{ r | author_year }}. {{ r.title }}.{% if r.journal %} <em>{{ r.journal }}</em>.{% endif %}{% if r.doi %} <a class="doi" href="https://doi.org/{{ r.doi }}">doi:{{ r.doi }}</a>{% endif %}
+{%- endmacro %}
