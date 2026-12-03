@@ -54,7 +54,7 @@ zenodo = "Walsh.GWI.Concept"
 # date. Which data each file is copied from is set in build/outputs.py.
 "gwi_timeseries.csv" = "Attributed warming for every component, {first}–{last}"
 "gwi_rates.csv" = "Ten-year rates of attributed warming for every component, for decades ending {first}–{last} (AR6 definition)"
-"gwi_headlines.csv" = "Headline values for every component and several post-processing definitions of warming: the current year annual mean, the current year as a 30-year mean centred using extrapolations (SR1.5 definition); the mean of the last decade (AR6 definition); and the rate over that decade (AR6 definition)"
+"gwi_headlines.csv" = "Headline values for every component, under several definitions of current warming: the latest year's annual mean; the latest year as the mid-point of a 30-year mean centred on that year using future extrapolations where necessary (SR1.5 definition); the mean of the last decade (AR6 definition); and the rate over that decade (AR6 definition)"
 
 
 # -----------------------------------------------------------------------------

@@ -97,7 +97,7 @@
             <tbody>
               <tr>
                 <td class="downloads-name">GWI ensemble members</td>
-                <td>Attributed warming for every component, year and warming definition, as a representative small ensemble (NetCDF)</td>
+                <td>Attributed warming for every component, year and warming definition, as a small representative ensemble (NetCDF)</td>
                 <td class="downloads-size"><a href="{{ site.contact.url }}">On request</a></td>
               </tr>
               <tr>
@@ -116,7 +116,7 @@
        the ZIP: datasets.toml [gwi.cite], then site.toml [cite]). #}
     <section id="cite">
       <h2>How to cite</h2>
-      <p>To use Global Warming Index data in publications, please cite as appropriate:</p>
+      <p>If you use Global Warming Index data in a publication, please cite the references below as appropriate.</p>
 
       <div class="cite-cards">
         {% for ref in downloads.references %}
@@ -180,7 +180,7 @@
        to a page with current contact details, so no email address here). #}
     <section id="collaborate">
       <h2>Request data and collaborate</h2>
-      <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide additional analyses for research projects, assessments, and policy work, and would be very happy to hear from you if you need something specific.</p>
+      <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide analyses for research projects, assessments and policy work, and would be very happy to hear from you if you need something specific.</p>
       <p>Please <a href="{{ site.contact.url }}">contact us</a> with a description of what you need.</p>
     </section>
 
@@ -192,7 +192,7 @@
        box from Methods 04. #}
     <section id="api">
       <h2>Live counter API</h2>
-      <p>To show the live counter of human-induced warming on your own website or app, use <a class="api-url" href="api/current.json">{{ site.site.url }}/api/current.json</a>. It gives a level at a basis time and a rate per year for total human-induced warming (in °C relative to {{ datasets.gwi.preindustrial | join("–") }}, with its uncertainty range) and its CO₂ and non-CO₂ parts, along with a credit field for this website that we kindly request that you display. It is updated with each release, and its address and fields stay the same. For example, in JavaScript:</p>
+      <p>To show the live counter of human-induced warming on your own website or app, use <a class="api-url" href="api/current.json">{{ site.site.url }}/api/current.json</a>. It gives a level at a basis time and a rate per year for total human-induced warming (in °C relative to {{ datasets.gwi.preindustrial | join("–") }}, with its uncertainty range) and its CO₂ and non-CO₂ parts, along with a credit field for this website, which we kindly request that you display. It is updated with each release, and its address and fields stay the same. For example, in JavaScript:</p>
 <pre class="formula code">const url = "{{ site.site.url }}/api/current.json";
 const api = await (await fetch(url)).json();
 const { basis_time, Ant } = api.human_induced_warming;
