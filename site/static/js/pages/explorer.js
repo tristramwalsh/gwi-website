@@ -20,6 +20,11 @@
  *
  * The charts (static/js/charts/explorer.js) are redrawn after any change:
  * the components picked (in tree order), the period and the ranges switch.
+ * Both charts mark the same year: the one under the pointer on either
+ * chart, or the one pinned by a click (click again to release it). The hint
+ * above the charts says which year is pinned. Dragging across a chart shows
+ * just the years dragged over (at least MIN_SPAN); a double-click shows
+ * every year again.
  */
 
 import { loadSiteData } from "../lib/data.js";
@@ -135,6 +140,15 @@ function setPeriod(start, end) {
   showPeriod();
 }
 
+/** Show the years from start to end, widened about their middle to at
+ *  least MIN_SPAN years, and moved if need be to stay within the data. */
+function zoomTo(start, end) {
+  const span = Math.max(MIN_SPAN, end - start);
+  const middle = (start + end) / 2;
+  const startYear = Math.min(last - span, Math.max(first, Math.round(middle - span / 2)));
+  setPeriod(startYear, startYear + span);
+}
+
 // Each handle stops MIN_SPAN years short of the other
 from.addEventListener("input", () => setPeriod(Math.min(Number(from.value), Number(to.value) - MIN_SPAN), to.value));
 to.addEventListener("input", () => setPeriod(from.value, Math.max(Number(to.value), Number(from.value) + MIN_SPAN)));
@@ -143,7 +157,7 @@ for (const button of periods) {
 }
 
 // -----------------------------------------------------------------------------
-// Ranges switch and charts
+// Ranges switch, marked year and charts
 // -----------------------------------------------------------------------------
 
 const rangesSwitch = document.getElementById("show-ranges");
@@ -152,6 +166,30 @@ rangesSwitch.addEventListener("click", () => {
   rangesSwitch.setAttribute("aria-pressed", !showRanges());
   changed();
 });
+
+// The year marked on both charts: the pinned one, else the one under the
+// pointer (null: none)
+const hint = document.getElementById("explorer-hint");
+const hintText = hint.textContent;   // as written in explorer.html
+let pinned = null;
+let pointed = null;
+
+function showMarks() {
+  const year = pinned ?? pointed;
+  for (const chart of charts) chart.mark(year, pinned !== null);
+  hint.textContent = pinned === null ? hintText : `Pinned at ${pinned} · click the chart to release`;
+}
+
+const pointer = {
+  onPoint: (year) => {
+    if (year === pointed) return;   // same year: nothing to change
+    pointed = year;
+    showMarks();
+  },
+  onClick: (year) => { pinned = pinned === null ? year : null; showMarks(); },
+  onZoom: zoomTo,
+  onReset: () => { pinned = null; setPeriod(first, last); showMarks(); },
+};
 
 const data = await loadSiteData();
 const annual = data.series.gwi_annual;
@@ -167,6 +205,7 @@ const charts = [
     valuesOf: (key) => (key === "Obs" ? data.series.obs_annual.values.Obs : annual.values[key]),
     region: { from: baseFrom, to: baseTo, label: ["Pre-industrial baseline", `${baseFrom}–${baseTo}`] },
     label: "Chart of the level of warming from each component picked, in °C",
+    ...pointer,
   }),
   explorerChart(document.getElementById("rate-chart"), {
     years: annual.index,
@@ -174,10 +213,11 @@ const charts = [
     valuesOf: (key) => perDecade(key === "Obs" ? data.series.obs_rates.values.Obs : rates.values[key]),
     region: { from: annual.index[0], to: rates.index[0], label: ["Decadal rates start", `in ${rates.index[0]}`], hatched: true },
     label: "Chart of the rate of warming from each component picked, in °C per decade",
+    ...pointer,
   }),
 ];
 
 changed = () => {
-  for (const update of charts) update(selection(), period(), showRanges());
+  for (const chart of charts) chart.update(selection(), period(), showRanges());
 };
 changed();

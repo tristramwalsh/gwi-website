@@ -13,30 +13,49 @@
  * Each chart also shades one stretch of years, labelled if the label fits:
  * the level chart its pre-industrial baseline, the rate chart (hatched) the
  * years before the first decade in the rates file.
+ *
+ * Reading values: the page marks one year on both charts at once (mark()),
+ * with a line at that year, a dot on each component and its value in its
+ * colour by the right-hand axis (nudged apart so they never overlap). The
+ * line is dashed while it follows the pointer and solid once pinned. The
+ * chart reports what the pointer does, and the page decides what it means:
+ *   onPoint(year)     the pointer is over this year (null: it has left)
+ *   onClick(year)     a click or tap at this year (to pin or release it)
+ *   onZoom(from, to)  a drag across these years (to show just them)
+ *   onReset()         a double-click (to show every year again)
  */
 
 import { d3, createChart, svgElement, yAxis, xAxis, band, line, dots, whiskers } from "../lib/chart-kit.js";
+import { signed } from "../lib/format.js";
 
 // How each component is drawn, if not as a line
 const KIND = { Obs: "dots", Res: "bars" };
 
+const LABEL_GAP = 14;   // px: the least space between two values at the right
+const DRAG = 5;         // px: how far the pointer moves before a click is a drag
+
 /**
- * Create a chart in container and return its update function.
+ * Create a chart in container and return {update, mark}.
  *   years           the chart's full x range (every year the period can show)
  *   seriesYears     the years of the values (e.g. a rate's final years)
  *   valuesOf(key)   a component's values by percentile ({"5", "50", "95"})
  *   region          {from, to, label, hatched}: the shaded stretch of years;
  *                   label is a list of lines
  *   label           the chart's description, for screen readers
+ *   onPoint, onClick, onZoom, onReset: see above
  * update(picked, {start, end}, showRanges) draws the components picked
  * ([{key, color, dashed}]) over the years start to end.
+ * mark(year, pinned) marks a year (null: none).
  */
-export function explorerChart(container, { years, seriesYears, valuesOf, region, label }) {
+export function explorerChart(container, { years, seriesYears, valuesOf, region, label, onPoint, onClick, onZoom, onReset }) {
   // Narrow enough for a phone (minWidth), so it never scrolls sideways
   const chart = createChart(container, { height: 400, minWidth: 280, label });
+  const indexOf = new Map(seriesYears.map((year, i) => [year, i]));
   let picked = [];
   let period = { start: years[0], end: years[years.length - 1] };
   let showRanges = true;
+  let marked = { year: null, pinned: false };
+  let showMark = () => {};   // draws the marked year; set by each drawing
 
   chart.draw(({ svg, plot, width, height }) => {
     // The values in the period
@@ -46,7 +65,7 @@ export function explorerChart(container, { years, seriesYears, valuesOf, region,
     const series = picked.map((component) => {
       const values = valuesOf(component.key);
       const kind = KIND[component.key] || "line";
-      return { ...component, kind, low: cut(values["5"]), mid: cut(values["50"]), high: cut(values["95"]) };
+      return { ...component, kind, all: values["50"], low: cut(values["5"]), mid: cut(values["50"]), high: cut(values["95"]) };
     });
     const ofKind = (kind) => series.filter((s) => s.kind === kind);
 
@@ -96,14 +115,106 @@ export function explorerChart(container, { years, seriesYears, valuesOf, region,
     for (const s of ofKind("line")) {
       line(plot, x, y, shownYears, s.mid, { color: s.color, dash: s.dashed ? "6 4" : null });
     }
+
+    // The marked year: a line, a dot on each component, the year at the
+    // top, and each value by the right-hand axis
+    const marks = svgElement(plot, "g", { class: "explorer-marks" });
+    showMark = () => {
+      marks.replaceChildren();
+      const { year, pinned } = marked;
+      if (year === null || year < period.start || year > period.end) return;
+      const at = x(year);
+      svgElement(marks, "line", { class: pinned ? "pinned" : undefined, x1: at, x2: at, y1: 0, y2: height });
+      const yearText = svgElement(marks, "text", { class: "explorer-mark-year", x: at + 6, y: height - 8 });
+      yearText.textContent = year;
+      if (at + 6 + yearText.getComputedTextLength() > width) {   // no room on the right: put it on the left
+        yearText.setAttribute("x", at - 6);
+        yearText.setAttribute("text-anchor", "end");
+      }
+      const values = series
+        .map((s) => ({ color: s.color, value: s.all[indexOf.get(year)] }))
+        .filter(({ value }) => Number.isFinite(value));
+      for (const { color, value } of values) {
+        svgElement(marks, "circle", { cx: at, cy: y(value), r: 4, style: `fill: ${color}` });
+      }
+      for (const { color, value, top } of spreadOut(values.map((v) => ({ ...v, top: y(v.value) })), height)) {
+        const text = svgElement(marks, "text", { class: "explorer-mark-value", x: width + 8, y: top, style: `fill: ${color}` });
+        text.textContent = signed(value, 2);
+      }
+    };
+    showMark();
+
+    // A box shaded across the years being dragged over
+    const dragBox = svgElement(plot, "rect", { class: "explorer-drag", height, width: 0 });
+
+    // On top, catching the pointer
+    const target = svgElement(plot, "rect", { class: "hover-target explorer-target", width, height });
+    // Where the pointer is: in px across the plot (kept within it), and as
+    // the nearest year
+    const across = (event) => Math.min(width, Math.max(0, d3.pointer(event, plot)[0]));
+    const yearAt = (event) => Math.round(x.invert(across(event)));
+    let dragFrom = null;   // where a press started (px), while the button is down
+    let dragging = false;
+    target.addEventListener("pointerdown", (event) => {
+      dragFrom = across(event);
+      dragging = false;
+      target.setPointerCapture(event.pointerId);
+    });
+    target.addEventListener("pointermove", (event) => {
+      onPoint(yearAt(event));
+      if (dragFrom === null) return;
+      const left = across(event);
+      if (Math.abs(left - dragFrom) > DRAG) dragging = true;
+      if (!dragging) return;
+      dragBox.setAttribute("x", Math.min(left, dragFrom));
+      dragBox.setAttribute("width", Math.abs(left - dragFrom));
+    });
+    target.addEventListener("pointerup", (event) => {
+      if (dragFrom === null) return;
+      const start = Math.round(x.invert(dragFrom));
+      dragFrom = null;
+      dragBox.setAttribute("width", 0);
+      if (dragging) onZoom(Math.min(start, yearAt(event)), Math.max(start, yearAt(event)));
+      else onClick(yearAt(event));
+    });
+    target.addEventListener("pointercancel", () => {   // e.g. the page scrolled instead
+      dragFrom = null;
+      dragBox.setAttribute("width", 0);
+    });
+    target.addEventListener("pointerleave", () => onPoint(null));
+    target.addEventListener("dblclick", () => onReset());
   });
 
-  return function update(newPicked, newPeriod, newShowRanges) {
-    picked = newPicked;
-    period = newPeriod;
-    showRanges = newShowRanges;
-    chart.redraw();
+  return {
+    update(newPicked, newPeriod, newShowRanges) {
+      picked = newPicked;
+      period = newPeriod;
+      showRanges = newShowRanges;
+      chart.redraw();
+    },
+    mark(year, pinned) {
+      marked = { year, pinned };
+      showMark();
+    },
   };
+}
+
+/**
+ * Labels ([{top, ...}], top in px) moved apart so each is at least
+ * LABEL_GAP below the one above, and all stay between 0 and height:
+ * pushed down from the top, then back up from the bottom if they ran off.
+ */
+function spreadOut(labels, height) {
+  const sorted = labels.slice().sort((a, b) => a.top - b.top);
+  sorted.forEach((label, i) => {
+    const above = i > 0 ? sorted[i - 1].top + LABEL_GAP : LABEL_GAP / 2;
+    label.top = Math.max(label.top, above);
+  });
+  for (let i = sorted.length - 1; i >= 0; i -= 1) {
+    const below = i < sorted.length - 1 ? sorted[i + 1].top - LABEL_GAP : height - LABEL_GAP / 2;
+    sorted[i].top = Math.min(sorted[i].top, below);
+  }
+  return sorted;
 }
 
 /** A diagonal-stripe fill with this id, defined in svg; returns its url(). */

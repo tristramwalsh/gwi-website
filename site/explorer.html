@@ -125,6 +125,10 @@
       </div>
     </div>
 
+    {# How to read the charts; while a year is pinned, explorer.js shows
+       "Pinned at {year} · click the chart to release" here instead #}
+    <p class="explorer-hint" id="explorer-hint" aria-live="polite">Hover over a chart to read the values · click to pin a year · drag across years to zoom in · double-click to zoom out</p>
+
     {# The charts (static/js/charts/explorer.js), each with its title, units
        and a link to the data. The level chart shades the pre-industrial
        baseline; the rate chart hatches the years before its first decade. #}

@@ -2400,6 +2400,49 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   fill: var(--muted);
 }
 
+/* How to read the charts, or the year pinned */
+.explorer-hint {
+  margin: 24px 0 0;
+  font: 400 13px/1.4 var(--font-body);
+  color: var(--muted);
+}
+
+/* The marked year (charts/explorer.js): a dashed line while it follows the
+   pointer, solid once pinned; a dot on each component, ringed in the
+   background colour; the year at the foot of the line; and each value, in
+   its component's colour, by the right-hand axis */
+.chart .explorer-marks line {
+  stroke: var(--ink);
+  stroke-opacity: 0.45;
+  stroke-dasharray: 4 3;
+}
+.chart .explorer-marks line.pinned {
+  stroke-opacity: 0.8;
+  stroke-dasharray: none;
+}
+.chart .explorer-marks circle {
+  stroke: var(--bg);
+  stroke-width: 2px;
+}
+.chart .explorer-mark-year {
+  fill: var(--ink);
+  paint-order: stroke;   /* a halo in the background colour, so it reads over lines */
+  stroke: var(--bg);
+  stroke-width: 4px;
+}
+.chart .explorer-mark-value {
+  font-weight: 500;
+  dominant-baseline: middle;
+}
+/* The years being dragged over, to zoom in */
+.chart .explorer-drag {
+  fill: var(--ink);
+  fill-opacity: 0.08;
+}
+.chart .explorer-target {
+  cursor: crosshair;
+}
+
 /* "Show 5–95% ranges": a switch, ink when on */
 .switch {
   display: flex;
