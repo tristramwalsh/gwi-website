@@ -2210,7 +2210,8 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   background: var(--rule);
 }
 
-/* The tree: one row per component, indented by its depth */
+/* The tree: one row per component, indented by its depth (14px a level,
+   so the deepest names, four levels down, still fit on one line) */
 .picker-tree {
   margin: 0;
   padding: 0;
@@ -2225,7 +2226,7 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  padding: 0 8px 0 calc(8px + var(--depth) * 18px);
+  padding: 0 8px 0 calc(8px + var(--depth) * 14px);
   font: 400 14px/1.3 var(--font-body);
   color: var(--ink);
   cursor: pointer;
@@ -2441,6 +2442,89 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 }
 .chart .explorer-target {
   cursor: crosshair;
+}
+
+/* The readout table (pages/explorer.js): scrolls sideways on narrow
+   screens rather than squeezing its columns. Names are nested with the
+   tree lines of the Home page's full breakdown (.tree-label and the rest,
+   above), in rows a little shorter than there. */
+.readout-scroll {
+  margin-top: 28px;
+  overflow-x: auto;
+}
+.readout {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+.readout th {   /* each heading is over a value and its range */
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ink);
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  vertical-align: bottom;   /* in line when a heading wraps */
+  color: var(--muted);
+}
+.readout th[colspan] {
+  text-align: center;
+}
+.readout td {
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.readout th:first-child,
+.readout td:first-child {
+  padding-left: 0;
+}
+.readout th:last-child,
+.readout td:last-child {
+  padding-right: 0;
+}
+.readout .tree-label {
+  height: 46px;
+}
+.readout-number {
+  text-align: right;
+  font: 500 15px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.readout-range {   /* lighter than the values they go with */
+  font: 300 13px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.readout-note {
+  margin: 12px 0 0;
+  font: 400 13px/1.4 var(--font-body);
+  color: var(--muted);
+}
+/* Each component's swatch, drawn as on the charts: a line (dashed past
+   the twelfth colour), a dot (observed) or a bar (internal variability) */
+.readout-swatch {
+  width: 18px;
+  border-top: 3px solid var(--series);
+}
+.readout-swatch.dashed {
+  border-top-style: dashed;
+}
+.readout-swatch.dots {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--series);
+}
+.readout-swatch.bars {
+  width: 5px;
+  height: 14px;
+  border: 0;
+  background: var(--series);
+  opacity: 0.55;
 }
 
 /* "Show 5–95% ranges": a switch, ink when on */

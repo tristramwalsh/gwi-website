@@ -1,32 +1,33 @@
 {% extends "_base.html" %}
 {% block title %}Explorer{% endblock %}
 
-{# The components that can be picked, in the order of the Home page's full
-   breakdown: (variable in the data files, depth in the tree). Their names
+{# The components that can be picked, as in the Home page's full breakdown
+   (observed warming = total forced warming + internal variability, and so
+   on down): (variable in the data files, depth in the tree). Their names
    are in site.toml [components]. "Obs" is observed warming, in its own
    file; the rest are GWI variables (build/outputs.py VARIABLES). #}
 {% set names = site.components %}
 {% set components = [
   ("Obs", 0),
-  ("Tot", 0),
-  ("Ant", 1),
-  ("GHG", 2),
-  ("co2", 3),
-  ("ch4", 3),
-  ("n2o", 3),
-  ("halogen", 3),
-  ("OHF", 2),
-  ("aerosol-radiation_interactions", 3),
-  ("aerosol-cloud_interactions", 3),
-  ("bc_snow", 3),
-  ("contrails", 3),
-  ("o3", 3),
-  ("h2o_strat", 3),
-  ("land_use", 3),
-  ("Nat", 1),
-  ("solar", 2),
-  ("volcanic", 2),
-  ("Res", 0),
+  ("Tot", 1),
+  ("Ant", 2),
+  ("GHG", 3),
+  ("co2", 4),
+  ("ch4", 4),
+  ("n2o", 4),
+  ("halogen", 4),
+  ("OHF", 3),
+  ("aerosol-radiation_interactions", 4),
+  ("aerosol-cloud_interactions", 4),
+  ("bc_snow", 4),
+  ("contrails", 4),
+  ("o3", 4),
+  ("h2o_strat", 4),
+  ("land_use", 4),
+  ("Nat", 2),
+  ("solar", 3),
+  ("volcanic", 3),
+  ("Res", 1),
 ] %}
 {# Selected when the page opens #}
 {% set default = ["Obs", "Ant", "GHG", "OHF", "Nat"] %}
@@ -85,12 +86,12 @@
 
     <ul class="picker-tree">
       {% for key, depth in components %}
-      {# names in bold at the top two levels, semi-bold for the other
-         groups (the rows with rows under them) #}
+      {# names in bold down to human-induced and natural, semi-bold for the
+         other groups (the rows with rows under them) #}
       {% set parent = not loop.last and loop.nextitem[1] > depth %}
-      <li class="picker-row{% if depth <= 1 %} picker-top{% elif parent %} picker-group{% endif %}" style="--depth: {{ depth }}">
+      <li class="picker-row{% if depth <= 2 %} picker-top{% elif parent %} picker-group{% endif %}" style="--depth: {{ depth }}">
         <label>
-          <input type="checkbox" value="{{ key }}"{% if key in reserved %} data-color="{{ reserved[key] }}"{% endif %}{% if key in default %} checked{% endif %}>
+          <input type="checkbox" value="{{ key }}" data-depth="{{ depth }}"{% if key in reserved %} data-color="{{ reserved[key] }}"{% endif %}{% if key in default %} checked{% endif %}>
           <span>{{ names[key] }}</span>
         </label>
       </li>
@@ -147,6 +148,24 @@
       </div>
       <div class="chart-scroll" id="rate-chart"></div>
     </figure>
+
+    {# The readout: each component picked, at the year marked on the charts
+       (or the period's last year), nested as in the Home page's full
+       breakdown; filled in by explorer.js #}
+    <div class="readout-scroll">
+      <table class="readout">
+        <caption class="visually-hidden">Each component picked: its level of warming and its rate of warming over the decade to the same year, each with its 5–95% range</caption>
+        <thead>
+          <tr>
+            <th scope="col">Component</th>
+            <th scope="colgroup" colspan="2">Level in <span class="readout-year">{{ last }}</span>, °C</th>
+            <th scope="colgroup" colspan="2">Rate, decade to <span class="readout-year">{{ last }}</span>, °C/decade</th>
+          </tr>
+        </thead>
+        <tbody id="readout-rows"></tbody>
+      </table>
+    </div>
+    <p class="readout-note">Each value is followed by its 5–95% range.</p>
   </div>
 </div>
 {% endblock %}

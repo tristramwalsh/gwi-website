@@ -25,10 +25,18 @@
  * above the charts says which year is pinned. Dragging across a chart shows
  * just the years dragged over (at least MIN_SPAN); a double-click shows
  * every year again.
+ *
+ * The readout table below the charts lists each component picked, at the
+ * marked year (or the period's last year, if none): its level and its rate
+ * over the decade to that year ("–" before the first decade in the rates
+ * file), each with its 5–95% range. The rows are nested as in the picker's
+ * tree, with the tree lines of the Home page's full breakdown: each
+ * component sits under the nearest of its parents that is also picked.
  */
 
 import { loadSiteData } from "../lib/data.js";
-import { explorerChart } from "../charts/explorer.js";
+import { explorerChart, KIND } from "../charts/explorer.js";
+import { signed } from "../lib/format.js";
 
 const SERIES_COLOURS = 12;   // --c-series-1 … --c-series-12
 const MIN_SPAN = 10;         // the shortest period shown, in years
@@ -42,6 +50,17 @@ let changed = () => {};   // redraws the charts, once they exist (below)
 const boxes = [...document.querySelectorAll(".picker-tree input")];
 const count = document.getElementById("picker-count");
 const slots = new Map();     // component -> its series colour number (0, 1, …)
+
+// Each component's parent in the tree (null at the top): the nearest row
+// above it with a smaller depth
+const parentOf = new Map();
+const ancestors = [];   // while reading down the tree: the row at each depth
+for (const box of boxes) {
+  const depth = Number(box.dataset.depth);
+  ancestors.length = depth;
+  parentOf.set(box.value, ancestors[depth - 1] ?? null);
+  ancestors[depth] = box.value;
+}
 
 /** The picked components, in tree order: [{key, name, color, dashed}]. */
 function selection() {
@@ -157,7 +176,7 @@ for (const button of periods) {
 }
 
 // -----------------------------------------------------------------------------
-// Ranges switch, marked year and charts
+// Ranges switch, marked year, charts and readout
 // -----------------------------------------------------------------------------
 
 const rangesSwitch = document.getElementById("show-ranges");
@@ -178,6 +197,7 @@ function showMarks() {
   const year = pinned ?? pointed;
   for (const chart of charts) chart.mark(year, pinned !== null);
   hint.textContent = pinned === null ? hintText : `Pinned at ${pinned} · click the chart to release`;
+  showReadout();
 }
 
 const pointer = {
@@ -196,13 +216,17 @@ const annual = data.series.gwi_annual;
 const rates = data.series.gwi_rates;
 const perDecade = (byPercentile) =>
   Object.fromEntries(Object.entries(byPercentile).map(([p, values]) => [p, values.map((v) => v * 10)]));
+// Each component's values by percentile: its level in °C, and its rate in
+// °C per decade
+const levelOf = (key) => (key === "Obs" ? data.series.obs_annual.values.Obs : annual.values[key]);
+const rateOf = (key) => perDecade(key === "Obs" ? data.series.obs_rates.values.Obs : rates.values[key]);
 const [baseFrom, baseTo] = document.getElementById("level-chart").dataset.baseline.split(" ").map(Number);
 
 const charts = [
   explorerChart(document.getElementById("level-chart"), {
     years: annual.index,
     seriesYears: annual.index,
-    valuesOf: (key) => (key === "Obs" ? data.series.obs_annual.values.Obs : annual.values[key]),
+    valuesOf: levelOf,
     region: { from: baseFrom, to: baseTo, label: ["Pre-industrial baseline", `${baseFrom}–${baseTo}`] },
     label: "Chart of the level of warming from each component picked, in °C",
     ...pointer,
@@ -210,14 +234,74 @@ const charts = [
   explorerChart(document.getElementById("rate-chart"), {
     years: annual.index,
     seriesYears: rates.index,
-    valuesOf: (key) => perDecade(key === "Obs" ? data.series.obs_rates.values.Obs : rates.values[key]),
+    valuesOf: rateOf,
     region: { from: annual.index[0], to: rates.index[0], label: ["Decadal rates start", `in ${rates.index[0]}`], hatched: true },
     label: "Chart of the rate of warming from each component picked, in °C per decade",
     ...pointer,
   }),
 ];
 
+// The readout: a row for each component picked, at the marked year or the
+// period's last year
+const readoutYears = document.querySelectorAll(".readout-year");
+const readoutRows = document.getElementById("readout-rows");
+
+/**
+ * The picked components as tree rows, in order (each, then the ones under
+ * it), as build/render.py tree_rows() does for the Home page: each with its
+ * depth (0 at the top), whether it is the last under its parent, and rails,
+ * for each level between the top and its parent, true if a tree line runs
+ * down past the row there.
+ */
+function treeRows(picked) {
+  const keys = new Set(picked.map((c) => c.key));
+  const under = new Map(picked.map((c) => [c.key, []]));   // component -> the picked ones under it
+  const tops = [];
+  for (const component of picked) {
+    let parent = parentOf.get(component.key);
+    while (parent !== null && !keys.has(parent)) parent = parentOf.get(parent);   // skip parents not picked
+    (parent === null ? tops : under.get(parent)).push(component);
+  }
+  const rows = [];
+  const add = (component, rails, last, depth) => {
+    const children = under.get(component.key);
+    rows.push({ ...component, depth, last, rails, group: children.length > 0 });
+    // A top row has no line of its own, so its children's rails start empty
+    const childRails = depth > 0 ? [...rails, !last] : [];
+    children.forEach((child, i) => add(child, childRails, i === children.length - 1, depth + 1));
+  };
+  tops.forEach((component, i) => add(component, [], i === tops.length - 1, 0));
+  return rows;
+}
+
+function showReadout() {
+  const year = pinned ?? pointed ?? period().end;
+  const level = annual.index.indexOf(year);
+  const rate = rates.index.indexOf(year);   // -1 before the first decade
+  const range = (values, i) => `${signed(values["5"][i], 2)} to ${signed(values["95"][i], 2)}`;
+  for (const span of readoutYears) span.textContent = year;
+  readoutRows.replaceChildren(...treeRows(selection()).map(({ key, name, color, dashed, depth, last, rails, group }) => {
+    const levels = levelOf(key);
+    const decadal = rateOf(key);
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td><span class="tree-label">
+        ${rails.map((on) => `<span class="tree-rail${on ? " is-on" : ""}"></span>`).join("")}
+        ${depth > 0 ? `<span class="tree-elbow${last ? " is-last" : ""}"></span>` : ""}
+        <span class="tree-key"><span class="readout-swatch ${KIND[key] || "line"}${dashed ? " dashed" : ""}" style="--series: ${color}"></span></span>
+        <span class="tree-name${group ? " is-group" : ""}"></span>
+      </span></td>
+      <td class="readout-number">${signed(levels["50"][level], 2)}</td>
+      <td class="readout-range">${range(levels, level)}</td>
+      <td class="readout-number">${rate < 0 ? "–" : signed(decadal["50"][rate], 2)}</td>
+      <td class="readout-range">${rate < 0 ? "" : range(decadal, rate)}</td>`;
+    row.querySelector(".tree-name").textContent = name;   // as text, never as HTML
+    return row;
+  }));
+}
+
 changed = () => {
   for (const chart of charts) chart.update(selection(), period(), showRanges());
+  showReadout();
 };
 changed();

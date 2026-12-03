@@ -28,8 +28,9 @@
 import { d3, createChart, svgElement, yAxis, xAxis, band, line, dots, whiskers } from "../lib/chart-kit.js";
 import { signed } from "../lib/format.js";
 
-// How each component is drawn, if not as a line
-const KIND = { Obs: "dots", Res: "bars" };
+// How each component is drawn, if not as a line (the readout's swatches
+// match)
+export const KIND = { Obs: "dots", Res: "bars" };
 
 const LABEL_GAP = 14;   // px: the least space between two values at the right
 const DRAG = 5;         // px: how far the pointer moves before a click is a drag
