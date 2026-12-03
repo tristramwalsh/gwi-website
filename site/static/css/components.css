@@ -1330,6 +1330,78 @@
   background: repeating-linear-gradient(90deg, var(--c-env-estimate) 0 5px, transparent 5px 8px);
 }
 
+/* Three numbered points side by side (Methods 05, under the chart); one
+   above another on narrow screens */
+.takeaways {
+  display: grid;
+  gap: 0 40px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+@media (min-width: 760px) {
+  .takeaways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.takeaways li {
+  padding: 20px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.prose .takeaways h3 {
+  margin: 8px 0 10px;
+  font: 600 18px/1.3 var(--font-display);
+  color: var(--ink);
+}
+.prose .takeaways p:not(.label) {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* The equation worked through with today's numbers (Methods 05) */
+.try-it {
+  margin: 32px 0 24px;
+  padding: 24px 28px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.prose .try-it p {
+  max-width: none;
+  margin: 0;
+}
+.prose .try-it .try-it-sum {
+  margin: 10px 0 8px;
+  font: 500 18px/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.prose .try-it .try-it-note {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.prose .try-it .try-it-note + .try-it-note {
+  margin-top: 8px;
+}
+.try-it-sum > span {
+  white-space: nowrap;   /* wrap between the terms, never inside one */
+}
+.try-it-gwi {
+  font-weight: 600;
+  color: var(--c-human);
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .try-it {
+    padding: 20px;
+  }
+  .prose .try-it .try-it-sum {
+    font-size: 15px;
+  }
+}
+
 /* Two buttons, one pressed: a choice between two ways of showing a chart */
 .toggle {
   display: inline-flex;
@@ -1340,13 +1412,19 @@
 }
 .toggle button {
   min-height: 36px;
-  padding: 0 14px;
+  padding: 6px 14px;
   border: 0;
   border-radius: 7px;
   background: none;
   font: 500 14px/1 var(--font-body);
   color: var(--muted);
   cursor: pointer;
+}
+/* A second, smaller line in a button, e.g. the κ values each choice uses */
+.toggle-values {
+  display: block;
+  margin-top: 4px;
+  font: 400 12px/1 var(--font-mono);
 }
 .toggle button:hover {
   color: var(--ink);

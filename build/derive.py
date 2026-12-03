@@ -154,15 +154,15 @@ def extend_emissions(emissions, end_year, n_years):
     Missing years are filled from a straight line fitted to the last n_years.
     Once newer emissions data arrives, nothing is filled.
 
-    Returns (series to end_year, list of the years that were filled in).
+    Returns the series up to end_year.
     """
     last = int(emissions.index[-1])
     filled_years = list(range(last + 1, end_year + 1))
     if not filled_years:
-        return emissions.loc[:end_year], []
+        return emissions.loc[:end_year]
     level, rate = linear_fit(emissions, n_years)
     filled = pd.Series([level + rate * (y - last) for y in filled_years], index=filled_years)
-    return pd.concat([emissions, filled]), filled_years
+    return pd.concat([emissions, filled])
 
 
 # -----------------------------------------------------------------------------
@@ -198,10 +198,10 @@ def grouped_components(gwi_annual):
 # Methods page values
 # -----------------------------------------------------------------------------
 
-def back_of_envelope_estimate(gwi_annual, erf, emissions, rho):
-    """Back-of-the-envelope estimate of human-induced warming (Methods 06).
+def back_of_envelope_estimate(gwi_annual, erf, emissions, rho, baseline):
+    """Back-of-the-envelope estimate of human-induced warming (Methods 05).
 
-        T ≈ κ_E ΣE + κ_F (F + ρ ΣF)
+        T ≈ κ_E ΣE + κ_F (F + ρ ΣF)       (Allen et al., 2022, Equation 1)
 
     Terms, for each year of the GWI record:
       E   cumulative CO2 emissions, TtCO2 (already extended to the GWI years);
@@ -212,16 +212,28 @@ def back_of_envelope_estimate(gwi_annual, erf, emissions, rho):
           record (W m-2 yr), for the slow adjustment ρ ΣF (Seshadri, 2017).
     All forcing components are medians (sum of medians).
 
-    Calibration: κ_E and κ_F are fitted together, by least squares through
-    zero, to the human-induced warming over the whole GWI record (a
-    two-predictor regression, like the GWI's own regression onto forcing
-    responses). The two predictors have distinct shapes, because aerosols
-    hold non-CO2 forcing flat in the mid-20th century while emissions keep
-    rising, so the fit is well determined. Its RMS difference from the index
-    is reported.
+    Baseline: the GWI measures warming from its average over the baseline
+    period (1850-1900, from datasets.toml), so the estimate is measured the
+    same way. Every term is used as its change from its own baseline-period
+    average. Because the equation is linear, this is exactly the same as
+    measuring the estimate from its own baseline average, and it is Allen et
+    al.'s Equation 1 applied to the interval from the baseline to each year:
+    the CO2 emitted over the interval, the change in F, and F summed over the
+    interval. The published values (emissions since 1850, forcing relative to
+    1750) are kept in "terms"; their baseline averages are in "baseline", and
+    the page subtracts one from the other.
 
-    Returns a dict: the annual series (DataFrame "terms"), kappa_e, kappa_f
-    and rms (°C).
+    Calibration: κ_E and κ_F are fitted together, by least squares through
+    zero, to the human-induced warming over the whole GWI record, using the
+    changes from the baseline (a two-predictor regression, like the GWI's own
+    regression onto forcing responses). With no free intercept, the
+    baseline sets where zero is, so it affects the fitted values slightly.
+    The two predictors have distinct shapes, because aerosols hold non-CO2
+    forcing flat in the mid-20th century while emissions keep rising, so the
+    fit is well determined. Its RMS difference from the index is reported.
+
+    Returns a dict: the annual series as published (DataFrame "terms"), the
+    baseline average of each (dict "baseline"), kappa_e, kappa_f and rms (°C).
     """
     f_cool = (erf["aerosol-radiation_interactions", 50]
               + erf["aerosol-cloud_interactions", 50]
@@ -237,17 +249,22 @@ def back_of_envelope_estimate(gwi_annual, erf, emissions, rho):
         "sum_F_warm": f_warm.cumsum().reindex(years),
         "sum_F_cool": f_cool.cumsum().reindex(years),
     })
+    start, end = baseline
+    base = terms.loc[start:end].mean()
+    change = terms - base   # each term's change from its baseline average
+
     # The two predictors: CO2 (ΣE) and non-CO2 (F + ρ ΣF).
-    co2_term = terms["E"]
-    non_co2_term = (terms["F_warm"] + terms["F_cool"]
-                    + rho * (terms["sum_F_warm"] + terms["sum_F_cool"]))
+    co2_term = change["E"]
+    non_co2_term = (change["F_warm"] + change["F_cool"]
+                    + rho * (change["sum_F_warm"] + change["sum_F_cool"]))
     ant = gwi_annual["Ant", 50]
 
     predictors = np.column_stack([co2_term, non_co2_term])
     (kappa_e, kappa_f), *_ = np.linalg.lstsq(predictors, ant.to_numpy(), rcond=None)
     estimate = kappa_e * co2_term + kappa_f * non_co2_term
     rms = rms_difference(estimate, ant)
-    return {"terms": terms, "kappa_e": float(kappa_e), "kappa_f": float(kappa_f), "rms": rms}
+    return {"terms": terms, "baseline": {name: float(value) for name, value in base.items()},
+            "kappa_e": float(kappa_e), "kappa_f": float(kappa_f), "rms": rms}
 
 
 def rms_difference(a, b):

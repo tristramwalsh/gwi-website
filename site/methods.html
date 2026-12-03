@@ -222,45 +222,60 @@
     {# 05 Warming on the back of an envelope: the one-line model and its terms.
        κ_E, κ_F and ρ are the IPCC values in site.toml [envelope]; the other
        values are the latest from the data (site_data.back_of_envelope,
-       worked out in build/derive.py). Each term opens to explain it; giving
-       every <details> the same name lets only one be open at a time. #}
+       worked out in build/derive.py). Like the index, every term is measured
+       from its average over the baseline years: the published value minus
+       that average (back_of_envelope.baseline). Each term opens to explain
+       it; giving every <details> the same name lets only one be open at a
+       time. #}
     {% macro source(dataset) %}{{ dataset.name }}{% if dataset.reference %} ({{ cite(dataset.reference) }}){% endif %}{% endmacro %}
     {% set envelope = site.envelope %}
-    {% set terms = site_data.back_of_envelope.terms %}
+    {% set fitted = site_data.back_of_envelope %}
+    {% set terms = fitted.terms %}
+    {% set base = fitted.baseline %}   {# each term's average over the baseline years #}
     {% set latest = terms.F_warm.index[-1] %}
     {% set emissions_year = site_data.live.co2_emissions.year %}   {# last year of the emissions record #}
-    {% set cumulative_e = terms.E["values"][terms.E.index.index(emissions_year)] %}
-    {% set forcing_now = terms.F_warm["values"][-1] + terms.F_cool["values"][-1] %}
-    {% set summed_forcing = terms.sum_F_warm["values"][-1] + terms.sum_F_cool["values"][-1] %}
+    {# The values as published (emissions summed from the start of their record,
+       forcing relative to the first ERF year) ... #}
+    {% set cumulative_e_published = terms.E["values"][terms.E.index.index(emissions_year)] %}
+    {% set forcing_published = terms.F_warm["values"][-1] + terms.F_cool["values"][-1] %}
+    {% set summed_published = terms.sum_F_warm["values"][-1] + terms.sum_F_cool["values"][-1] %}
+    {# ... their baseline averages, and the changes from them used here #}
+    {% set forcing_base = base.F_warm + base.F_cool %}
+    {% set summed_base = base.sum_F_warm + base.sum_F_cool %}
+    {% set cumulative_e = cumulative_e_published - base.E %}
+    {% set e_now = terms.E["values"][-1] - base.E %}   {# latest GWI year (may be extended) #}
+    {% set forcing_now = forcing_published - forcing_base %}
+    {% set summed_forcing = summed_published - summed_base %}
+    {% set non_co2_now = forcing_now + envelope.rho * summed_forcing %}   {# F + ρ ΣF #}
     {% set envelope_terms = [
       ("T", "Human-induced warming",
        site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) ~ " °C (" ~ latest ~ ")",
-       "Global mean surface temperature change caused by human activity, relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". This is what the Global Warming Index measures (" ~ cite(site.cite.zenodo) ~ "), and what the equation approximates."),
+       "Global mean surface temperature change caused by human activity, relative to the " ~ baseline ~ " average. This is what the Global Warming Index measures (" ~ cite(site.cite.zenodo) ~ "), and what the equation approximates."),
       ("κ<sub>E</sub>", "Warming per unit of cumulative CO₂ emissions (TCRE)",
        envelope.kappa_e | fixed(2) ~ " ± " ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C / TtCO₂",
        "The transient climate response to cumulative CO₂ emissions: how much the world warms for each trillion tonnes of CO₂ emitted. Assessed by the IPCC (" ~ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") ~ "), with a likely range of ±" ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C per TtCO₂."),
       ("ΣE", "Cumulative CO₂ emissions",
        cumulative_e | fixed(2) ~ " TtCO₂ (" ~ emissions_year ~ ")",
-       "E is the CO₂ emitted in a single year, from fossil fuels, industry and land-use change. ΣE adds up every year’s emissions since " ~ site_data.live.co2_emissions.since ~ ". Source: " ~ source(datasets.emissions) ~ "."),
+       "E is the CO₂ emitted in a single year, from fossil fuels, industry and land-use change. ΣE adds up every year’s emissions: " ~ cumulative_e_published | fixed(2) ~ " TtCO₂ since " ~ site_data.live.co2_emissions.since ~ " by " ~ emissions_year ~ ", the published total, minus its " ~ baseline ~ " average of " ~ base.E | fixed(2) ~ " TtCO₂. Source: " ~ source(datasets.emissions) ~ "."),
       ("κ<sub>F</sub>", "Warming per unit of forcing (TCRF)",
        envelope.kappa_f | fixed(2) ~ " ± " ~ envelope.kappa_f_uncertainty | fixed(2) ~ " °C / W m⁻²",
        "The transient climate response to forcing: the sum of the fast components of the climate response to any change in forcing. A value of " ~ envelope.kappa_f | fixed(2) ~ " ± " ~ envelope.kappa_f_uncertainty | fixed(2) ~ " °C per W m⁻² is consistent with the rate of adjustment ρ and the other climate system properties assessed by the IPCC (" ~ cite("Allen.2022") ~ ")."),
       ("F", "Non-CO₂ effective radiative forcing",
        forcing_now | fixed(2) ~ " W m⁻² (" ~ latest ~ ")",
-       "The net effect on the Earth’s energy balance of all human influences other than CO₂. Other greenhouse gases, ozone and contrails warm; aerosols and land-use change cool. Source: " ~ source(datasets.forcing) ~ "."),
+       "The net effect on the Earth’s energy balance of all human influences other than CO₂. Other greenhouse gases, ozone and contrails warm; aerosols and land-use change cool. Here: " ~ forcing_published | fixed(2) ~ " W m⁻² relative to " ~ fitted.forcing_since ~ " in " ~ latest ~ ", the published value, minus its " ~ baseline ~ " average of " ~ forcing_base | fixed(2) ~ " W m⁻². Source: " ~ source(datasets.forcing) ~ "."),
       ("ρ", "Rate of adjustment to constant forcing",
        "%g" | format(envelope.rho * 100) ~ "% per year",
        "The fractional rate at which temperatures keep changing in the decades after forcing stops changing, as the deep ocean slowly adjusts. It depends on past forcing as well as on the climate response; " ~ "%g" | format(envelope.rho * 100) ~ "% per year is a representative maximum value, consistent with best-estimate climate system properties when forcing has mostly increased in recent decades (" ~ cite("Seshadri.2017.fast-slow") ~ "; " ~ cite("Allen.2022") ~ ")."),
       ("ΣF", "Accumulated non-CO₂ forcing",
        summed_forcing | fixed(1) ~ " W m⁻² yr (" ~ latest ~ ")",
-       "Non-CO₂ forcing added up over every year since " ~ site_data.back_of_envelope.forcing_since ~ "." ~ (" It is negative because accumulated aerosol cooling outweighs the other non-CO₂ agents." if summed_forcing < 0 else "") ~ " Source: " ~ source(datasets.forcing) ~ "."),
+       "Non-CO₂ forcing added up over every year since " ~ fitted.forcing_since ~ ": " ~ summed_published | fixed(1) ~ " W m⁻² yr by " ~ latest ~ ", minus its " ~ baseline ~ " average of " ~ summed_base | fixed(1) ~ " W m⁻² yr. The difference is the forcing added up over the years since the baseline." ~ (" It is negative because accumulated aerosol cooling outweighs the other non-CO₂ agents." if summed_forcing < 0 else "") ~ " Source: " ~ source(datasets.forcing) ~ "."),
     ] %}
     <section id="envelope">
       <p class="section-number">05</p>
       <h2>Warming on the back of an envelope</h2>
       <p>The full attribution uses a climate model, observational constraints and hundreds of millions of uncertainty samples. The physics underneath is simple, though: warming from CO₂ scales with cumulative emissions, and warming from everything else scales with its radiative forcing, plus a small, slow adjustment that builds up in proportion to that forcing accumulated over time. That gives a one-line model ({{ cite("Allen.2022") }}):</p>
       <p class="equation">T ≈ κ<sub>E</sub>&#8202;ΣE + κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF)</p>
-      <p class="equation-note">Every term is measured relative to pre-industrial conditions, when each is zero by definition. Select a term for more detail.</p>
+      <p class="equation-note">Note that while the equation holds over any intervals, for consistency with the Global Warming Index, every term here is reported as its change from its own {{ baseline }} baseline average. Each term below lists the size of the offset; select a term for more detail.</p>
       <div class="terms">
         <div class="terms-head" aria-hidden="true"><span>Term</span><span>Meaning</span><span>Value</span></div>
         {% for symbol, meaning, value, about in envelope_terms %}
@@ -280,19 +295,19 @@
          its parts, with κ_E and κ_F either fitted to the index (build/derive.py)
          or the assessed central values. One caption per choice; the script
          shows the one chosen. #}
-      {% set fitted = site_data.back_of_envelope %}
       {% set first_year = site_data.series.gwi_annual.index[0] %}
-      {% set extended = fitted.emissions_extrapolated_years %}
-      {% set assessed_now = envelope.kappa_e * terms.E["values"][-1] + envelope.kappa_f * (forcing_now + envelope.rho * summed_forcing) %}
+      {% set assessed_now = envelope.kappa_e * e_now + envelope.kappa_f * non_co2_now %}
       {% set rho_text = "%g" | format(envelope.rho * 100) ~ "% per year" %}
-      {% set extended_text = (" Cumulative CO₂ emissions after " ~ emissions_year ~ " are extended along their recent trend.") if extended else "" %}
       <figure class="envelope" data-rho="{{ envelope.rho }}" data-kappa-e="{{ envelope.kappa_e }}" data-kappa-f="{{ envelope.kappa_f }}"
               data-label="Back-of-the-envelope estimate of human-induced warming, built from CO₂, other warming agents and aerosol and land-use cooling, compared with the Global Warming Index, {{ first_year }} to {{ latest }}">
         <div class="envelope-head">
-          <h3>Where the back-of-the-envelope estimate comes from</h3>
+          <h3>Closing the gap between the simple equation and the index</h3>
           <div class="toggle" role="group" aria-label="Values of κ">
-            <button type="button" data-kappas="calibrated" aria-pressed="true">Calibrated to the index</button>
-            <button type="button" data-kappas="assessed" aria-pressed="false">Assessed central values</button>
+            {# each button shows the κ values it uses #}
+            <button type="button" data-kappas="calibrated" aria-pressed="true">Calibrated to the index
+              <span class="toggle-values">κ<sub>E</sub> {{ fitted.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ fitted.kappa_f | fixed(2) }}</span></button>
+            <button type="button" data-kappas="assessed" aria-pressed="false">Assessed central values
+              <span class="toggle-values">κ<sub>E</sub> {{ envelope.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ envelope.kappa_f | fixed(2) }}</span></button>
           </div>
         </div>
         <ul class="chips-list envelope-legend">
@@ -306,10 +321,66 @@
         <p class="chart-units">°C vs {{ datasets.gwi.preindustrial | join("–") }}</p>
         <div id="envelope-chart"></div>
         <figcaption class="chart-caption">
-          <span data-caption="calibrated">κ<sub>E</sub> = {{ fitted.kappa_e | fixed(2) }} °C per TtCO₂ and κ<sub>F</sub> = {{ fitted.kappa_f | fixed(2) }} °C per W m⁻², fitted together by least squares to the index, {{ first_year }}–{{ latest }}; ρ = {{ rho_text }}. Hatched: slow adjustment. RMS difference from the index: {{ fitted.rms | fixed(2) }} °C.{{ extended_text }}</span>
-          <span data-caption="assessed" hidden>κ<sub>E</sub> = {{ envelope.kappa_e | fixed(2) }} °C per TtCO₂ and κ<sub>F</sub> = {{ envelope.kappa_f | fixed(2) }} °C per W m⁻² (assessed central values); ρ = {{ rho_text }}. Hatched: slow adjustment. The estimate is {{ assessed_now | fixed(2) }} °C in {{ latest }}, against {{ site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) }} °C from the index.{{ extended_text }}</span>
+          <span data-caption="calibrated">κ<sub>E</sub> and κ<sub>F</sub> fitted together by least squares to the index, {{ first_year }}–{{ latest }}; ρ = {{ rho_text }}. Hatched: slow adjustment. RMS difference from the index: {{ fitted.rms | fixed(2) }} °C.</span>
+          <span data-caption="assessed" hidden>κ<sub>E</sub> and κ<sub>F</sub> at their assessed central values (see the table above); ρ = {{ rho_text }}. Hatched: slow adjustment. The estimate is {{ assessed_now | fixed(2) }} °C in {{ latest }}, against {{ site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) }} °C from the index.</span>
         </figcaption>
       </figure>
+
+      {# What the chart shows, in three points. "The size": warming in the
+         latest year with κ_E and κ_F each at either end of its assessed range
+         (the lowest and highest of the four combinations). #}
+      {% set corners = [] %}
+      {% for kappa_e in [envelope.kappa_e - envelope.kappa_e_uncertainty, envelope.kappa_e + envelope.kappa_e_uncertainty] %}
+        {% for kappa_f in [envelope.kappa_f - envelope.kappa_f_uncertainty, envelope.kappa_f + envelope.kappa_f_uncertainty] %}
+          {% set _ = corners.append(kappa_e * e_now + kappa_f * non_co2_now) %}
+        {% endfor %}
+      {% endfor %}
+      <ol class="takeaways">
+        <li>
+          <p class="label">1 · The shape</p>
+          <h3>Set by the history of emissions and forcing</h3>
+          <p>The back-of-the-envelope equation reproduces the shape of human-induced warming closely: within about {{ fitted.rms | fixed(2) }} °C on average since {{ first_year }}, once calibrated.</p>
+        </li>
+        <li>
+          <p class="label">2 · The size</p>
+          <h3>Set by κ<sub>E</sub> and κ<sub>F</sub>, which are hard to pin down</h3>
+          <p>κ<sub>E</sub> and κ<sub>F</sub> depend on climate feedbacks and ocean heat uptake, and F on uncertain aerosol forcing. Across the assessed ranges of κ<sub>E</sub> and κ<sub>F</sub>, warming in {{ latest }} could be anywhere from about {{ corners | min | fixed(1) }} to {{ corners | max | fixed(1) }} °C.</p>
+        </li>
+        <li>
+          <p class="label">3 · Pinning it down</p>
+          <h3>Observations constrain the size</h3>
+          <p>Observed warming shows which responses are consistent with reality. The full attribution does this properly: <a href="#attribution">step 5</a> scales each component to match observations, with full uncertainty.</p>
+        </li>
+      </ol>
+
+      {# The equation with today's values and the calibrated κ: written in by
+         the build, and brought up to date when the page loads
+         (static/js/pages/methods.js) from the same live counters as the Home
+         page. ΣF carries on growing at today's non-CO₂ forcing. Each live
+         (published) value has its baseline average subtracted, as in the
+         table, and the subtraction is written out. #}
+      {% macro bracketed(value, digits) %}{{ ("(" ~ value | fixed(digits) ~ ")") if value < 0 else value | fixed(digits) }}{% endmacro %}
+      {% macro minus(value, digits) %}{{ "+" if value < 0 else "−" }}&nbsp;{{ value | abs | fixed(digits) }}{% endmacro %}
+      {% set live = site_data.live %}
+      {% set summed_basis = {"level": summed_published, "rate_per_year": forcing_published} %}
+      {% set e_live = live_value(live.co2_emissions, live.co2_emissions.basis_time) / 1e12 %}
+      {% set f_live = live_value(live.non_co2_forcing, live.non_co2_forcing.basis_time) %}
+      {% set sum_live = live_value(summed_basis, live.non_co2_forcing.basis_time) %}
+      {% set e_change = e_live - base.E %}
+      {% set f_change = f_live - forcing_base %}
+      {% set sum_change = sum_live - summed_base %}
+      {% set gwi_live = live_value(live.warming.Ant["50"], live.warming.basis_time) %}
+      <div class="try-it" data-rho="{{ envelope.rho }}">
+        <p class="label">Try it with today’s numbers</p>
+        <p class="try-it-sum">
+          <span>{{ fitted.kappa_e | fixed(2) }} × <span data-try="e">{{ e_change | fixed(2) }}</span></span>
+          <span>+ {{ fitted.kappa_f | fixed(2) }} × (<span data-try="f">{{ f_change | fixed(2) }}</span> + {{ envelope.rho }} × <span data-try="sum-term">{{ bracketed(sum_change, 1) }}</span>)</span>
+          <span>= <span data-try="total">{{ (fitted.kappa_e * e_change + fitted.kappa_f * (f_change + envelope.rho * sum_change)) | fixed(2) }}</span> °C</span>
+        </p>
+        <p class="try-it-note"><strong>These are live numbers, read from the <a href="index.html#indicators">counters on the home page</a></strong>, so they keep changing as you read and have already moved on from the values in the table above, which come from the latest data files.</p>
+        <p class="try-it-note">As in the table, each is measured from its {{ baseline }} average: ΣE&nbsp;=&nbsp;<span data-try="e-live">{{ e_live | fixed(2) }}</span>&nbsp;{{ minus(base.E, 2) }}&nbsp;=&nbsp;<span data-try="e">{{ e_change | fixed(2) }}</span>&nbsp;TtCO₂, F&nbsp;=&nbsp;<span data-try="f-live">{{ f_live | fixed(2) }}</span>&nbsp;{{ minus(forcing_base, 2) }}&nbsp;=&nbsp;<span data-try="f">{{ f_change | fixed(2) }}</span>&nbsp;W&nbsp;m⁻² and ΣF&nbsp;=&nbsp;<span data-try="sum-live">{{ sum_live | fixed(1) }}</span>&nbsp;{{ minus(summed_base, 1) }}&nbsp;=&nbsp;<span data-try="sum">{{ sum_change | fixed(1) }}</span>&nbsp;W&nbsp;m⁻²&nbsp;yr (ΣF keeps adding up at today’s F). Then κ<sub>E</sub>&#8202;ΣE + κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF) gives the sum above. It is close to the <a href="index.html#top">current Global Warming Index value</a>: <span class="try-it-gwi"><span data-try="gwi">{{ gwi_live | fixed(2) }}</span> °C</span></p>
+        <p class="try-it-note"><strong>Note,</strong> the κ values here are illustrative only: they have been fitted so that the equation follows the Index, to show how close it can get. They are not a best estimate or an assessment of TCRE or TCRF, and carry no uncertainty.</p>
+      </div>
     </section>
   </article>
 </div>

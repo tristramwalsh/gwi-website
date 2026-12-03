@@ -98,10 +98,11 @@ def site_data(inputs):
     fit_years = inputs.site["method"]["live_fit_years"]
 
     warming = derive.live_warming(gwi, s["gwi_rates"])
-    emissions, filled_years = derive.extend_emissions(inputs.emissions, year, fit_years)
+    emissions = derive.extend_emissions(inputs.emissions, year, fit_years)
     share, decade = derive.share_of_observed(s["gwi_headlines"], s["obs_headlines"], year)
+    baseline = inputs.datasets["gwi"]["preindustrial"]   # the years warming is measured from
     estimate = derive.back_of_envelope_estimate(gwi, s["erf"], emissions,
-                                                inputs.site["envelope"]["rho"])
+                                                inputs.site["envelope"]["rho"], baseline)
 
     return {
         "year": year,
@@ -144,8 +145,11 @@ def site_data(inputs):
             "kappa_e": estimate["kappa_e"],
             "kappa_f": estimate["kappa_f"],
             "rms": estimate["rms"],
+            # the published values; each term is used as its change from its
+            # average over the baseline years (see derive.py)
             "terms": {name: series_json(values) for name, values in estimate["terms"].items()},
-            "emissions_extrapolated_years": filled_years,
+            "baseline": estimate["baseline"],
+            "baseline_years": baseline,
             "forcing_since": int(s["erf"].index[0]),   # ΣF is summed from here
         },
         "step_through_rms": derive.step_through_mismatch(s["priors"], gwi, s["obs_annual"]),

@@ -11,9 +11,13 @@
  *   terms.F_warm      non-CO₂ forcing from warming agents, W m⁻²
  *   terms.F_cool      forcing from aerosols and land use (negative), W m⁻²
  *   terms.sum_F_warm  and sum_F_cool: the same, summed over time, W m⁻² yr
+ *   baseline          each term's average over the baseline years (1850–1900)
  *   kappa_e, kappa_f  κ_E and κ_F fitted together to the index
  * and from the page (the figure's data- attributes, from site.toml):
  *   ρ, and the assessed central values of κ_E and κ_F.
+ *
+ * Like the index, every term is measured from its baseline average: the
+ * published value minus that average. The baseline years are shaded.
  *
  * Stacked from zero: CO₂, then the other warming agents (fast part, then
  * their slow adjustment, hatched) above zero; aerosol and land-use cooling
@@ -44,8 +48,11 @@ const AREAS = [
 export function drawEnvelope(figure, data) {
   const years = data.series.gwi_annual.index;
   const last = years.length - 1;
-  const terms = Object.fromEntries(
-    Object.entries(data.back_of_envelope.terms).map(([name, series]) => [name, series.values]));
+  const { baseline } = data.back_of_envelope;
+  const [baseStart, baseEnd] = data.back_of_envelope.baseline_years;
+  // Each term's change from its baseline average
+  const terms = Object.fromEntries(Object.entries(data.back_of_envelope.terms)
+    .map(([name, series]) => [name, series.values.map((value) => value - baseline[name])]));
   const gwi = data.series.gwi_annual.values.Ant;
   const rho = Number(figure.dataset.rho);
   const kappas = {
@@ -89,6 +96,15 @@ export function drawEnvelope(figure, data) {
     const y = d3.scaleLinear(range, [height, 0]);
     yAxis(plot, y, width, { step: 0.5 });
     xAxis(plot, x, height, { every: width < 400 ? 50 : 25 });
+
+    // The baseline years, faintly shaded and labelled just above the x axis
+    // (the years themselves are in the units label): every part averages
+    // zero over them, as the index does
+    svgElement(plot, "rect", {
+      x: x(baseStart), y: 0, width: x(baseEnd) - x(baseStart), height,
+      style: "fill: var(--ink); fill-opacity: 0.05" });
+    svgElement(plot, "text", { x: (x(baseStart) + x(baseEnd)) / 2, y: height - 8, "text-anchor": "middle" })
+      .textContent = "Baseline";
 
     // Diagonal hatching for the slow parts: stripes of the area's colour on
     // a pale wash of it
