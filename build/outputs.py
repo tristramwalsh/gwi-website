@@ -310,7 +310,8 @@ def readme(inputs, meta):
         entry = inputs.citations[ref["key"]]
         source = ". ".join(entry[f] for f in ("title", "journal") if f in entry)
         doi = f" doi:{entry['doi']}" if "doi" in entry else ""
-        lines += ["", f"  {author_year(entry)}. {source}.{doi}", f"    {ref['about']}."]
+        about = ref["about"].rstrip(".") + "."   # one full stop, whether or not it has one
+        lines += ["", f"  {author_year(entry)}. {source}.{doi}", f"    {about}"]
     if meta["licence"]:
         lines += ["", f"Licence: {meta['licence']}"]
     return "\n".join(lines) + "\n"

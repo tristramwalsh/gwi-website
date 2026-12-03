@@ -58,12 +58,11 @@ url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # 
 # project, even if it is newer. Add its BibTeX entry (Zenodo exports one on
 # the record's page) to citations.bib. Until the release is on Zenodo, leave
 # it "": the concept record (site.toml [code] zenodo) is cited instead.
-release = { key = "Walsh.GWI.IGCC-2025", label = "Code and data", about = "This release of the data, and the code that produced it: the current version of the Global Warming Index method, archived on Zenodo" }
+release = { key = "Walsh.GWI.IGCC-2025", label = "Code and data", about = "The current scientific method for the Global Warming Index, as code, with the datasets it produced. The same method feeds this website, the annual Indicators of Global Climate Change assessments and other studies." }
 # The peer-reviewed assessment this release is from, or, for an interim
-# release, the latest assessment it updates. For an interim release, change
-# "about" to say so, e.g. "The latest peer-reviewed assessment, which this
-# interim release updates".
-assessment = { key = "Forster.2026", label = "Assessment", about = "The peer-reviewed assessment this release of the data is part of" }
+# release, the latest assessment it updates. Its "about" says "latest", so it
+# reads correctly for both.
+assessment = { key = "Forster.2026", label = "Annual assessment", about = "The latest peer-reviewed annual assessment of the state of the climate, with end-to-end updates of every input dataset." }
 
 
 # -----------------------------------------------------------------------------

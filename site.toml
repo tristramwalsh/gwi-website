@@ -101,5 +101,5 @@ rho = 0.003                 # rate of adjustment to constant forcing (RACF), fra
 # record and its assessment paper, chosen in data/datasets.toml [gwi.cite].
 
 [cite]
-methodology = { key = "Haustein.2017", label = "Methodology", about = "The method: how observed warming is attributed to human and natural causes" }
-policy = { key = "Otto.2015", label = "Policy proposal", about = "The proposal to track an index of human-induced warming against temperature goals" }
+methodology = { key = "Haustein.2017", label = "Uncertainty study", about = "The proposal to provide the index in real time, with a study of what contributes to its uncertainty." }
+policy = { key = "Otto.2015", label = "Policy proposal", about = "The proposal to track an index of human-induced warming against temperature goals." }

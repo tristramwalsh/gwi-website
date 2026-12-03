@@ -2056,6 +2056,10 @@ a.download-button {
   font-size: 15px;
   color: var(--muted);
 }
+.cite-website-reference {   /* the citation itself, on its own line, to copy */
+  font-style: italic;
+  color: var(--text);
+}
 .cite-button,
 a.cite-button {   /* a.… beats the running-text underline, as above */
   display: inline-flex;

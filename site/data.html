@@ -140,8 +140,10 @@
 
       {# For people quoting the website rather than the data (articles,
          essays): its name, address and organisation, and the year it was
-         last updated (the latest commit) #}
-      <p class="cite-website">To cite the website itself, for example in an article: {{ site.site.name }}, {{ website_updated[:4] }}. {{ site.organisation.name }}. <a href="{{ site.site.url }}">{{ site.site.url }}</a> (accessed [date]).</p>
+         last updated (the latest commit). static/js/pages/data.js writes
+         today's date in place of "[date]", ready to copy. #}
+      <p class="cite-website">To cite the website itself, for example in an article:<br>
+        <span class="cite-website-reference">{{ site.site.name }}, {{ website_updated[:4] }}. {{ site.organisation.name }}. {{ site.site.url }} (accessed <span id="access-date">[date]</span>).</span></p>
     </section>
   </article>
 </div>
