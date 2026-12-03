@@ -553,14 +553,15 @@
 }
 
 /* The symbol (drawn like the series on the chart): grey when the series is
-   off, in the series colour when it is on */
+   off, in the series colour when it is on. The on/off rules apply to any
+   checkbox followed by a symbol, so the Explorer's picker shares them. */
 .legend-symbol {
   flex: none;
   overflow: visible;
   color: var(--axis);              /* off */
   transition: color 0.15s ease;
 }
-.legend-toggle input:checked + .legend-symbol {
+input:checked + .legend-symbol {
   color: var(--series);            /* on */
 }
 .legend-band rect {                /* the shaded range */
@@ -572,6 +573,9 @@
   stroke: currentColor;
   stroke-width: 2.5px;
   stroke-linecap: round;
+}
+input:not(:checked) + .legend-band path {   /* off: no line, just the grey box, so it */
+  stroke: none;                             /* can't be mistaken for a grey series that is on */
 }
 .legend-bars rect {
   fill: currentColor;
@@ -585,7 +589,7 @@
   stroke: currentColor;
   stroke-width: 1.5px;
 }
-.legend-toggle input:checked + .legend-observed circle {
+input:checked + .legend-observed circle {
   fill: currentColor;
 }
 .legend-radio .ring {             /* view switcher: a ring, with a dot when chosen */
@@ -607,7 +611,7 @@
   cursor: default;
   opacity: 0.5;
 }
-.legend-toggle input:focus-visible + .legend-symbol {
+input:focus-visible + .legend-symbol {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: 4px;
@@ -2140,18 +2144,24 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 }
 
 /* ---------------------------------------------------------------------------
-   Explorer: component picker (static/js/pages/explorer.js)
+   Explorer: layout and component picker (static/js/pages/explorer.js)
    --------------------------------------------------------------------------- */
-/* The picker on the left, the charts to its right; stacked on narrow screens */
+/* A wider page (header and footer too, so they stay in line): set on
+   <body> by explorer.html */
+.page-wide {
+  --container: 1360px;
+}
+/* The picker on the left, wide enough for its ready-made selections in
+   three rows, the charts to its right; stacked on narrow screens */
 .explorer {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 360px minmax(0, 1fr);
   gap: 48px;
   align-items: start;
   padding-top: 56px;
   padding-bottom: 96px;
 }
-@media (max-width: 899px) {
+@media (max-width: 1099px) {   /* below this, the charts' column would be too narrow for the readout */
   .explorer {
     grid-template-columns: minmax(0, 1fr);
     padding-top: 40px;
@@ -2184,7 +2194,7 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 }
 .preset {
   min-height: 34px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--rule);
   border-radius: 999px;
   background: var(--bg);
@@ -2210,8 +2220,7 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   background: var(--rule);
 }
 
-/* The tree: one row per component, indented by its depth (14px a level,
-   so the deepest names, four levels down, still fit on one line) */
+/* The tree: one row per component */
 .picker-tree {
   margin: 0;
   padding: 0;
@@ -2221,12 +2230,17 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 .picker-row {
   border-bottom: 1px solid var(--rule2);
 }
+/* Each row: rounded like the buttons above, inset a little from the lines
+   between rows and indented 18px a level, so a highlighted row is a soft
+   shape starting at its own symbol */
 .picker-row label {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
-  padding: 0 8px 0 calc(8px + var(--depth) * 14px);
+  min-height: 36px;
+  margin: 2px 0 2px calc(var(--depth) * 18px);
+  border-radius: 6px;
+  padding: 0 8px;
   font: 400 14px/1.3 var(--font-body);
   color: var(--ink);
   cursor: pointer;
@@ -2240,27 +2254,18 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 .picker-group label {
   font-weight: 500;
 }
-/* The box: an outline when off, filled in the series colour (--series, set
-   by explorer.js) with a white tick when on */
-.picker-row input {
-  flex: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  border: 1.5px solid var(--axis);
-  border-radius: 4px;
-  background: var(--bg) center / 10px no-repeat;
-  cursor: pointer;
+/* The symbol is styled with the chart legends ("Chart legend" above): grey
+   when off, in the component's colour (--series, set in explorer.html)
+   when picked. The name is grey too until picked, as in the legends, and a
+   picked row is tinted faintly in the component's colour. */
+.picker-row label:has(input:checked) {
+  background: color-mix(in srgb, var(--series) 6%, transparent);
 }
-.picker-row input:checked {
-  border-color: var(--series);
-  background-color: var(--series);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+.picker-row label:has(input:checked):hover {
+  background: color-mix(in srgb, var(--series) 10%, transparent);
 }
-.picker-row input:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.picker-row input:not(:checked) ~ .picker-name {
+  color: var(--muted);
 }
 
 /* ---------------------------------------------------------------------------
@@ -2296,12 +2301,11 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
    range inputs sit on top of each other; only their handles take clicks,
    and the stretch between them (--from to --to, set by explorer.js, as
    fractions of the track) is drawn in ink. */
-.period-slider {
+.period-slider {   /* fills the rest of the row */
   display: flex;
   align-items: center;
   gap: 12px;
   flex: 1 1 260px;
-  max-width: 360px;
 }
 .period-year {
   font: 500 13px/1 var(--font-mono);
@@ -2374,7 +2378,7 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 }
 
 /* ---------------------------------------------------------------------------
-   Explorer: charts (static/js/charts/explorer.js) and the ranges switch
+   Explorer: charts (static/js/charts/explorer.js), readout and ranges switch
    --------------------------------------------------------------------------- */
 .explorer-chart {
   margin: 0;
@@ -2503,28 +2507,13 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   font: 400 13px/1.4 var(--font-body);
   color: var(--muted);
 }
-/* Each component's swatch, drawn as on the charts: a line (dashed past
-   the twelfth colour), a dot (observed) or a bar (internal variability) */
-.readout-swatch {
-  width: 18px;
-  border-top: 3px solid var(--series);
+/* Each component's symbol: a copy of its symbol in the picker (as in the
+   chart legends), always in its colour */
+.readout .legend-symbol {
+  color: var(--series);
 }
-.readout-swatch.dashed {
-  border-top-style: dashed;
-}
-.readout-swatch.dots {
-  width: 8px;
-  height: 8px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--series);
-}
-.readout-swatch.bars {
-  width: 5px;
-  height: 14px;
-  border: 0;
-  background: var(--series);
-  opacity: 0.55;
+.readout .legend-observed circle {
+  fill: currentColor;
 }
 
 /* "Show 5–95% ranges": a switch, ink when on */

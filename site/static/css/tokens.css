@@ -54,8 +54,7 @@
   --c-natural: #3B6FD8;
   --c-natural-light: #8FAEEA;   /* solar and volcanic rows */
   --c-variability: #7186A6;
-  --c-observed: var(--ink);     /* observed dots and whiskers (grey in the Explorer) */
-  --c-observed-explorer: #7A8597;
+  --c-observed: var(--ink);     /* observed dots and whiskers (grey in the Explorer, below) */
   --c-total: #7A3E78;           /* total forced: a solid line, never dashed */
 
   /* Home §03 "aggregates" and "over time": the hot and cold palette. Warming
@@ -101,19 +100,33 @@
   --c-env-gwi: var(--c-human);       /* the Global Warming Index line */
   --c-env-estimate: var(--ink);      /* dashed back-of-the-envelope estimate */
 
-  /* Explorer: series colours for non-reserved components, in order */
-  --c-series-1: #D9702A;
-  --c-series-2: #2E9C8E;
-  --c-series-3: #8B6FC6;
-  --c-series-4: #B8860B;
-  --c-series-5: #D45C9A;
-  --c-series-6: #4E9A2E;
-  --c-series-7: #1F6F8B;
-  --c-series-8: #7A8F3A;
-  --c-series-9: #9C6B30;
-  --c-series-10: #6A5ACD;
-  --c-series-11: #E07B91;
-  --c-series-12: #5E7C99;
+  /* Explorer: one colour per component (--c-explorer-{variable}), so a
+     component looks the same whatever else is picked. Those with a colour
+     on Home keep it (the reserved four, observed grey, the full
+     breakdown's group colours and CO₂ brown); the rest take shades of
+     their group's colour, so a group reads at a glance: greenhouse gases
+     in warm browns and golds, other human forcings in cool teals, greens
+     and blues, natural in blues. */
+  --c-explorer-Obs: #7A8597;   /* grey: ink would compete with the lines */
+  --c-explorer-Tot: var(--c-total);
+  --c-explorer-Ant: var(--c-human);
+  --c-explorer-GHG: var(--c-ghg-group);
+  --c-explorer-co2: var(--c-co2);
+  --c-explorer-ch4: var(--c-ghg-other);
+  --c-explorer-n2o: #C9962B;
+  --c-explorer-halogen: #B5577F;
+  --c-explorer-OHF: var(--c-ohf-group);
+  --c-explorer-aerosol-radiation_interactions: #1F6F8B;
+  --c-explorer-aerosol-cloud_interactions: #5FB0CF;
+  --c-explorer-bc_snow: #5B5F97;
+  --c-explorer-contrails: #9C8FC4;
+  --c-explorer-o3: #4E9A2E;
+  --c-explorer-h2o_strat: var(--c-ohf-item);
+  --c-explorer-land_use: #8A9A3B;
+  --c-explorer-Nat: var(--c-natural);
+  --c-explorer-solar: var(--c-natural-light);
+  --c-explorer-volcanic: #26479A;
+  --c-explorer-Res: var(--c-variability);
 
   /* Footer: dark in both light and dark mode, so not changed below */
   --footer-bg: #0B1220;

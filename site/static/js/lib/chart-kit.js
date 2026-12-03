@@ -126,7 +126,11 @@ export function yAxis(plot, y, width, { step, format } = {}) {
   const values = step
     ? d3.range(Math.ceil(low / step), Math.floor(high / step) + 1).map((i) => i * step)
     : y.ticks(6);
-  const decimals = step ? Math.max(0, -Math.floor(Math.log10(step))) : 1;
+  // Enough decimals to tell the labels apart (at least one for d3's ticks,
+  // e.g. "+0.05" when they are 0.05 apart)
+  const decimals = step
+    ? Math.max(0, -Math.floor(Math.log10(step)))
+    : Math.max(1, -Math.floor(Math.log10(d3.tickStep(low, high, 6))));
   const label = format || ((value) => (value === 0 ? "0" : signed(value, decimals)));
 
   const axis = svgElement(plot, "g", { class: "axis axis-y" });
@@ -163,8 +167,8 @@ export function xAxis(plot, x, height, { every, count = 6 } = {}) {
 // A missing value (null or NaN) leaves a gap in a line or band
 const present = (value) => value !== null && !Number.isNaN(value);
 
-/** A line through values (one per year); dash (e.g. "6 4") makes it dashed. */
-export function line(plot, x, y, years, values, { series, color, width = 2, opacity = 1, dash } = {}) {
+/** A line through values (one per year). */
+export function line(plot, x, y, years, values, { series, color, width = 2, opacity = 1 } = {}) {
   const path = d3.line()
     .defined(present)
     .x((_, i) => x(years[i]))
@@ -173,8 +177,7 @@ export function line(plot, x, y, years, values, { series, color, width = 2, opac
     class: "series-line",
     d: path(values),
     "data-series": series,
-    style: `stroke: ${color}; stroke-width: ${width}px; stroke-opacity: ${opacity}`
-      + (dash ? `; stroke-dasharray: ${dash}` : ""),
+    style: `stroke: ${color}; stroke-width: ${width}px; stroke-opacity: ${opacity}`,
   });
 }
 

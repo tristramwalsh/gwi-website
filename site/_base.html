@@ -54,7 +54,8 @@
           data-hosts="{{ site.site.production_hosts | join(' ') }}"></script>
   {% endif %}
 </head>
-<body>
+{# a page can add a class to <body>, e.g. "page-wide" (components.css) #}
+<body{% block body_class %}{% endblock %}>
   {% include "_header.html" %}
   <main>
     {% block content %}{% endblock %}
