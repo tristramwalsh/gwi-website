@@ -40,6 +40,12 @@
   ("Aerosols and other", ["OHF", "aerosol-radiation_interactions", "aerosol-cloud_interactions", "o3", "land_use"]),
   ("Natural factors", ["Nat", "solar", "volcanic"]),
 ] %}
+{# The years the charts can show (the GWI annual series), and the
+   ready-made periods: "All", then "Since {year}" for each start year below
+   that falls inside the data #}
+{% set years = site_data.series.gwi_annual.index %}
+{% set first, last = years[0], years[-1] %}
+{% set period_starts = [1980] %}
 {# Colours kept for one component on every page; the others take the
    Explorer series colours in turn (static/js/pages/explorer.js) #}
 {% set reserved = {"Ant": "var(--c-human)", "Nat": "var(--c-natural)", "Obs": "var(--c-observed-explorer)"} %}
@@ -88,6 +94,29 @@
       {% endfor %}
     </ul>
   </aside>
+
+  <div class="explorer-main">
+    {# The period shown: a ready-made period, or any span of years (at
+       least MIN_SPAN, in static/js/pages/explorer.js) set with the two
+       handles of the slider #}
+    <div class="period">
+      <div class="period-presets" role="group" aria-labelledby="period-title">
+        <span class="label" id="period-title">Period</span>
+        <button type="button" class="preset" data-start="{{ first }}" aria-pressed="true">All</button>
+        {% for start in period_starts if first < start < last %}
+        <button type="button" class="preset" data-start="{{ start }}" aria-pressed="false">Since {{ start }}</button>
+        {% endfor %}
+      </div>
+      <div class="period-slider">
+        <span class="period-year" id="period-start">{{ first }}</span>
+        <div class="period-track" style="--from: 0; --to: 1">
+          <input type="range" id="period-from" min="{{ first }}" max="{{ last }}" value="{{ first }}" step="1" aria-label="First year">
+          <input type="range" id="period-to" min="{{ first }}" max="{{ last }}" value="{{ last }}" step="1" aria-label="Last year">
+        </div>
+        <span class="period-year" id="period-end">{{ last }}</span>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
