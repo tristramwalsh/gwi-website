@@ -50,6 +50,9 @@
    Explorer series colours in turn (static/js/pages/explorer.js) #}
 {% set reserved = {"Ant": "var(--c-human)", "Nat": "var(--c-natural)", "Obs": "var(--c-observed-explorer)"} %}
 
+{# A chart's link to its data, as on the Home page (the PNG button joins it in Phase 8) #}
+{% macro data_link() %}<a class="chart-tool" href="data.html#downloads" aria-label="Get the data behind this chart"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Data</a>{% endmacro %}
+
 {% block content %}
 <section class="page-head">
   <div class="container">
@@ -93,6 +96,11 @@
       </li>
       {% endfor %}
     </ul>
+
+    {# Shades each component's 5–95% range on the charts #}
+    <button type="button" class="switch" id="show-ranges" aria-pressed="true">
+      <span class="switch-track" aria-hidden="true"></span>Show 5–95% ranges
+    </button>
   </aside>
 
   <div class="explorer-main">
@@ -116,10 +124,30 @@
         <span class="period-year" id="period-end">{{ last }}</span>
       </div>
     </div>
+
+    {# The charts (static/js/charts/explorer.js), each with its title, units
+       and a link to the data. The level chart shades the pre-industrial
+       baseline; the rate chart hatches the years before its first decade. #}
+    {% set baseline = datasets.gwi.preindustrial %}
+    <figure class="explorer-chart">
+      <div class="chart-toolbar">
+        <h2 class="explorer-chart-title">Level of warming <span>°C relative to {{ baseline | join("–") }}</span></h2>
+        {{ data_link() }}
+      </div>
+      <div class="chart-scroll" id="level-chart" data-baseline="{{ baseline | join(' ') }}"></div>
+    </figure>
+    <figure class="explorer-chart">
+      <div class="chart-toolbar">
+        <h2 class="explorer-chart-title">Rate of warming <span>°C per decade, plotted at the decade's final year</span></h2>
+        {{ data_link() }}
+      </div>
+      <div class="chart-scroll" id="rate-chart"></div>
+    </figure>
   </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
+<script src="static/vendor/d3-7.9.0.min.js"></script>
 <script type="module" src="static/js/pages/explorer.js"></script>
 {% endblock %}

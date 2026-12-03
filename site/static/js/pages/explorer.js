@@ -16,16 +16,19 @@
  * least MIN_SPAN years apart, and a ready-made period shows as pressed
  * while the slider matches it.
  *
- * For the charts: selection() lists what is picked, in tree order;
- * period() gives the years shown; onChange(f) calls f after either changes.
+ * "Show 5–95% ranges" switches the charts' shaded ranges on and off.
+ *
+ * The charts (static/js/charts/explorer.js) are redrawn after any change:
+ * the components picked (in tree order), the period and the ranges switch.
  */
+
+import { loadSiteData } from "../lib/data.js";
+import { explorerChart } from "../charts/explorer.js";
 
 const SERIES_COLOURS = 12;   // --c-series-1 … --c-series-12
 const MIN_SPAN = 10;         // the shortest period shown, in years
 
-const listeners = [];
-export function onChange(f) { listeners.push(f); }
-function changed() { for (const f of listeners) f(); }
+let changed = () => {};   // redraws the charts, once they exist (below)
 
 // -----------------------------------------------------------------------------
 // Component picker
@@ -36,7 +39,7 @@ const count = document.getElementById("picker-count");
 const slots = new Map();     // component -> its series colour number (0, 1, …)
 
 /** The picked components, in tree order: [{key, name, color, dashed}]. */
-export function selection() {
+function selection() {
   return boxes.filter((box) => box.checked).map((box) => {
     const slot = slots.get(box.value);
     return {
@@ -106,7 +109,7 @@ const first = Number(from.min);
 const last = Number(from.max);
 
 /** The years shown: {start, end}. */
-export function period() {
+function period() {
   return { start: Number(from.value), end: Number(to.value) };
 }
 
@@ -138,3 +141,43 @@ to.addEventListener("input", () => setPeriod(from.value, Math.max(Number(to.valu
 for (const button of periods) {
   button.addEventListener("click", () => setPeriod(button.dataset.start, last));
 }
+
+// -----------------------------------------------------------------------------
+// Ranges switch and charts
+// -----------------------------------------------------------------------------
+
+const rangesSwitch = document.getElementById("show-ranges");
+const showRanges = () => rangesSwitch.getAttribute("aria-pressed") === "true";
+rangesSwitch.addEventListener("click", () => {
+  rangesSwitch.setAttribute("aria-pressed", !showRanges());
+  changed();
+});
+
+const data = await loadSiteData();
+const annual = data.series.gwi_annual;
+const rates = data.series.gwi_rates;
+const perDecade = (byPercentile) =>
+  Object.fromEntries(Object.entries(byPercentile).map(([p, values]) => [p, values.map((v) => v * 10)]));
+const [baseFrom, baseTo] = document.getElementById("level-chart").dataset.baseline.split(" ").map(Number);
+
+const charts = [
+  explorerChart(document.getElementById("level-chart"), {
+    years: annual.index,
+    seriesYears: annual.index,
+    valuesOf: (key) => (key === "Obs" ? data.series.obs_annual.values.Obs : annual.values[key]),
+    region: { from: baseFrom, to: baseTo, label: ["Pre-industrial baseline", `${baseFrom}–${baseTo}`] },
+    label: "Chart of the level of warming from each component picked, in °C",
+  }),
+  explorerChart(document.getElementById("rate-chart"), {
+    years: annual.index,
+    seriesYears: rates.index,
+    valuesOf: (key) => perDecade(key === "Obs" ? data.series.obs_rates.values.Obs : rates.values[key]),
+    region: { from: annual.index[0], to: rates.index[0], label: ["Decadal rates start", `in ${rates.index[0]}`], hatched: true },
+    label: "Chart of the rate of warming from each component picked, in °C per decade",
+  }),
+];
+
+changed = () => {
+  for (const update of charts) update(selection(), period(), showRanges());
+};
+changed();

@@ -141,13 +141,14 @@ export function yAxis(plot, y, width, { step, format } = {}) {
 
 /**
  * Year labels along the bottom, each with a small tick mark. Labels every
- * `every` years (e.g. 25, at multiples of 25), or at d3's "nice" ticks.
+ * `every` years (e.g. 25, at multiples of 25), or at about `count` of d3's
+ * "nice" ticks.
  */
-export function xAxis(plot, x, height, { every } = {}) {
+export function xAxis(plot, x, height, { every, count = 6 } = {}) {
   const [first, last] = x.domain();
   const years = every
     ? d3.range(Math.ceil(first / every) * every, last + 1, every)
-    : x.ticks(6).filter(Number.isInteger);
+    : x.ticks(count).filter(Number.isInteger);
 
   const axis = svgElement(plot, "g", { class: "axis axis-x" });
   for (const year of years) {
@@ -162,8 +163,8 @@ export function xAxis(plot, x, height, { every } = {}) {
 // A missing value (null or NaN) leaves a gap in a line or band
 const present = (value) => value !== null && !Number.isNaN(value);
 
-/** A line through values (one per year). */
-export function line(plot, x, y, years, values, { series, color, width = 2, opacity = 1 } = {}) {
+/** A line through values (one per year); dash (e.g. "6 4") makes it dashed. */
+export function line(plot, x, y, years, values, { series, color, width = 2, opacity = 1, dash } = {}) {
   const path = d3.line()
     .defined(present)
     .x((_, i) => x(years[i]))
@@ -172,7 +173,8 @@ export function line(plot, x, y, years, values, { series, color, width = 2, opac
     class: "series-line",
     d: path(values),
     "data-series": series,
-    style: `stroke: ${color}; stroke-width: ${width}px; stroke-opacity: ${opacity}`,
+    style: `stroke: ${color}; stroke-width: ${width}px; stroke-opacity: ${opacity}`
+      + (dash ? `; stroke-dasharray: ${dash}` : ""),
   });
 }
 
