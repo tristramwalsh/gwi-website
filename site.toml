@@ -42,8 +42,26 @@ code = ""     # e.g. "MIT"
 holder = ""   # e.g. "Environmental Change Institute, University of Oxford"
 
 [code]
-# The global-warming-index code that produces the data.
+# The global-warming-index code that produces the data, and the BibTeX key of
+# its Zenodo concept record (all versions). What a download cites is this
+# release's own version record, set in data/datasets.toml [gwi.cite].
 url = "https://github.com/tristramwalsh/global-warming-index"
+zenodo = "Walsh.GWI.Concept"
+
+[igcc]
+# The Indicators of Global Climate Change, which assess the index each year.
+# The Data page links to where they publish their warming and forcing data.
+name = "Indicators of Global Climate Change"
+url = "https://github.com/ClimateIndicator"
+
+[downloads]
+# What each file in the Data page's ZIP contains: shown in the page's table,
+# and in README.txt and metadata.json in the ZIP. {first} and {last} are
+# filled in with the file's first and last year, so the ranges stay up to
+# date. Which data each file is copied from is set in build/outputs.py.
+"gwi_timeseries.csv" = "Attributed warming for every component, {first}–{last}"
+"gwi_rates.csv" = "Ten-year rates of attributed warming for every component, for decades ending {first}–{last} (AR6 definition)"
+"gwi_headlines.csv" = "Headline values for every component and several post-processing definitions of warming: the current year annual mean, the current year as a 30-year mean centred using extrapolations (SR1.5 definition); the mean of the last decade (AR6 definition); and the rate over that decade (AR6 definition)"
 
 
 # -----------------------------------------------------------------------------
@@ -80,13 +98,14 @@ rho = 0.003                 # rate of adjustment to constant forcing (RACF), fra
 # Citations
 # -----------------------------------------------------------------------------
 # The references themselves are in citations.bib (pasted from a reference
-# manager; delete any local-url / file path lines first). This table picks
-# which entries fill the citation cards, by their BibTeX keys. The paper for
-# the current data release is chosen in data/datasets.toml ([gwi] citation).
-# The Data page lists every @article in citations.bib under "Related papers",
-# newest first.
+# manager; delete any local-url / file path lines first). This table picks,
+# by their BibTeX keys, the long-lived references that go with every
+# download (citation.bib and the README in the ZIP) and fill the citation
+# cards. "about" says what each one is, in relation to the data, so people
+# know why they are given several. The paper for the current data release
+# come first: this release's Zenodo record and its assessment paper, chosen
+# in data/datasets.toml [gwi.cite].
 
 [cite]
-methodology = "Haustein.2017"    # "Methodology" citation card
-policy = "Otto.2015"             # "Policy proposal" citation card
-zenodo = "Walsh.GWI.Concept"     # the Zenodo record (concept DOI)
+methodology = { key = "Haustein.2017", about = "The method: how observed warming is attributed to human and natural causes" }
+policy = { key = "Otto.2015", about = "The proposal to track an index of human-induced warming against temperature goals" }

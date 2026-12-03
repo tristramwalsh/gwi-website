@@ -10,6 +10,7 @@ Templates see these variables (passed in by build.py):
   datasets   data/datasets.toml
   citations  citations.bib, BibTeX key -> reference (see load.read_citations)
   site_data  the contents of public/data/site_data.json (see outputs.site_data)
+  downloads  the contents of public/data/metadata.json (see outputs.metadata)
   source     the template's own path, e.g. "site/methods.html"
   page       the page's name, e.g. "methods"
 and anything else build.py adds (e.g. website_updated), plus:
@@ -26,8 +27,9 @@ Filters, each matching the function of the same name in static/js/lib/format.js:
   {{ 0.063 | signed(2) }}          "+0.06"  (where values of both signs sit together)
   {{ 2849976199440.4 | grouped }}  "2,849,976,199,440"
   {{ 5.27 | countdown }}           "5y 98d 14h 49m 12s"
-and one for references (citations.bib entries, see load.read_citations):
-  {{ citations["Leach.2021"] | author_year }}   "Leach et al., 2021"
+and two used only at build time:
+  {{ citations["Leach.2021"] | author_year }}   "Leach et al., 2021"  (a citations.bib entry)
+  {{ 321306 | file_size }}                      "321 KB"  (a download's size)
 
 A misspelt or missing variable stops the build with an error (StrictUndefined)
 instead of quietly leaving a blank on the page.
@@ -134,6 +136,13 @@ def countdown(years):
     return f"{whole_years}y {days}d {hours:02}h {minutes:02}m {seconds:02}s"
 
 
+def file_size(size):
+    """ 321306 -> "321 KB"; 1534000 -> "1.5 MB" (sizes in bytes, 1 KB = 1000 bytes)."""
+    if size < 1e6:
+        return f"{max(1, round(size / 1e3))} KB"
+    return f"{size / 1e6:.1f} MB"
+
+
 def author_year(reference):
     """Short in-text citation of a reference: "Leach et al., 2021".
 
@@ -166,6 +175,7 @@ def render_pages(site_dir, out_dir, context):
     env.filters["grouped"] = grouped
     env.filters["countdown"] = countdown
     env.filters["author_year"] = author_year
+    env.filters["file_size"] = file_size
     env.globals["live_value"] = live_value
     env.globals["years_until"] = years_until
     env.globals["year_after_build"] = year_after_build

@@ -1,9 +1,7 @@
 /*
  * methods.js — the Methods page.
  *
- * Contents menu: marks the section being read (the last one whose heading
- * has scrolled past the top third of the screen), with aria-current so
- * screen readers announce it too.
+ * Contents menu: marks the section being read (lib/contents.js).
  *
  * §02 step-through and §05 back-of-the-envelope chart: drawn once
  * site_data.json has loaded. §05's "Try it with today's numbers" is then
@@ -12,30 +10,13 @@
  */
 
 import { loadSiteData } from "../lib/data.js";
+import { markContents } from "../lib/contents.js";
 import { liveValue } from "../lib/live.js";
 import { fixed } from "../lib/format.js";
 import { drawStepThrough } from "../charts/step-through.js";
 import { drawEnvelope } from "../charts/envelope.js";
 
-const links = [...document.querySelectorAll(".contents a")];
-const sections = links.map((link) => document.querySelector(link.getAttribute("href")));
-
-function markCurrent() {
-  const line = window.innerHeight / 3;
-  // The first section counts as current until another one reaches the line
-  let current = 0;
-  sections.forEach((section, i) => {
-    if (section.getBoundingClientRect().top <= line) current = i;
-  });
-  links.forEach((link, i) => {
-    if (i === current) link.setAttribute("aria-current", "true");
-    else link.removeAttribute("aria-current");
-  });
-}
-
-window.addEventListener("scroll", markCurrent, { passive: true });
-window.addEventListener("resize", markCurrent);
-markCurrent();
+markContents();
 
 /**
  * §05 "Try it": κ_E ΣE + κ_F (F + ρ ΣF) with the calibrated κ and today's

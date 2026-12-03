@@ -10,6 +10,8 @@ error when the build tries to read it, so those need no separate check.
 
 import re
 
+from build.outputs import DOWNLOADS, VARIABLES
+
 # Lines that must never be published in citations.bib: reference managers
 # export local file paths (BibDesk's local-url and bdsk-file, the file field
 # of Zotero and JabRef), which would reveal details of someone's computer.
@@ -49,14 +51,40 @@ def check_cited_keys(citations, datasets, site, errors):
 
     An input dataset's reference may be left "" until its paper is added.
     """
-    cited = {f"site.toml [cite] {name}": key for name, key in site["cite"].items()}
-    cited["datasets.toml [gwi] citation"] = datasets["gwi"]["citation"]
+    cited = {f"site.toml [cite] {name}": ref["key"] for name, ref in site["cite"].items()}
+    for name, ref in datasets["gwi"]["cite"].items():
+        if ref["key"]:
+            cited[f"datasets.toml [gwi.cite] {name}"] = ref["key"]
     for name in INPUT_DATASETS:
         if datasets[name]["reference"]:
             cited[f"datasets.toml [{name}] reference"] = datasets[name]["reference"]
     for where, key in cited.items():
         if key not in citations:
             errors.append(f"{where} is '{key}', but citations.bib has no entry with that key")
+
+
+def check_variables(summaries, errors):
+    """The README's variable tree (outputs.VARIABLES) lists exactly the
+    variables in the downloads, so a new or dropped component isn't missed."""
+    in_files = {v for short_name in DOWNLOADS.values()
+                for v in summaries[short_name].columns.get_level_values("variable")}
+    in_tree = {name for _, names, _ in VARIABLES for name in names}
+    if in_files - in_tree:
+        errors.append("The downloads have variables missing from VARIABLES in build/outputs.py: "
+                      + ", ".join(sorted(in_files - in_tree)))
+    if in_tree - in_files:
+        errors.append("VARIABLES in build/outputs.py lists variables no download has: "
+                      + ", ".join(sorted(in_tree - in_files)))
+
+
+def check_release_record(datasets, warnings):
+    """Warn while this release's Zenodo record is not set (datasets.toml [gwi.cite]).
+
+    Until it is, the downloads cite only the papers, not the exact release.
+    """
+    if not datasets["gwi"]["cite"]["release"]["key"]:
+        warnings.append("datasets.toml [gwi.cite] release is empty: the downloads "
+                        "won't cite this release's Zenodo record")
 
 
 def check_emissions_lag(emissions, gwi_end, max_lag, warnings):
@@ -84,6 +112,8 @@ def run_checks(inputs, citations_path):
     check_same_end_year(inputs.summaries, errors)
     check_citations_file(citations_path, errors)
     check_cited_keys(inputs.citations, inputs.datasets, inputs.site, errors)
+    check_release_record(inputs.datasets, warnings)
+    check_variables(inputs.summaries, errors)
     check_emissions_lag(inputs.emissions, int(inputs.summaries["gwi_annual"].index[-1]),
                         inputs.site["method"]["emissions_lag_warn_years"], warnings)
     if errors:

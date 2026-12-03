@@ -1002,7 +1002,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Inner pages (Methods; later Data): title band, contents menu, text column
+   Inner pages (Methods, Data): title band, contents menu, text column
    --------------------------------------------------------------------------- */
 .page-head {
   padding: 72px 0 56px;
@@ -1862,4 +1862,162 @@
 .chart .hover-target {
   fill: transparent;
   touch-action: pan-y;   /* a finger can still scroll the page up and down */
+}
+
+/* ---------------------------------------------------------------------------
+   Data page: downloads
+   --------------------------------------------------------------------------- */
+/* "Complete dataset": a dark panel (light in dark mode) with the ZIP button */
+.download-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin: 32px 0 40px;
+  padding: 28px 32px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.download-all h3 {
+  margin: 0 0 6px;
+  font: 600 20px/1.3 var(--font-display);
+  color: inherit;
+}
+.download-all p {
+  max-width: 520px;
+  margin: 0;
+  font: 400 15px/1.5 var(--font-body);
+  opacity: 0.75;
+}
+/* a.… so it beats the underline on links in running text (base.css) */
+a.download-all-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  padding: 0 22px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1 var(--font-body);
+  text-decoration: none;
+}
+.download-all-button:hover {
+  background: var(--panel);
+}
+
+/* The files: name, contents and size */
+.downloads {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 16px/1.5 var(--font-body);
+}
+.downloads th {
+  padding: 0 12px 12px 0;
+  border-bottom: 1px solid var(--ink);
+  font: 400 12px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
+}
+.downloads td {
+  padding: 18px 12px 18px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.downloads-file {
+  font: 500 14px/1.4 var(--font-mono);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.downloads .downloads-size {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--muted);
+}
+/* Narrow screens: the file name above its contents */
+@media (max-width: 639px) {
+  .downloads thead {
+    display: none;
+  }
+  .downloads tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+  }
+  .downloads td {
+    border-bottom: 0;
+    padding: 16px 8px 4px 0;
+  }
+  .downloads td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: 4px;
+    padding-bottom: 16px;
+    font-size: 15px;
+  }
+  .downloads-file {
+    white-space: normal;
+  }
+}
+
+/* Links to the code and the assessment data, under the table */
+.link-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 40px;
+}
+a.link-card {   /* a.… beats the running-text underline, as above */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 28px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  text-decoration: none;
+}
+.link-card:hover {
+  background: var(--panel);
+}
+.link-card strong {
+  font: 600 17px/1.3 var(--font-display);
+  color: var(--ink);
+}
+.link-card span {
+  font: 400 15px/1.5 var(--font-body);
+  color: var(--muted);
+}
+/* GitHub and Zenodo logos, in the text colour */
+.link-card .link-card-logo {
+  display: block;
+  height: 24px;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.link-card-logo svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+/* The Zenodo logo is a wordmark (its viewBox trimmed to the letters) */
+.link-card-wordmark svg {
+  width: 60px;
+  height: 21px;
+  margin-top: 2px;
+}
+/* The IGCC logo includes its name, so it takes the place of both the logo
+   and the title (about the same height, so the descriptions line up). The
+   PNG is only a mask: its shape is filled with the text colour. */
+.link-card-igcc {
+  width: min(100%, 244px);
+  aspect-ratio: 838 / 192;   /* the PNG's width / height */
+  margin-bottom: 2px;
+  background: var(--ink);
+  -webkit-mask: url("../img/icons/igcc.png") left / contain no-repeat;
+  mask: url("../img/icons/igcc.png") left / contain no-repeat;
 }

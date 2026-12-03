@@ -1,9 +1,110 @@
 {% extends "_base.html" %}
 {% block title %}Data{% endblock %}
+
+{# The page's sections, in order: (id, name in the contents menu). Each
+   section below has the matching id. Later sections join the list as they
+   are written (PLAN 5.2–5.4a), so the menu never links to a missing one. #}
+{% set sections = [
+  ("downloads", "Downloads"),
+] %}
+
 {% block content %}
+<section class="page-head">
   <div class="container">
-    <p class="label">Placeholder</p>
-    <h1>Data</h1>
-    <p>Placeholder page: built in Phase 5.</p>
+    <p class="section-number">Data</p>
+    <h1 class="page-title">Download and cite the data</h1>
+    <p class="page-intro">The data behind the Global Warming Index, free to download.</p>
+    <p class="page-meta">
+      <span>Assessment: {{ datasets.gwi.assessment }}</span>
+      <span>Data: to {{ site_data.year }}</span>
+      {% if datasets.gwi.released %}<span>Released: {{ datasets.gwi.released | long_date }}</span>{% endif %}
+      {% if site.licence.data %}<span>Licence: {{ site.licence.data }}</span>{% endif %}
+    </p>
   </div>
+</section>
+
+<div class="container contents-layout">
+  {# Contents menu, as on the Methods page; static/js/pages/data.js marks the
+     section being read #}
+  <nav class="contents" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      {% for id, name in sections %}
+      <li><a href="#{{ id }}">{{ name }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <article class="prose">
+    {# Downloads: one ZIP of every file, so the README and references always
+       come with the data (and there is one download to count). The table
+       says what is in it: the files, sizes and descriptions come from
+       public/data/metadata.json (the descriptions are written in site.toml
+       [downloads]). #}
+    <section id="downloads">
+      <h2>Downloads</h2>
+      <p>Each file is a CSV whose columns are labelled by its first two rows: the variable (each component of warming) and the percentile ({{ downloads.percentiles | join(", ") }}). Each row after that is one year, or one headline value. Warming is in {{ downloads.units.warming | replace("-", "–") }}, and rates are in {{ downloads.units.rates }}.</p>
+
+      <div class="download-all">
+        <div>
+          <h3>Complete dataset</h3>
+          <p>The files below, with a README, a description of each file (metadata.json) and the references to cite (citation.bib).</p>
+        </div>
+        {# with the download arrow from the header #}
+        <a class="download-all-button" href="data/GWI_Data.zip" download data-goatcounter-click="download-gwi-zip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download all (ZIP)</a>
+      </div>
+
+      <table class="downloads">
+        <thead>
+          <tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col" class="downloads-size">Size</th></tr>
+        </thead>
+        <tbody>
+          {% for f in downloads.files %}
+          <tr>
+            <td class="downloads-file">{{ f.file }}</td>
+            <td>{{ f.description }}</td>
+            <td class="downloads-size">{{ f.bytes | file_size }}</td>
+          </tr>
+          {% endfor %}
+          {# Too large to put in the ZIP or the repository, so on request for now #}
+          <tr>
+            <td class="downloads-file">Ensemble members</td>
+            <td>Attributed warming for every component, year, and warming definition, as a representative small ensemble (NetCDF)</td>
+            <td class="downloads-size"><a href="{{ site.contact.url }}">On request</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      {# The code, its archive, and the annual assessment. GitHub and Zenodo
+         logos from Simple Icons (CC0, v16.39.0; the Zenodo one's viewBox
+         trimmed to its letters), inlined so they take the text colour. The
+         IGCC logo is from its branding guide, as a transparent mask that the
+         CSS fills with the text colour (so it inverts in dark mode). The
+         Zenodo link goes to this release's own record (datasets.toml
+         [gwi.cite] release), or to the concept record (all versions) until
+         there is one. #}
+      {% set zenodo = citations[datasets.gwi.cite.release.key or site.code.zenodo] %}
+      <div class="link-cards">
+        <a class="link-card" href="{{ site.code.url }}">
+          <span class="link-card-logo" aria-hidden="true">{% include "static/img/icons/github.svg" %}</span>
+          <strong>GWI code</strong>
+          <span>The code that produces these datasets, on GitHub →</span>
+        </a>
+        <a class="link-card" href="https://doi.org/{{ zenodo.doi }}">
+          <span class="link-card-logo link-card-wordmark" aria-hidden="true">{% include "static/img/icons/zenodo.svg" %}</span>
+          <strong>Archive</strong>
+          <span>The code and data behind this website, archived with a DOI, on Zenodo →</span>
+        </a>
+        <a class="link-card" href="{{ site.igcc.url }}">
+          <span class="link-card-igcc" role="img" aria-label="{{ site.igcc.name }}"></span>
+          <span>The annual assessment's warming and forcing data, including its Global Warming Index release, on GitHub →</span>
+        </a>
+      </div>
+    </section>
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="static/js/pages/data.js"></script>
 {% endblock %}

@@ -94,6 +94,9 @@ attribution dataset is used.
 1. **Copy the new GWI pipeline files** over the files above, renaming each to
    its short name (see the table). Take the GWI files from `aggregated/`.
    Don't add or remove files: the website expects exactly these names.
+   If the components (variables) change, update the variable tree for the
+   download's README (`VARIABLES` in `build/outputs.py`): the build stops
+   and names any variable that is missing from it or no longer in the data.
 2. **Update the emissions** if a new Global Carbon Budget is out: download the
    "Cumulative CO₂ emissions including land-use change" data package for the
    World from Our World in Data, and replace all three files in `emissions/`.
@@ -102,8 +105,18 @@ attribution dataset is used.
 3. **Update `datasets.toml`** by hand:
    - `[source_files]`: the original name of every file you copied in.
    - `[gwi]`: run name, assessment, pre-industrial baseline, release version
-     and date, code version, the paper it is published in (`citation`, its
-     BibTeX key in `citations.bib`), and the Zenodo version DOI of this release.
+     and date, and code version.
+   - `[gwi.cite]`: what the downloads tell people to cite for this release.
+     Each line is a BibTeX key in `citations.bib` and an `about` line saying
+     what it is in relation to the data.
+     - `release`: this release's **own Zenodo version record**: the exact
+       GWI code and data that the website shows, whether that is the release
+       made for the assessment or a later interim update. Use its version
+       DOI, never the concept DOI, and never a release made for another
+       project, even if that one is newer.
+     - `assessment`: the peer-reviewed assessment the release is from or,
+       for an interim release, the latest assessment it updates. For an
+       interim release, change its `about` line to say so.
    - `[observations]`, `[forcing]`, `[climate_responses]` and
      `[internal_variability]`: the pipeline `id` (never shown), the `name`
      shown on the site, and `reference`, the BibTeX key in `citations.bib` of
@@ -112,12 +125,14 @@ attribution dataset is used.
    - `[emissions]`: version and download date.
    - `[ensemble]`: **check every ensemble size by hand.** They are shown in
      Methods ("Uncertainty") and are not read from the data files.
-4. **Add the release paper to `citations.bib`** (in the repository root),
-   and the paper of any new input dataset: copy each entry from your
-   reference manager, **delete any `local-url` or
-   other file-path lines** (the build refuses to run if it finds one), and
-   set `citation` (and any `reference`) in `datasets.toml` to the BibTeX keys. `site.toml`
-   doesn't usually change at an update.
+4. **Update `citations.bib`** (in the repository root): export it from your
+   reference manager with the release's Zenodo record (Zenodo gives a BibTeX
+   export on the record's page), the assessment paper, and the paper of any
+   new input dataset. Overwriting the whole file is fine: the `about` lines
+   live in `datasets.toml` and `site.toml`, not here. The build refuses to
+   run if the file has a `local-url` or other file-path line, or if a key
+   named in `datasets.toml` or `site.toml` is missing. `site.toml` doesn't
+   usually change at an update.
 5. **Rebuild and check:** run `python build.py`. The build stops with a clear
    message if a file is missing, a column is missing, or the years don't line
    up. Then preview the site and look over the headline numbers, the charts

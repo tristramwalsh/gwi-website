@@ -43,9 +43,25 @@ preindustrial = [1850, 1900]  # baseline period the warming is measured against
 version = ""               # version of this data release
 released = ""              # release date, YYYY-MM-DD
 code_version = ""          # global-warming-index code version (tag or commit) used for the run
-citation = "Forster.2026" # BibTeX key (in citations.bib) of the paper this release is published in
-zenodo_doi = ""            # Zenodo version DOI of this release (the concept DOI is in citations.bib)
 url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # official dataset repository
+
+# What to cite for this release: a BibTeX key in citations.bib, and "about",
+# one line on what it is in relation to the data. Both go into the README and
+# citation.bib in the Data page's ZIP, release record first. (The method and
+# policy papers, which don't change, are in site.toml [cite].)
+[gwi.cite]
+# This release on Zenodo: the record of the exact GWI code and data this
+# website shows, by its VERSION DOI (10.5281/zenodo.…), never the concept DOI.
+# This is the website's own release: either the one made for the assessment
+# below, or a later interim update of it. Never a release made for another
+# project, even if it is newer. Add its BibTeX entry (Zenodo exports one on
+# the record's page) to citations.bib. "" until the release is on Zenodo.
+release = { key = "", about = "This release of the data and the code that produced it, archived on Zenodo" }
+# The peer-reviewed assessment this release is from, or, for an interim
+# release, the latest assessment it updates. For an interim release, change
+# "about" to say so, e.g. "The latest peer-reviewed assessment, which this
+# interim release updates".
+assessment = { key = "Forster.2026", about = "The peer-reviewed assessment this release of the data is part of" }
 
 
 # -----------------------------------------------------------------------------

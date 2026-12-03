@@ -4,10 +4,10 @@ Into the output folder (public/ in the real build):
 
   data/site_data.json   every number and series the pages' JavaScript needs
   api/current.json      the static "API": live-counter basis and formula
-  data/<name>.csv       download copies of the GWI and observed files
-  data/GWI_Data.zip     all of those, with metadata.json and citation.bib
+  data/<name>.csv       download copies of the GWI files
+  data/GWI_Data.zip     all of those, with README.txt, metadata.json and citation.bib
   data/metadata.json    what each download contains, and where it came from
-  data/citation.bib     the references in the "How to cite" cards
+  data/citation.bib     the references that go with the downloads
 
 site_data.json starts with what the derived values and the first pages
 need; each later page commit adds the series it uses (PLAN §9).
@@ -15,33 +15,43 @@ need; each later page commit adds the series it uses (PLAN §9).
 
 import json
 import shutil
+import textwrap
 import zipfile
 from datetime import datetime, timezone
 
 from build import derive
 from build.load import SUMMARY_FILES
+from build.render import author_year
 
-# Download copies: download file name -> short name of the input (load.SUMMARY_FILES).
-# The gwi_* names are the ones the old site used, so they stay the same.
+# Download copies, in the order the Data page lists them: download file name ->
+# short name of the input (load.SUMMARY_FILES). The names are the ones the old
+# site used, so they stay the same. Only the GWI files are offered (decided
+# 2026-12-03); the observed files are used by the pages but not offered.
 DOWNLOADS = {
     "gwi_timeseries.csv": "gwi_annual",
     "gwi_rates.csv": "gwi_rates",
     "gwi_headlines.csv": "gwi_headlines",
-    "obs_timeseries.csv": "obs_annual",
-    "obs_rates.csv": "obs_rates",
-    "obs_headlines.csv": "obs_headlines",
 }
 ZIP_NAME = "GWI_Data.zip"   # the old site's name for the complete download
+# What each file contains is written in site.toml [downloads].
 
-# One-line descriptions for metadata.json.
-DESCRIPTIONS = {
-    "gwi_annual": "Attributed warming for each year, every component",
-    "gwi_rates": "Rate of attributed warming for the decade ending in each year (AR6 definition)",
-    "gwi_headlines": "Attributed warming in the latest year and decade, and the latest decadal rate",
-    "obs_annual": "Observed warming for each year",
-    "obs_rates": "Observed rate of warming for the decade ending in each year",
-    "obs_headlines": "Observed warming in the latest year and decade, and the latest decadal rate",
-}
+# How the variables in the downloads nest, for README.txt: each is the sum of
+# the variables indented below it. Each line is (depth, names, label); a line
+# with no label lists the smallest components. The build stops if a download
+# has a variable missing from here, or this lists one no download has
+# (checks.check_variables), so update this when the components change.
+VARIABLES = [
+    (0, ["Tot"], "Total forced warming (human-induced plus natural)"),
+    (1, ["Ant"], "Human-induced warming: the Global Warming Index"),
+    (2, ["GHG"], "Well-mixed greenhouse gases"),
+    (3, ["co2", "ch4", "n2o", "halogen"], ""),
+    (2, ["OHF"], "Other human forcings"),
+    (3, ["o3", "h2o_strat", "aerosol-radiation_interactions",
+         "aerosol-cloud_interactions", "bc_snow", "contrails", "land_use"], ""),
+    (1, ["Nat"], "Natural forcings"),
+    (2, ["solar", "volcanic"], ""),
+    (0, ["Res"], "Internal variability: observed warming minus total forced warming"),
+]
 
 
 # -----------------------------------------------------------------------------
@@ -174,7 +184,7 @@ def api_current(data, inputs):
         "non_co2_forcing": data["live"]["non_co2_forcing"],
         "assessment": release["assessment"],
         "version": release["version"],
-        "citation": cited(inputs, release["citation"]),
+        "citation": cited(inputs, release["cite"]["assessment"]["key"]),
         "website": inputs.site["site"]["url"],
     }
 
@@ -189,8 +199,27 @@ def cited(inputs, key):
     return {"key": key, **{f: ref[f] for f in ("title", "year", "doi") if f in ref}}
 
 
-def metadata(inputs, generated):
-    """metadata.json: what the downloads contain and where they came from."""
+def references(inputs):
+    """The references that go with the downloads, in order, each with what it is.
+
+    This release's own (datasets.toml [gwi.cite]: its Zenodo record and its
+    assessment) first, then the long-lived ones in site.toml [cite]. Each is
+    {"key", "about"}. Each key comes once, and a key left "" (the Zenodo
+    record, until the release is archived) is skipped.
+    """
+    about = {}   # key -> about, in order
+    for ref in [*inputs.datasets["gwi"]["cite"].values(), *inputs.site["cite"].values()]:
+        if ref["key"]:
+            about.setdefault(ref["key"], ref["about"])
+    return [{"key": key, "about": text} for key, text in about.items()]
+
+
+def metadata(inputs, generated, served_data):
+    """metadata.json: what the downloads contain and where they came from.
+
+    served_data is the folder the download copies have been written to, so
+    each file's size can be given (the Data page shows it).
+    """
     release = inputs.datasets["gwi"]
     start, end = release["preindustrial"]
     units = {
@@ -202,7 +231,8 @@ def metadata(inputs, generated):
         df = inputs.summaries[short_name]
         files.append({
             "file": file_name,
-            "description": DESCRIPTIONS[short_name],
+            "description": inputs.site["downloads"][file_name].format(first=df.index[0], last=df.index[-1]),
+            "bytes": (served_data / file_name).stat().st_size,
             "source_file": inputs.datasets["source_files"][SUMMARY_FILES[short_name]],
             "variables": list(dict.fromkeys(df.columns.get_level_values("variable"))),
             "rows": [str(i) for i in (df.index[0], df.index[-1])] if "headlines" not in short_name
@@ -214,28 +244,86 @@ def metadata(inputs, generated):
         "version": release["version"],
         "released": release["released"],
         "code_version": release["code_version"],
-        "zenodo_doi": release["zenodo_doi"],
         "percentiles": [5, 17, 50, 83, 95],
         "units": units,
         "files": files,
         "licence": inputs.site["licence"]["data"],
-        "citation": cited(inputs, release["citation"]),
+        "references": [{**cited(inputs, ref["key"]), "about": ref["about"]}
+                       for ref in references(inputs)],
         "website": inputs.site["site"]["url"],
         "generated": iso(generated),
     }
 
 
-def citation_keys(inputs):
-    """BibTeX keys of the "How to cite" references: the release paper, then the citation cards."""
-    keys = [inputs.datasets["gwi"]["citation"]] + list(inputs.site["cite"].values())
-    return list(dict.fromkeys(keys))
+def variable_tree():
+    """The lines of README.txt's variable tree (VARIABLES), indented by depth."""
+    lines = []
+    for depth, names, label in VARIABLES:
+        indent = "  " * (depth + 1)
+        if label:
+            lines.append(f"{indent}{names[0]:<6}{label}")
+        else:   # a list of the smallest components, wrapped to fit
+            lines += textwrap.wrap(", ".join(names), 76, initial_indent=indent,
+                                   subsequent_indent=indent, break_on_hyphens=False)
+    return lines
+
+
+def readme(inputs, meta):
+    """README.txt for the ZIP: the dataset, its files and how to cite it, in plain text."""
+    # The release's version and date, where datasets.toml gives them
+    release = ", ".join(text for text in (meta["version"] and f"version {meta['version']}",
+                                          meta["released"] and f"released {meta['released']}") if text)
+    lines = [
+        f"{meta['dataset']}: {meta['assessment']}" + (f" ({release})" if release else ""),
+        meta["website"],
+        "",
+        "Files",
+        *[f"  {f['file']}: {f['description']}" for f in meta["files"]],
+        "  metadata.json: what each file contains and where it came from",
+        "  citation.bib: the references to cite, in BibTeX",
+        "",
+        "Format",
+        "  Each CSV's columns are labelled by its first two rows: the variable (each",
+        f"  component of warming) and the percentile ({', '.join(map(str, meta['percentiles']))}). The third row",
+        "  is a label row; each row after that is one year, or one headline value.",
+        f"  Warming is in {meta['units']['warming']}; rates are in {meta['units']['rates']}.",
+        "",
+        "Variables",
+        "  The variables are nested: each one is the sum of the variables indented",
+        "  below it. Most people only need Ant, the Global Warming Index itself.",
+        "",
+        *variable_tree(),
+        "",
+        "  The sums hold for each member of the ensemble, so the percentiles of the",
+        "  parts don't add up exactly to the percentiles of the whole.",
+        "",
+        "  For more on each component, see the Methods page, or get in touch:",
+        f"  {meta['website']}/methods.html",
+        f"  {inputs.site['contact']['url']}",
+        "",
+        "How to cite",
+        "  Please cite the references below, as appropriate. Each says what it is in",
+        "  relation to the data; all of them are in citation.bib.",
+    ]
+    for ref in references(inputs):
+        entry = inputs.citations[ref["key"]]
+        source = ". ".join(entry[f] for f in ("title", "journal") if f in entry)
+        doi = f" doi:{entry['doi']}" if "doi" in entry else ""
+        lines += ["", f"  {author_year(entry)}. {source}.{doi}", f"    {ref['about']}."]
+    if meta["licence"]:
+        lines += ["", f"Licence: {meta['licence']}"]
+    return "\n".join(lines) + "\n"
 
 
 def bibtex(inputs):
-    """citation.bib: the cited references, with standard fields only."""
+    """citation.bib: the references that go with the downloads, with standard fields only.
+
+    Each entry follows a comment line saying what it is in relation to the
+    data (BibTeX ignores text outside entries).
+    """
     entries = []
-    for key in citation_keys(inputs):
-        ref = inputs.citations[key]
+    for item in references(inputs):
+        key, ref = item["key"], inputs.citations[item["key"]]
         fields = []
         if ref["authors"]:
             fields.append(("author", " and ".join(ref["authors"])))
@@ -244,7 +332,7 @@ def bibtex(inputs):
         # Double braces keep the title's capitals as written.
         body = ",\n".join(f"  {name} = {{{{{value}}}}}" if name == "title"
                           else f"  {name} = {{{value}}}" for name, value in fields)
-        entries.append(f"@{ref['type']}{{{key},\n{body}\n}}\n")
+        entries.append(f"% {item['about']}\n@{ref['type']}{{{key},\n{body}\n}}\n")
     return "\n".join(entries)
 
 
@@ -279,8 +367,8 @@ def write_json(path, data):
 def write_outputs(inputs, out_dir, data_dir):
     """Write every output file (listed at the top of this module) into out_dir.
 
-    Returns the site data (the contents of site_data.json), which the page
-    templates also use.
+    Returns the site data (the contents of site_data.json) and the contents
+    of metadata.json, which the page templates also use.
 
     out_dir is the built site's folder (public/); data_dir is the input data/
     folder, which the download copies are taken from.
@@ -301,12 +389,15 @@ def write_outputs(inputs, out_dir, data_dir):
     write_json(served_data / "site_data.json", data)
     write_json(out_dir / "api" / "current.json", api_current(data, inputs))
 
-    # For people to download: the CSVs, their description and references, and a ZIP of all of them
+    # For people to download: the CSVs, their description and references, and a
+    # ZIP of all of them with a README (which is only in the ZIP)
     for file_name, short_name in DOWNLOADS.items():
         shutil.copyfile(data_dir / SUMMARY_FILES[short_name], served_data / file_name)
-    write_json(served_data / "metadata.json", metadata(inputs, generated))
+    meta = metadata(inputs, generated, served_data)
+    write_json(served_data / "metadata.json", meta)
     (served_data / "citation.bib").write_text(bibtex(inputs), encoding="utf-8")
     with zipfile.ZipFile(served_data / ZIP_NAME, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("README.txt", readme(inputs, meta))
         for file_name in [*DOWNLOADS, "metadata.json", "citation.bib"]:
             zf.write(served_data / file_name, file_name)
-    return data
+    return data, meta

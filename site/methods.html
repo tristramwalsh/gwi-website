@@ -250,7 +250,7 @@
     {% set envelope_terms = [
       ("T", "Human-induced warming",
        site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) ~ " °C (" ~ latest ~ ")",
-       "Global mean surface temperature change caused by human activity, relative to the " ~ baseline ~ " average. This is what the Global Warming Index measures (" ~ cite(site.cite.zenodo) ~ "), and what the equation approximates."),
+       "Global mean surface temperature change caused by human activity, relative to the " ~ baseline ~ " average. This is what the Global Warming Index measures (" ~ cite(site.code.zenodo) ~ "), and what the equation approximates."),
       ("κ<sub>E</sub>", "Warming per unit of cumulative CO₂ emissions (TCRE)",
        envelope.kappa_e | fixed(2) ~ " ± " ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C / TtCO₂",
        "The transient climate response to cumulative CO₂ emissions: how much the world warms for each trillion tonnes of CO₂ emitted. Assessed by the IPCC (" ~ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") ~ "), with a likely range of ±" ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C per TtCO₂."),
