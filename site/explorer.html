@@ -1,9 +1,95 @@
 {% extends "_base.html" %}
 {% block title %}Explorer{% endblock %}
+
+{# The components that can be picked, in the order and with the names of the
+   Home page's full breakdown: (variable in the data files, name, depth in
+   the tree). "Obs" is observed warming, in its own file; the rest are GWI
+   variables (build/outputs.py VARIABLES). #}
+{% set components = [
+  ("Obs", "Observed", 0),
+  ("Tot", "Total forced warming", 0),
+  ("Ant", "Human-induced", 1),
+  ("GHG", "Greenhouse gases", 2),
+  ("co2", "Carbon dioxide (CO₂)", 3),
+  ("ch4", "Methane (CH₄)", 3),
+  ("n2o", "Nitrous oxide (N₂O)", 3),
+  ("halogen", "Halogenated gases", 3),
+  ("OHF", "Other human forcings", 2),
+  ("aerosol-radiation_interactions", "Aerosol–radiation", 3),
+  ("aerosol-cloud_interactions", "Aerosol–cloud", 3),
+  ("bc_snow", "Black carbon on snow", 3),
+  ("contrails", "Contrails", 3),
+  ("o3", "Ozone (O₃)", 3),
+  ("h2o_strat", "Stratospheric water vapour", 3),
+  ("land_use", "Land use", 3),
+  ("Nat", "Natural", 1),
+  ("solar", "Solar", 2),
+  ("volcanic", "Volcanic", 2),
+  ("Res", "Internal variability", 0),
+] %}
+{# Selected when the page opens #}
+{% set default = ["Obs", "Ant", "GHG", "OHF", "Nat"] %}
+{# Ready-made selections: (button text, components) #}
+{% set presets = [
+  ("Human vs natural", ["Tot", "Ant", "Nat"]),
+  ("Observed vs human-induced", ["Obs", "Ant"]),
+  ("Variability", ["Obs", "Tot", "Res"]),
+  ("Greenhouse gases", ["GHG", "co2", "ch4", "n2o", "halogen"]),
+  ("CO₂ vs methane", ["co2", "ch4"]),
+  ("Aerosols and other", ["OHF", "aerosol-radiation_interactions", "aerosol-cloud_interactions", "o3", "land_use"]),
+  ("Natural factors", ["Nat", "solar", "volcanic"]),
+] %}
+{# Colours kept for one component on every page; the others take the
+   Explorer series colours in turn (static/js/pages/explorer.js) #}
+{% set reserved = {"Ant": "var(--c-human)", "Nat": "var(--c-natural)", "Obs": "var(--c-observed-explorer)"} %}
+
 {% block content %}
+<section class="page-head">
   <div class="container">
-    <p class="label">Placeholder</p>
-    <h1>Explorer</h1>
-    <p>Placeholder page: built in Phase 7.</p>
+    <p class="section-number">Explorer</p>
+    <h1 class="page-title">Every component of warming</h1>
+    <p class="page-intro">Pick any combination of drivers to compare how much warming each has caused, and how fast each is changing. Every series comes straight from the Global Warming Index dataset.</p>
+    <p class="page-meta">
+      <span>Assessment: {{ datasets.gwi.assessment }}</span>
+      <span>Data: to {{ site_data.year }}</span>
+      <span>Last revised: {{ last_commit_date(source) | long_date }}</span>
+    </p>
   </div>
+</section>
+
+<div class="container explorer">
+  {# The component picker. Each row is a checkbox; a picked row's box is
+     filled in its series colour, which the charts will use too. #}
+  <aside class="picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <h2 class="label" id="picker-title">Components</h2>
+      <p class="picker-count" aria-live="polite"><span id="picker-count">{{ default | length }}</span> selected</p>
+    </div>
+
+    <div class="picker-presets" role="group" aria-label="Ready-made selections">
+      {% for name, keys in presets %}
+      <button type="button" class="preset" data-components="{{ keys | join(' ') }}">{{ name }}</button>
+      {% endfor %}
+      <button type="button" class="picker-clear" id="picker-clear">Clear selection</button>
+    </div>
+
+    <ul class="picker-tree">
+      {% for key, name, depth in components %}
+      {# names in bold at the top two levels, semi-bold for the other
+         groups (the rows with rows under them) #}
+      {% set parent = not loop.last and loop.nextitem[2] > depth %}
+      <li class="picker-row{% if depth <= 1 %} picker-top{% elif parent %} picker-group{% endif %}" style="--depth: {{ depth }}">
+        <label>
+          <input type="checkbox" value="{{ key }}"{% if key in reserved %} data-color="{{ reserved[key] }}"{% endif %}{% if key in default %} checked{% endif %}>
+          <span>{{ name }}</span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="static/js/pages/explorer.js"></script>
 {% endblock %}
