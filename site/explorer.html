@@ -1,31 +1,32 @@
 {% extends "_base.html" %}
 {% block title %}Explorer{% endblock %}
 
-{# The components that can be picked, in the order and with the names of the
-   Home page's full breakdown: (variable in the data files, name, depth in
-   the tree). "Obs" is observed warming, in its own file; the rest are GWI
-   variables (build/outputs.py VARIABLES). #}
+{# The components that can be picked, in the order of the Home page's full
+   breakdown: (variable in the data files, depth in the tree). Their names
+   are in site.toml [components]. "Obs" is observed warming, in its own
+   file; the rest are GWI variables (build/outputs.py VARIABLES). #}
+{% set names = site.components %}
 {% set components = [
-  ("Obs", "Observed", 0),
-  ("Tot", "Total forced warming", 0),
-  ("Ant", "Human-induced", 1),
-  ("GHG", "Greenhouse gases", 2),
-  ("co2", "Carbon dioxide (CO₂)", 3),
-  ("ch4", "Methane (CH₄)", 3),
-  ("n2o", "Nitrous oxide (N₂O)", 3),
-  ("halogen", "Halogenated gases", 3),
-  ("OHF", "Other human forcings", 2),
-  ("aerosol-radiation_interactions", "Aerosol–radiation", 3),
-  ("aerosol-cloud_interactions", "Aerosol–cloud", 3),
-  ("bc_snow", "Black carbon on snow", 3),
-  ("contrails", "Contrails", 3),
-  ("o3", "Ozone (O₃)", 3),
-  ("h2o_strat", "Stratospheric water vapour", 3),
-  ("land_use", "Land use", 3),
-  ("Nat", "Natural", 1),
-  ("solar", "Solar", 2),
-  ("volcanic", "Volcanic", 2),
-  ("Res", "Internal variability", 0),
+  ("Obs", 0),
+  ("Tot", 0),
+  ("Ant", 1),
+  ("GHG", 2),
+  ("co2", 3),
+  ("ch4", 3),
+  ("n2o", 3),
+  ("halogen", 3),
+  ("OHF", 2),
+  ("aerosol-radiation_interactions", 3),
+  ("aerosol-cloud_interactions", 3),
+  ("bc_snow", 3),
+  ("contrails", 3),
+  ("o3", 3),
+  ("h2o_strat", 3),
+  ("land_use", 3),
+  ("Nat", 1),
+  ("solar", 2),
+  ("volcanic", 2),
+  ("Res", 0),
 ] %}
 {# Selected when the page opens #}
 {% set default = ["Obs", "Ant", "GHG", "OHF", "Nat"] %}
@@ -74,14 +75,14 @@
     </div>
 
     <ul class="picker-tree">
-      {% for key, name, depth in components %}
+      {% for key, depth in components %}
       {# names in bold at the top two levels, semi-bold for the other
          groups (the rows with rows under them) #}
-      {% set parent = not loop.last and loop.nextitem[2] > depth %}
+      {% set parent = not loop.last and loop.nextitem[1] > depth %}
       <li class="picker-row{% if depth <= 1 %} picker-top{% elif parent %} picker-group{% endif %}" style="--depth: {{ depth }}">
         <label>
           <input type="checkbox" value="{{ key }}"{% if key in reserved %} data-color="{{ reserved[key] }}"{% endif %}{% if key in default %} checked{% endif %}>
-          <span>{{ name }}</span>
+          <span>{{ names[key] }}</span>
         </label>
       </li>
       {% endfor %}

@@ -78,6 +78,19 @@ def check_variables(summaries, errors):
                       + ", ".join(sorted(in_tree - in_files)))
 
 
+def check_component_names(site, summaries, errors):
+    """Every component has a name in site.toml [components], and every name
+    there is a component, so the pages never show a raw variable name."""
+    in_files = {v for short_name in DOWNLOADS.values()
+                for v in summaries[short_name].columns.get_level_values("variable")} | {"Obs"}
+    named = set(site["components"])
+    if in_files - named:
+        errors.append("site.toml [components] has no name for: " + ", ".join(sorted(in_files - named)))
+    if named - in_files:
+        errors.append("site.toml [components] names variables no data file has: "
+                      + ", ".join(sorted(named - in_files)))
+
+
 def check_release_record(datasets, warnings):
     """Warn while this release's Zenodo record is not set (datasets.toml [gwi.cite]).
 
@@ -115,6 +128,7 @@ def run_checks(inputs, citations_path):
     check_cited_keys(inputs.citations, inputs.datasets, inputs.site, errors)
     check_release_record(inputs.datasets, warnings)
     check_variables(inputs.summaries, errors)
+    check_component_names(inputs.site, inputs.summaries, errors)
     check_emissions_lag(inputs.emissions, int(inputs.summaries["gwi_annual"].index[-1]),
                         inputs.site["method"]["emissions_lag_warn_years"], warnings)
     if errors:

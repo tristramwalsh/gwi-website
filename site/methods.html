@@ -1,6 +1,8 @@
 {% extends "_base.html" %}
 {% from "_legend.html" import legend_symbol %}
 {% from "_sources.html" import cite with context %}
+{# Component names (site.toml [components]) #}
+{% set names = site.components %}
 {% block title %}Methods{% endblock %}
 
 {# The page's sections, in order: (id, name in the contents menu). Each
@@ -81,15 +83,15 @@
     {% set steps = [
       {"short": "Forcing data", "title": "Aggregate the forcing data",
        "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty (IGCC, following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings and natural forcings.",
-       "legend": [("Greenhouse gases", "band", "var(--c-step-ghg)"), ("Other human forcings", "band", "var(--c-step-ohf)"), ("Natural", "band", "var(--c-step-natural)")],
+       "legend": [(names.GHG, "band", "var(--c-step-ghg)"), (names.OHF, "band", "var(--c-step-ohf)"), (names.Nat, "band", "var(--c-step-natural)")],
        "source": "Source: " ~ datasets.forcing.name ~ " forcing"},
       {"short": "Model warming", "title": "Estimate the warming with a simple model",
        "text": "A simple climate model widely used by the IPCC (FaIR v2.0; Leach et al., 2021) turns each forcing into a first estimate of the warming it causes. The ranges are deliberately wide, spanning the plausible climate responses.",
-       "legend": [("Greenhouse gases", "band", "var(--c-step-ghg)"), ("Other human forcings", "band", "var(--c-step-ohf)"), ("Natural", "band", "var(--c-step-natural)")],
+       "legend": [(names.GHG, "band", "var(--c-step-ghg)"), (names.OHF, "band", "var(--c-step-ohf)"), (names.Nat, "band", "var(--c-step-natural)")],
        "source": model_source},
       {"short": "Combine", "title": "Combine the components",
        "text": "Warming from greenhouse gases and from other human forcings are summed to give the human-induced warming. Adding the naturally forced warming to that gives the total forced warming.",
-       "legend": [("Human-induced", "band", "var(--c-step-human)"), ("Total forced", "band", "var(--c-step-total)")],
+       "legend": [(names.Ant, "band", "var(--c-step-human)"), ("Total forced", "band", "var(--c-step-total)")],
        "source": model_source},
       {"short": "Compare", "title": "Compare with observations",
        "text": "The first estimate of total forced warming is broadly consistent with observed temperature, but it is not yet as accurate or precise as it could be, because no information from the observations has been used.",
@@ -97,7 +99,7 @@
        "rms": rms.compare, "source": gwi_source},
       {"short": "Constrain", "title": "Constrain with observations",
        "text": "A least-squares fit scales each component so that the forced warming best matches observations, across many possible realisations of internal variability. The ranges narrow sharply, and what remains (blue-grey) is internal variability.",
-       "legend": [("Total forced (constrained)", "band", "var(--c-step-total)"), ("Observed", "observed", "var(--c-observed)"), ("Internal variability", "bars", "var(--c-step-variability)")],
+       "legend": [("Total forced (constrained)", "band", "var(--c-step-total)"), ("Observed", "observed", "var(--c-observed)"), (names.Res, "bars", "var(--c-step-variability)")],
        "rms": rms.constrain, "source": gwi_source},
       {"short": "The index", "title": "Extract the Global Warming Index",
        "text": "The Global Warming Index is the human-induced component: " ~ gwi.Ant["50"][-1] | fixed(2) ~ " °C in " ~ site_data.year ~ " (5–95% range " ~ gwi.Ant["5"][-1] | fixed(2) ~ "–" ~ gwi.Ant["95"][-1] | fixed(2) ~ " °C). The other components are also used in climate assessments, but the index refers to this one.",

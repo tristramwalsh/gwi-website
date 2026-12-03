@@ -1,6 +1,8 @@
 {% extends "_base.html" %}
 {% from "_legend.html" import legend_row, legend_symbol, view_option %}
 {% from "_sources.html" import cite with context %}
+{# Component names (site.toml [components]) #}
+{% set names = site.components %}
 {% block title %}Home{% endblock %}
 
 {# Values used below. Live numbers are written in with their values when
@@ -161,16 +163,16 @@
       {% call legend_row("level", "obs", "Observed", "What thermometers record: the sum of everything below.", obs, "var(--c-observed)", kind="observed") %}
         Annual global mean surface temperature, relative to {{ baseline }}, from a {{ "{:,}".format(datasets.ensemble.observation_members) }}-member ensemble of observational estimates ({{ datasets.observations.name }}{% if datasets.observations.reference %}; {{ cite(datasets.observations.reference) }}{% endif %}). Observed warming is the combination of all the components: human-induced and natural warming, plus internal variability. Error bars show the observational uncertainty for each year, which is much larger before the mid-20th century, when observational coverage and reliability were much lower than today.
       {% endcall %}
-      {% call legend_row("level", "ant", "Human-induced", "Greenhouse gases, aerosols and other human activity.", gwi.Ant, "var(--c-human)", highlight=true) %}
+      {% call legend_row("level", "ant", names.Ant, "Greenhouse gases, aerosols and other human activity.", gwi.Ant, "var(--c-human)", highlight=true) %}
         The net warming caused by fossil fuel burning, other pollution and land-use change. This is the Global Warming Index, and it closely follows the long-term rise in observed temperature.
       {% endcall %}
-      {% call legend_row("level", "nat", "Natural", "Changes in solar output and volcanic eruptions.", gwi.Nat, "var(--c-natural)") %}
+      {% call legend_row("level", "nat", names.Nat, "Changes in solar output and volcanic eruptions.", gwi.Nat, "var(--c-natural)") %}
         Large eruptions such as Krakatoa (1883) and Pinatubo (1991) cause short-lived cooling, and solar output varies over an 11-year cycle. Neither can explain the long-term warming.
       {% endcall %}
       {% call legend_row("level", "tot", "Total forced", "Human-induced plus natural: the forced signal.", gwi.Tot, "var(--c-total)", checked=false) %}
         The total warming expected from every driver together. Comparing it with observations is the core of the attribution method. What remains is internal variability.
       {% endcall %}
-      {% call legend_row("level", "res", "Internal variability", "Year-to-year noise, such as El Niño and La Niña.", gwi.Res, "var(--c-variability)", checked=false, kind="bars") %}
+      {% call legend_row("level", "res", names.Res, "Year-to-year noise, such as El Niño and La Niña.", gwi.Res, "var(--c-variability)", checked=false, kind="bars") %}
         Observations minus total forced warming. It does not drive the long-term trend, but explains why single years can stand out: in {{ obs_years[warmest] }}, the warmest year on record, it added about {{ gwi.Res["50"][warmest] | signed(2) }} °C.
       {% endcall %}
       <div class="legend-links">
@@ -249,16 +251,16 @@
       {% call legend_row("rate", "obs", "Observed", "The rate of warming in observed temperature.", obs_rates, "var(--c-observed)", checked=false, kind="observed", scale=10, unit="°C per decade") %}
         The observed rate over each ten-year period, from the same observational ensemble as the level of warming above. It combines all the components, so it varies more than the human-induced rate. Its uncertainty is much larger before the mid-20th century, when observational coverage and reliability were much lower than today.
       {% endcall %}
-      {% call legend_row("rate", "ant", "Human-induced", "The rate this index tracks.", rates.Ant, "var(--c-human)", highlight=true, scale=10, unit="°C per decade") %}
+      {% call legend_row("rate", "ant", names.Ant, "The rate this index tracks.", rates.Ant, "var(--c-human)", highlight=true, scale=10, unit="°C per decade") %}
         How fast warming caused by human activity is rising, measured over each ten-year period (the definition used in AR6). It changes slowly, following changes in emissions of greenhouse gases and aerosols.
       {% endcall %}
-      {% call legend_row("rate", "nat", "Natural", "Solar and volcanic changes.", rates.Nat, "var(--c-natural)", checked=false, scale=10, unit="°C per decade") %}
+      {% call legend_row("rate", "nat", names.Nat, "Solar and volcanic changes.", rates.Nat, "var(--c-natural)", checked=false, scale=10, unit="°C per decade") %}
         Large volcanic eruptions make the natural rate swing: cooling in the decade of the eruption, then recovery afterwards. Over the long term it averages close to zero.
       {% endcall %}
       {% call legend_row("rate", "tot", "Total forced", "Human-induced plus natural: the forced rate.", rates.Tot, "var(--c-total)", checked=false, scale=10, unit="°C per decade") %}
         The rate of warming expected from every driver together. What remains of the observed rate is internal variability.
       {% endcall %}
-      {% call legend_row("rate", "res", "Internal variability", "Natural ups and downs of the climate system.", rates.Res, "var(--c-variability)", checked=false, kind="bars", scale=10, unit="°C per decade") %}
+      {% call legend_row("rate", "res", names.Res, "Natural ups and downs of the climate system.", rates.Res, "var(--c-variability)", checked=false, kind="bars", scale=10, unit="°C per decade") %}
         The part of the observed rate that human and natural forcing do not directly cause. It comes from the climate system’s own fluctuations: El Niño and La Niña from year to year, and slower variability in the Atlantic and Pacific oceans from decade to decade. Rates over a single decade can look large, but these ups and downs cancel out over time, adding essentially nothing to the long-term level of warming (see the <a href="#level">level of warming</a> above).
       {% endcall %}
       <div class="legend-links">
@@ -298,13 +300,13 @@
    (site_data.groups, build/derive.py). Sorted largest first below. #}
 {% set group = site_data.groups %}
 {% set drivers = [
-  ("Carbon dioxide (CO₂)", gwi.co2["50"][-1], "var(--c-co2)"),
-  ("Methane (CH₄)", gwi.ch4["50"][-1], "var(--c-ghg-other)"),
-  ("Nitrous oxide (N₂O)", gwi.n2o["50"][-1], "var(--c-ghg-other)"),
-  ("Halogenated gases", gwi.halogen["50"][-1], "var(--c-ghg-other)"),
-  ("Ozone (O₃)", gwi.o3["50"][-1], "var(--c-warm-other)"),
+  (names.co2, gwi.co2["50"][-1], "var(--c-co2)"),
+  (names.ch4, gwi.ch4["50"][-1], "var(--c-ghg-other)"),
+  (names.n2o, gwi.n2o["50"][-1], "var(--c-ghg-other)"),
+  (names.halogen, gwi.halogen["50"][-1], "var(--c-ghg-other)"),
+  (names.o3, gwi.o3["50"][-1], "var(--c-warm-other)"),
   ("Contrails, black carbon on snow and stratospheric water vapour", group.minor_warming["values"][-1], "var(--c-warm-other)"),
-  ("Land use", gwi.land_use["50"][-1], "var(--c-cool)"),
+  (names.land_use, gwi.land_use["50"][-1], "var(--c-cool)"),
   ("Aerosols", group.aerosols["values"][-1], "var(--c-cool)"),
 ] %}
 {% set net = gwi.Ant["50"][-1] %}
@@ -335,31 +337,31 @@
    whiskers visible on the dark observed and total bars) and kind (a legend
    symbol, as in the chart legends, instead of a square in the bar colour) #}
 {% set ghg_item, ohf_item, nat_item = "var(--c-ghg-item)", "var(--c-ohf-item)", "var(--c-natural-item)" %}
-{% set tree = {"name": "Observed warming", "values": obs, "color": "var(--c-observed-row)", "halo": true, "kind": "observed", "children": [
-  {"name": "Total forced warming", "values": gwi.Tot, "color": "var(--c-total-row)", "halo": true, "children": [
-    {"name": "Human-induced", "values": gwi.Ant, "color": "var(--c-human-group)", "tag": "GWI", "highlight": true, "children": [
-      {"name": "Greenhouse gases", "values": gwi.GHG, "color": "var(--c-ghg-group)", "children": [
-        {"name": "Carbon dioxide (CO₂)", "values": gwi.co2, "color": ghg_item},
-        {"name": "Methane (CH₄)", "values": gwi.ch4, "color": ghg_item},
-        {"name": "Nitrous oxide (N₂O)", "values": gwi.n2o, "color": ghg_item},
-        {"name": "Halogenated gases", "values": gwi.halogen, "color": ghg_item},
+{% set tree = {"name": names.Obs, "values": obs, "color": "var(--c-observed-row)", "halo": true, "kind": "observed", "children": [
+  {"name": names.Tot, "values": gwi.Tot, "color": "var(--c-total-row)", "halo": true, "children": [
+    {"name": names.Ant, "values": gwi.Ant, "color": "var(--c-human-group)", "tag": "GWI", "highlight": true, "children": [
+      {"name": names.GHG, "values": gwi.GHG, "color": "var(--c-ghg-group)", "children": [
+        {"name": names.co2, "values": gwi.co2, "color": ghg_item},
+        {"name": names.ch4, "values": gwi.ch4, "color": ghg_item},
+        {"name": names.n2o, "values": gwi.n2o, "color": ghg_item},
+        {"name": names.halogen, "values": gwi.halogen, "color": ghg_item},
       ]},
-      {"name": "Other human forcings", "values": gwi.OHF, "color": "var(--c-ohf-group)", "children": [
-        {"name": "Aerosol–radiation", "values": gwi["aerosol-radiation_interactions"], "color": ohf_item},
-        {"name": "Aerosol–cloud", "values": gwi["aerosol-cloud_interactions"], "color": ohf_item},
-        {"name": "Black carbon on snow", "values": gwi.bc_snow, "color": ohf_item},
-        {"name": "Contrails", "values": gwi.contrails, "color": ohf_item},
-        {"name": "Ozone (O₃)", "values": gwi.o3, "color": ohf_item},
-        {"name": "Stratospheric water vapour", "values": gwi.h2o_strat, "color": ohf_item},
-        {"name": "Land use", "values": gwi.land_use, "color": ohf_item},
+      {"name": names.OHF, "values": gwi.OHF, "color": "var(--c-ohf-group)", "children": [
+        {"name": names["aerosol-radiation_interactions"], "values": gwi["aerosol-radiation_interactions"], "color": ohf_item},
+        {"name": names["aerosol-cloud_interactions"], "values": gwi["aerosol-cloud_interactions"], "color": ohf_item},
+        {"name": names.bc_snow, "values": gwi.bc_snow, "color": ohf_item},
+        {"name": names.contrails, "values": gwi.contrails, "color": ohf_item},
+        {"name": names.o3, "values": gwi.o3, "color": ohf_item},
+        {"name": names.h2o_strat, "values": gwi.h2o_strat, "color": ohf_item},
+        {"name": names.land_use, "values": gwi.land_use, "color": ohf_item},
       ]},
     ]},
-    {"name": "Natural", "values": gwi.Nat, "color": "var(--c-natural-group)", "children": [
-      {"name": "Solar", "values": gwi.solar, "color": nat_item},
-      {"name": "Volcanic", "values": gwi.volcanic, "color": nat_item},
+    {"name": names.Nat, "values": gwi.Nat, "color": "var(--c-natural-group)", "children": [
+      {"name": names.solar, "values": gwi.solar, "color": nat_item},
+      {"name": names.volcanic, "values": gwi.volcanic, "color": nat_item},
     ]},
   ]},
-  {"name": "Internal variability", "values": gwi.Res, "color": "var(--c-variability-row)", "kind": "bars"},
+  {"name": names.Res, "values": gwi.Res, "color": "var(--c-variability-row)", "kind": "bars"},
 ]} %}
 {# Its rows in order, each with its latest values and tree rails
    (tree_rows() in build/render.py), and an axis that fits every 5–95% range #}

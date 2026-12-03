@@ -56,6 +56,34 @@ zenodo = "Walsh.GWI.Concept"
 "gwi_rates.csv" = "Ten-year rates of attributed warming for every component, for decades ending {first}–{last} (AR6 definition)"
 "gwi_headlines.csv" = "Headline values for every component, under several definitions of current warming: the latest year's annual mean; the latest year as the mid-point of a 30-year mean centred on that year using future extrapolations where necessary (SR1.5 definition); the mean of the last decade (AR6 definition); and the rate over that decade (AR6 definition)"
 
+[components]
+# The name of each component of warming, wherever the site names it on its
+# own: the Home page's full breakdown, its bar chart and legends, the Methods
+# step-through legends and the Explorer. Keys are the variables in the data
+# files ("Obs" is observed warming, in its own file); the build stops if a
+# variable has no name here. The trees themselves (order and nesting) are
+# set where they are drawn.
+Obs = "Observed warming"
+Tot = "Total forced warming"
+Ant = "Human-induced"
+GHG = "Greenhouse gases"
+co2 = "Carbon dioxide (CO₂)"
+ch4 = "Methane (CH₄)"
+n2o = "Nitrous oxide (N₂O)"
+halogen = "Halogenated gases"
+OHF = "Other human forcings"
+"aerosol-radiation_interactions" = "Aerosol–radiation"
+"aerosol-cloud_interactions" = "Aerosol–cloud"
+bc_snow = "Black carbon on snow"
+contrails = "Contrails"
+o3 = "Ozone (O₃)"
+h2o_strat = "Stratospheric water vapour"
+land_use = "Land use"
+Nat = "Natural"
+solar = "Solar"
+volcanic = "Volcanic"
+Res = "Internal variability"
+
 
 # -----------------------------------------------------------------------------
 # Scientific constants and method settings

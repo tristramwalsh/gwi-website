@@ -95,8 +95,10 @@ attribution dataset is used.
    its short name (see the table). Take the GWI files from `aggregated/`.
    Don't add or remove files: the website expects exactly these names.
    If the components (variables) change, update the variable tree for the
-   download's README (`VARIABLES` in `build/outputs.py`): the build stops
-   and names any variable that is missing from it or no longer in the data.
+   download's README (`VARIABLES` in `build/outputs.py`) and the component
+   names (`site.toml` `[components]`): the build stops and names any
+   variable that is missing from either or no longer in the data. A new
+   component also needs a place in the Home breakdown and the Explorer.
 2. **Update the emissions** if a new Global Carbon Budget is out: download the
    "Cumulative CO₂ emissions including land-use change" data package for the
    World from Our World in Data, and replace all three files in `emissions/`.
