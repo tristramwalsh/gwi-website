@@ -27,9 +27,16 @@
  * The two buttons switch between the fitted and the assessed values of κ_E
  * and κ_F; the areas glide between the two (one point per year in every
  * path, as in step-through.js), and the caption for each is in the page.
+ *
+ * While the pointer is over the chart, each area gets a bar of its own fill
+ * at the hovered year, the two lines get dots, and the legend's values
+ * follow that year (the latest year otherwise).
  */
 
-import { d3, createChart, yAxis, xAxis, line, svgElement, endDot } from "../lib/chart-kit.js";
+import {
+  d3, createChart, yAxis, xAxis, line, svgElement, endDot, crosshair, setLegendValues,
+} from "../lib/chart-kit.js";
+import { signed } from "../lib/format.js";
 
 const GLIDE = 800;          // ms for the areas to glide to the other coefficients
 const AREA_OPACITY = 0.5;   // the areas at half strength, behind the lines
@@ -81,8 +88,24 @@ export function drawEnvelope(figure, data) {
 
   const buttons = [...figure.querySelectorAll("[data-kappas]")];
   const captions = [...figure.querySelectorAll("[data-caption]")];
+  const legend = figure.querySelector(".envelope-legend");
   let mode = "calibrated";
+  let hovered = null;   // index of the hovered year, or null
   let parts = [];
+
+  // The legend's values for year number i (the latest year when i is null),
+  // with the current κ
+  function showYear(i) {
+    hovered = i;
+    const k = i === null ? last : i;
+    const p = shapes[mode][k];
+    const values = {
+      co2: p.co2, warm: p.warmFast - p.co2, cool: p.coolFast,
+      slow: (p.warmSlow - p.warmFast) + (p.coolSlow - p.coolFast), net: p.net, gwi: gwi["50"][k],
+    };
+    figure.querySelector("[data-legend-year]").textContent = String(years[k]);
+    for (const [name, value] of Object.entries(values)) setLegendValues(legend, name, { value: signed(value, 2) });
+  }
 
   const chart = createChart(figure.querySelector("#envelope-chart"), {
     height: 420,
@@ -144,6 +167,16 @@ export function drawEnvelope(figure, data) {
       path: estimatePath });
     endDot(plot, x, y, years[last], gwi["50"][last], { color: "var(--c-env-gwi)" });
 
+    // Hover readout: a bar spanning each area (in its own fill, at full
+    // strength) and a dot on each line, for the κ currently shown
+    const columns = AREAS.map(({ fill, from, to }) => ({
+      fill, range: (i) => [edge(shapes[mode][i], from), edge(shapes[mode][i], to)] }));
+    const lines = [
+      { color: "var(--c-env-gwi)", values: gwi["50"] },
+      { color: "var(--c-env-estimate)", values: (i) => shapes[mode][i].net },
+    ];
+    crosshair(plot, { x, y, width, height, years, lines, columns, isVisible: () => true, onMove: showYear });
+
     show(mode, 0);   // redrawn (e.g. resized): no gliding
   });
 
@@ -159,6 +192,7 @@ export function drawEnvelope(figure, data) {
     }
     buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.kappas === mode)));
     captions.forEach((caption) => { caption.hidden = caption.dataset.caption !== mode; });
+    showYear(hovered);
   }
 
   for (const button of buttons) {

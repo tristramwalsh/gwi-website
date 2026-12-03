@@ -10,15 +10,18 @@
  * The groups are sums of components, made by the build (GROUPS in
  * build/derive.py).
  *
- * The chips below the chart (site/index.html) show each group's value; while
- * the pointer is over the chart they follow the hovered year, back to the
- * latest year on leaving.
+ * The areas are drawn at AREA_OPACITY, so the net line stands out. While
+ * the pointer is over the chart, each area gets a bar of its own colour at
+ * the hovered year, and the chips below the chart (site/index.html) show
+ * each group's value in that year, back to the latest year on leaving.
  */
 
 import {
   d3, createChart, yAxis, xAxis, band, line, endDot, crosshair, setLegendValues,
 } from "../lib/chart-kit.js";
 import { signed } from "../lib/format.js";
+
+const AREA_OPACITY = 0.7;   // the areas a little see-through (the chips' swatches match, in CSS)
 
 /** Draw the chart into container (an empty element), connect it to chips, and return it. */
 export function drawCausesChart(container, chips, data) {
@@ -72,7 +75,7 @@ export function drawCausesChart(container, chips, data) {
     yAxis(plot, y, width, { step: 0.5 });
     xAxis(plot, x, height, { every: 25 });
     for (const group of stack) {
-      band(plot, x, y, years, group.from, group.to, { color: group.color, opacity: 1 });
+      band(plot, x, y, years, group.from, group.to, { color: group.color, opacity: AREA_OPACITY });
     }
     // The net line, with a faint background-coloured edge so it stands out
     // from the areas beneath, and a dot at its end (hidden while hovering)
@@ -80,12 +83,11 @@ export function drawCausesChart(container, chips, data) {
     line(plot, x, y, years, net, { color: "var(--c-human)", width: 3 });
     endDot(plot, x, y, years[latest], net[latest], { color: "var(--c-human)" });
 
-    // Hover readout: a dot on the outer edge of each area, and on the net line
-    const lines = [
-      ...stack.map((group) => ({ color: group.color, values: group.to })),
-      { color: "var(--c-human)", values: net },
-    ];
-    crosshair(plot, { x, y, width, height, years, lines, isVisible: () => true, onMove: showYear });
+    // Hover readout: a bar spanning each area at the hovered year, in its
+    // colour at full strength, and a dot on the net line
+    const columns = stack.map((group) => ({ fill: group.color, range: (i) => [group.from[i], group.to[i]] }));
+    const lines = [{ color: "var(--c-human)", values: net }];
+    crosshair(plot, { x, y, width, height, years, lines, columns, isVisible: () => true, onMove: showYear });
   });
 
   return chart;

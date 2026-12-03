@@ -708,6 +708,9 @@
 .chip-net .chip-value {
   color: var(--c-human);
 }
+#causes-chips .chip-swatch:not(.chip-line) {
+  opacity: 0.7;                   /* the areas' strength (AREA_OPACITY in causes.js) */
+}
 
 /* Horizontal bar chart (Home §03 aggregates): a table, one row per bar.
    The build sets each bar's left and width in %, and --zero, the position
@@ -1824,6 +1827,13 @@
   transition: opacity 0.2s ease;
 }
 .chart.hovering .crosshair line {
+  opacity: 1;
+}
+.chart .crosshair .crosshair-bar {   /* on stacked areas: fade in and out like the line */
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.chart.hovering .crosshair .crosshair-bar {
   opacity: 1;
 }
 .chart .crosshair circle {

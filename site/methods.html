@@ -310,14 +310,28 @@
               <span class="toggle-values">κ<sub>E</sub> {{ envelope.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ envelope.kappa_f | fixed(2) }}</span></button>
           </div>
         </div>
-        <ul class="chips-list envelope-legend">
-          <li class="chip"><span class="chip-swatch" style="background: var(--c-env-co2)"></span><span>CO₂ · κ<sub>E</sub>&#8202;ΣE</span></li>
-          <li class="chip"><span class="chip-swatch" style="background: var(--c-env-warm)"></span><span>Other warming agents · κ<sub>F</sub>&#8202;F<sup>+</sup></span></li>
-          <li class="chip"><span class="chip-swatch" style="background: var(--c-env-cool)"></span><span>Aerosol and land-use cooling · κ<sub>F</sub>&#8202;F<sup>−</sup></span></li>
-          <li class="chip"><span class="chip-swatch chip-hatch"></span><span>Slow adjustment to each · κ<sub>F</sub>&#8202;ρ&#8202;ΣF</span></li>
-          <li class="chip"><span class="chip-swatch chip-line chip-dashed"></span><span>Back-of-the-envelope estimate · T</span></li>
-          <li class="chip"><span class="chip-swatch chip-line" style="background: var(--c-env-gwi)"></span><span>Global Warming Index</span></li>
-        </ul>
+        {# The legend, with each part's value in the latest year for the
+           calibrated κ; the script updates them as the pointer moves over
+           the chart, or the κ change #}
+        {% set warm_fast = fitted.kappa_f * (terms.F_warm["values"][-1] - base.F_warm) %}
+        {% set cool_fast = fitted.kappa_f * (terms.F_cool["values"][-1] - base.F_cool) %}
+        {% set legend_values = {
+          "co2": fitted.kappa_e * e_now, "warm": warm_fast, "cool": cool_fast,
+          "slow": fitted.kappa_f * envelope.rho * summed_forcing,
+          "net": fitted.kappa_e * e_now + fitted.kappa_f * non_co2_now,
+          "gwi": site_data.series.gwi_annual["values"].Ant["50"][-1]} %}
+        {% macro value(name) %}<span class="chip-value" data-value="{{ name }}">{{ legend_values[name] | signed(2) }}</span>{% endmacro %}
+        <div class="envelope-legend">
+          <p class="chips-head label"><span data-legend-year>{{ latest }}</span>, °C</p>
+          <ul class="chips-list">
+            <li class="chip"><span class="chip-swatch" style="background: var(--c-env-co2)"></span><span>CO₂ · κ<sub>E</sub>&#8202;ΣE</span>{{ value("co2") }}</li>
+            <li class="chip"><span class="chip-swatch" style="background: var(--c-env-warm)"></span><span>Other warming agents · κ<sub>F</sub>&#8202;F<sup>+</sup></span>{{ value("warm") }}</li>
+            <li class="chip"><span class="chip-swatch" style="background: var(--c-env-cool)"></span><span>Aerosol and land-use cooling · κ<sub>F</sub>&#8202;F<sup>−</sup></span>{{ value("cool") }}</li>
+            <li class="chip"><span class="chip-swatch chip-hatch"></span><span>Slow adjustment to each · κ<sub>F</sub>&#8202;ρ&#8202;ΣF</span>{{ value("slow") }}</li>
+            <li class="chip"><span class="chip-swatch chip-line chip-dashed"></span><span>Back-of-the-envelope estimate · T</span>{{ value("net") }}</li>
+            <li class="chip chip-net"><span class="chip-swatch chip-line" style="background: var(--c-env-gwi)"></span><span>Global Warming Index</span>{{ value("gwi") }}</li>
+          </ul>
+        </div>
         <p class="chart-units">°C vs {{ datasets.gwi.preindustrial | join("–") }}</p>
         <div id="envelope-chart"></div>
         <figcaption class="chart-caption">

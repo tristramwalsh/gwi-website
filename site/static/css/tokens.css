@@ -58,11 +58,14 @@
   --c-observed-explorer: #7A8597;
   --c-total: #7A3E78;           /* total forced: a solid line, never dashed */
 
-  /* Home §03 "aggregates" and "over time": the hot and cold palette */
-  --c-co2: #7C3A12;
-  --c-ghg-other: #EE8A4E;       /* methane, N2O, halogenated gases */
-  --c-warm-other: #F5C89A;      /* ozone and other warming agents */
-  --c-cool: #7EA6E6;            /* aerosols and land use */
+  /* Home §03 "aggregates" and "over time": the hot and cold palette. Warming
+     in rust and terracotta; cooling in the light teal of "other human
+     forcings" below (mostly aerosols and land use), so that blue only ever
+     means natural. */
+  --c-co2: #7A2A1E;
+  --c-ghg-other: #E2734F;       /* methane, N2O, halogenated gases */
+  --c-warm-other: #F3BD9B;      /* ozone and other warming agents */
+  --c-cool: var(--c-ohf-item);  /* aerosols and land use */
 
   /* Home §03 "full breakdown": the family palette, one colour per tree row,
      in tree order. Group rows use the dark shade, the components under them
@@ -71,8 +74,8 @@
   --c-observed-row: var(--c-observed);
   --c-total-row: var(--c-total);
   --c-human-group: var(--c-human);          /* human-induced (GWI) */
-  --c-ghg-group: #B5862F;                   /* greenhouse gases */
-  --c-ghg-item: #DEC48E;
+  --c-ghg-group: #A8652E;                   /* greenhouse gases (browner than the red) */
+  --c-ghg-item: #DDB48F;
   --c-ohf-group: #2E9C8E;                   /* other human forcings */
   --c-ohf-item: #74BFB3;
   --c-natural-group: var(--c-natural);      /* natural */

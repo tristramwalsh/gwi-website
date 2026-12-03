@@ -236,6 +236,8 @@ export function whiskers(plot, x, y, years, low, high, { series, color, width = 
   });
 }
 
+const COLUMN_WIDTH = 5;   // px: the hover bars on stacked areas (see crosshair)
+
 /**
  * Hover readout: a vertical line follows the pointer, snapping to the
  * nearest year, with a dot on each visible line in `lines`
@@ -244,15 +246,23 @@ export function whiskers(plot, x, y, years, low, high, { series, color, width = 
  * with null when the pointer leaves, so the page can update the legend.
  * Draw this last, so it sits on top and catches the pointer.
  *
+ * A line's values can also be a function of the year's index, for a line
+ * that changes (e.g. with a toggle).
+ *
+ * For stacked areas, pass `columns` ([{ fill, range }]): at the hovered
+ * year each area gets a short vertical bar in its own fill, spanning the
+ * area's thickness there; range(i) gives the area's [from, to] values.
+ *
  * Only classes change here; components.css does the animation. Each line
  * has two dots that take turns: on moving to a new year, the dot at the old
  * year shrinks away while the other pops up at the new one. While the
  * pointer is over the plot the SVG has the class "hovering", which hides
  * any element marked "hide-on-hover".
  */
-export function crosshair(plot, { x, y, width, height, years, lines, isVisible, onMove }) {
+export function crosshair(plot, { x, y, width, height, years, lines, columns = [], isVisible, onMove }) {
   const layer = svgElement(plot, "g", { class: "crosshair" });
   const rule = svgElement(layer, "line", { y1: 0, y2: height });
+  const bars = columns.map(({ fill }) => svgElement(layer, "rect", { class: "crosshair-bar", width: COLUMN_WIDTH, style: `fill: ${fill}` }));
   const dotPairs = lines.map(({ color }) =>
     [0, 1].map(() => svgElement(layer, "circle", { r: 4.5, style: `fill: ${color}` })));
   const target = svgElement(plot, "rect", { class: "hover-target", width, height });
@@ -269,13 +279,20 @@ export function crosshair(plot, { x, y, width, height, years, lines, isVisible, 
     const at = x(years[i]);
     rule.setAttribute("x1", at);
     rule.setAttribute("x2", at);
+    columns.forEach(({ range }, n) => {
+      const [a, b] = range(i).map(y);
+      bars[n].setAttribute("x", at - COLUMN_WIDTH / 2);
+      bars[n].setAttribute("y", Math.min(a, b));
+      bars[n].setAttribute("height", Math.abs(a - b));
+    });
     lines.forEach(({ series, values }, n) => {
       const dot = dotPairs[n][turn];
       dotPairs[n][1 - turn].classList.remove("shown");   // shrinks away at the old year
-      const show = isVisible(series) && present(values[i]);
+      const value = typeof values === "function" ? values(i) : values[i];
+      const show = isVisible(series) && present(value);
       if (show) {
         dot.setAttribute("cx", at);
-        dot.setAttribute("cy", y(values[i]));
+        dot.setAttribute("cy", y(value));
       }
       dot.classList.toggle("shown", show);  // pops up at the new year
     });
