@@ -1569,7 +1569,7 @@
   margin-top: 6px;
   font: 400 28px/1 var(--font-display);
   font-variant-numeric: tabular-nums;   /* digits don't shift while counting */
-  color: var(--c-step-variability);     /* the purple bars it measures */
+  color: var(--c-step-variability);     /* the blue-grey bars it measures */
 }
 .stepper-rms-unit {
   font-size: 15px;

@@ -45,15 +45,18 @@
   /* Accent: human-induced warming everywhere, and the live dot */
   --accent: #C0392B;
 
-  /* Chart colours (design spec §2-3). Red, blue and purple are reserved:
-     red = human-induced, blue = natural, purple = internal variability. */
+  /* Chart colours (design spec §2-3). These four are reserved: red =
+     human-induced, blue = natural, plum = total forced, blue-grey =
+     internal variability (a quiet relation of the natural blue, since
+     variability is natural too). Plum is dark, so dark mode uses a lighter
+     plum (below). */
   --c-human: var(--accent);
   --c-natural: #3B6FD8;
   --c-natural-light: #8FAEEA;   /* solar and volcanic rows */
-  --c-variability: #8B6FC6;
+  --c-variability: #7186A6;
   --c-observed: var(--ink);     /* observed dots and whiskers (grey in the Explorer) */
   --c-observed-explorer: #7A8597;
-  --c-total: var(--ink);        /* total forced: solid line */
+  --c-total: #7A3E78;           /* total forced: a solid line, never dashed */
 
   /* Home §03 "aggregates" and "over time": the hot and cold palette */
   --c-co2: #7C3A12;
@@ -154,6 +157,8 @@
     --tint-ink: hsl(var(--highlight-hue) 82% 76%);
     --row-hi: hsl(var(--highlight-hue) 39% 10%);
     --link-hover: hsl(var(--highlight-hue) 85% 62%);
+
+    --c-total: #B884B4;         /* plum, lightened to show on the dark background */
   }
 }
 

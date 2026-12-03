@@ -16,7 +16,7 @@
  * current step's and draws the chart. Step 1 is in W m⁻² and the others in
  * °C, so the chart has two y axes, and shows the one the step uses.
  *
- * Purple bars: on the Compare step, the difference between observed and
+ * Blue-grey bars: on the Compare step, the difference between observed and
  * model-only total forced warming (medians); on the Constrain step they
  * glide to the internal variability left after the fit. The mismatch box
  * (the RMS of those bars) counts between its two values as they glide.
@@ -33,7 +33,7 @@ const GLIDE = 1000;          // ms for lines to glide to a new step
 const PLAY_EVERY = 5000;     // ms per step while playing
 
 // What each step shows. Groups (GHG, OHF, Nat) and totals (Ant, Tot) are
-// drawn from erf, priors or gwi; the purple bars show none, the
+// drawn from erf, priors or gwi; the blue-grey bars show none, the
 // difference (observed minus model-only total) or the residual; and each
 // part of the chart has an opacity (0 = hidden). Step 1 (erf) is in W m⁻².
 const VIEWS = [
@@ -46,13 +46,12 @@ const VIEWS = [
 ];
 const STEPS = VIEWS.length;
 
-// How each group is drawn, back to front: colour, line width, band opacity,
-// and a dashed line for total forced
+// How each group is drawn, back to front: colour, line width and band opacity
 const STYLE = {
   GHG: { color: "var(--c-step-ghg)", width: 2, band: 0.14 },
   OHF: { color: "var(--c-step-ohf)", width: 2, band: 0.17 },
   Nat: { color: "var(--c-step-natural)", width: 1.5, band: 0.14 },
-  Tot: { color: "var(--c-step-total)", width: 1.75, band: 0.09, dash: "6 4" },
+  Tot: { color: "var(--c-step-total)", width: 1.75, band: 0.12 },
   Ant: { color: "var(--c-step-human)", width: 3, band: 0.17 },
 };
 const isTotal = (name) => name === "Ant" || name === "Tot";
@@ -141,7 +140,7 @@ export function drawStepThrough(stepper, data) {
                         d: years.map((year, i) => `M${x(year)},${yWarming(observed[i])}h0`).join("") }),
         opacity: (s) => VIEWS[s].opacity.obs },
       ...names.map((name) => ({
-        element: path({ class: "series-line", style: `stroke: ${STYLE[name].color}; stroke-width: ${STYLE[name].width}px; stroke-dasharray: ${STYLE[name].dash ?? "none"}` }),
+        element: path({ class: "series-line", style: `stroke: ${STYLE[name].color}; stroke-width: ${STYLE[name].width}px` }),
         path: (s) => linePath(y(name, s), source(name, s)["50"]), opacity: (s) => opacity(name, s) })),
       // The red dot at the end of the index, as on the Home page
       { element: endDot(plot, x, yWarming, years[last], values.gwi.Ant["50"][last], { color: "var(--c-step-human)" }),

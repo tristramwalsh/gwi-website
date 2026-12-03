@@ -5,8 +5,8 @@
  *   - observed annual temperatures: dots, with 5–95% whiskers   (series "obs")
  *   - human-induced warming: line and 5–95% band, red            (series "ant")
  *   - natural warming: line and band, blue                       (series "nat")
- *   - total forced warming: line and band, ink                   (series "tot")
- *   - internal variability: bars from zero, purple               (series "res")
+ *   - total forced warming: line and band, plum                  (series "tot")
+ *   - internal variability: bars from zero, blue-grey            (series "res")
  *   - a dashed line at the lower Paris goal (1.5 °C; the y axis labels it)
  *
  * All values are °C relative to the pre-industrial baseline.
@@ -69,7 +69,7 @@ export function drawLevelChart(container, legend, data, parisLower) {
 
     // Back to front: variability bars, bands, observations, then lines
     whiskers(plot, x, y, years, zeros, res["50"], { series: "res", color: COLOR.res, width: 3, opacity: 0.55 });
-    band(plot, x, y, years, tot["5"], tot["95"], { series: "tot", color: COLOR.tot, opacity: 0.07 });
+    band(plot, x, y, years, tot["5"], tot["95"], { series: "tot", color: COLOR.tot, opacity: 0.1 });
     band(plot, x, y, years, nat["5"], nat["95"], { series: "nat", color: COLOR.nat, opacity: 0.14 });
     band(plot, x, y, years, ant["5"], ant["95"], { series: "ant", color: COLOR.ant });
     whiskers(plot, x, y, years, obs["5"], obs["95"], { series: "obs", color: COLOR.obs });

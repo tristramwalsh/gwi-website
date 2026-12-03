@@ -96,7 +96,7 @@
        "legend": [("Total forced (model only)", "band", "var(--c-step-total)"), ("Observed", "observed", "var(--c-observed)"), ("Difference", "bars", "var(--c-step-variability)")],
        "rms": rms.compare, "source": gwi_source},
       {"short": "Constrain", "title": "Constrain with observations",
-       "text": "A least-squares fit scales each component so that the forced warming best matches observations, across many possible realisations of internal variability. The ranges narrow sharply, and what remains (purple) is internal variability.",
+       "text": "A least-squares fit scales each component so that the forced warming best matches observations, across many possible realisations of internal variability. The ranges narrow sharply, and what remains (blue-grey) is internal variability.",
        "legend": [("Total forced (constrained)", "band", "var(--c-step-total)"), ("Observed", "observed", "var(--c-observed)"), ("Internal variability", "bars", "var(--c-step-variability)")],
        "rms": rms.constrain, "source": gwi_source},
       {"short": "The index", "title": "Extract the Global Warming Index",
@@ -126,7 +126,7 @@
               <h3>{{ step.title }}</h3>
               <p>{{ step.text }}</p>
             </div>
-            {# The mismatch box (in the purple of the bars it measures) keeps its
+            {# The mismatch box (in the blue-grey of the bars it measures) keeps its
                space on every step, so the chart doesn't jump; it is only
                visible on the steps that have one #}
             <div class="stepper-rms"{% if step.rms is not defined %} aria-hidden="true" data-empty{% endif %}>
