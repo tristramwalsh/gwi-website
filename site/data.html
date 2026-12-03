@@ -10,6 +10,7 @@
   ("cite", "How to cite"),
   ("about", "Authors"),
   ("collaborate", "Request data and collaborate"),
+  ("api", "Live counter API"),
 ] %}
 
 {% block content %}
@@ -181,6 +182,24 @@
       <h2>Request data and collaborate</h2>
       <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide additional analyses for research projects, assessments, and policy work, and would be very happy to hear from you if you need something specific.</p>
       <p>Please <a href="{{ site.contact.url }}">contact us</a> with a description of what you need.</p>
+    </section>
+
+    {# Live counter API: api/current.json (build/outputs.py api_current),
+       for others to show the live counters on their own site or app (the
+       site's own counters read the same values from site_data.json). Last,
+       as most visitors won't need it. Its address and field names never
+       change, so this text needs no updates; the example reuses the formula
+       box from Methods 04. #}
+    <section id="api">
+      <h2>Live counter API</h2>
+      <p>To show the live counter of human-induced warming on your own website or app, use <a class="api-url" href="api/current.json">{{ site.site.url }}/api/current.json</a>. It gives a level at a basis time and a rate per year for total human-induced warming (in °C relative to {{ datasets.gwi.preindustrial | join("–") }}, with its uncertainty range) and its CO₂ and non-CO₂ parts, along with a credit field for this website that we kindly request that you display. It is updated with each release, and its address and fields stay the same. For example, in JavaScript:</p>
+<pre class="formula code">const url = "{{ site.site.url }}/api/current.json";
+const api = await (await fetch(url)).json();
+const { basis_time, Ant } = api.human_induced_warming;
+const year = 365.25 * 24 * 60 * 60 * 1000;   // in ms
+const years = (Date.now() - Date.parse(basis_time)) / year;
+const now = Ant["50"].level + Ant["50"].rate_per_year * years;
+const credit = api.credit;   // to show with it</pre>
     </section>
   </article>
 </div>

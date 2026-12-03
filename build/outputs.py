@@ -174,18 +174,23 @@ def api_current(data, inputs):
     """The static API: enough for anyone to compute today's values themselves.
 
     Its address (api/current.json) and field names stay fixed, so scripts
-    that read it keep working across data updates.
+    that read it keep working across data updates (fields may be added, but
+    never removed). It holds only the index's own figures, human-induced
+    warming and its parts, not the Home page's emissions and forcing
+    counters, which extend other people's data and could be mistaken for
+    their own figures in an embed. It is for showing the figures on other
+    websites and apps, so it carries a web-style credit line rather than
+    academic references (those are on the Data page).
     """
     release = inputs.datasets["gwi"]
+    site = inputs.site["site"]
     return {
         "formula": "value = level + rate_per_year * (now - basis_time) in years of 365.25 days",
         "human_induced_warming": data["live"]["warming"],
-        "cumulative_co2_emissions": data["live"]["co2_emissions"],
-        "non_co2_forcing": data["live"]["non_co2_forcing"],
+        "credit": f"{site['name']} ({site['url']})",
         "assessment": release["assessment"],
         "version": release["version"],
-        "citation": cited(inputs, release["cite"]["assessment"]["key"]),
-        "website": inputs.site["site"]["url"],
+        "website": site["url"],
     }
 
 

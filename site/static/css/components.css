@@ -2125,3 +2125,16 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 .team-earlier {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
+
+/* ---------------------------------------------------------------------------
+   Data page: live counter API
+   --------------------------------------------------------------------------- */
+/* The file's address: may break anywhere, so it fits on phones */
+.prose .api-url {
+  overflow-wrap: anywhere;
+}
+/* The example: the Methods formula box, smaller, so lines rarely scroll */
+.formula.code {
+  font-size: 13px;
+  line-height: 1.7;
+}
