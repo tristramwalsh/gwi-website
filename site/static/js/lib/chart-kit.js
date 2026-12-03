@@ -124,13 +124,13 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
 export function yAxis(plot, y, width, { step, format } = {}) {
   const [low, high] = y.domain().slice().sort((a, b) => a - b);
   const values = step
-    ? d3.range(Math.ceil(low / step), Math.floor(high / step) + 1).map((i) => i * step)
+    ? d3.range(Math.ceil(low / step - 1e-9), Math.floor(high / step + 1e-9) + 1).map((i) => i * step)
     : y.ticks(6);
   // Enough decimals to tell the labels apart (at least one for d3's ticks,
   // e.g. "+0.05" when they are 0.05 apart)
   const decimals = step
-    ? Math.max(0, -Math.floor(Math.log10(step)))
-    : Math.max(1, -Math.floor(Math.log10(d3.tickStep(low, high, 6))));
+    ? Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
+    : Math.max(1, -Math.floor(Math.log10(d3.tickStep(low, high, 6)) + 1e-9));
   const label = format || ((value) => (value === 0 ? "0" : signed(value, decimals)));
 
   const axis = svgElement(plot, "g", { class: "axis axis-y" });

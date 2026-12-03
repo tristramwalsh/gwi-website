@@ -86,7 +86,7 @@
 
     <div class="picker-presets" role="group" aria-label="Ready-made selections">
       {% for name, keys in presets %}
-      <button type="button" class="preset" data-components="{{ keys | join(' ') }}">{{ name }}</button>
+      <button type="button" class="preset" data-components="{{ keys | join(' ') }}" aria-pressed="false">{{ name }}</button>
       {% endfor %}
       <button type="button" class="picker-clear" id="picker-clear">Clear selection</button>
     </div>

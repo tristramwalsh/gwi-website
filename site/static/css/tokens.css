@@ -175,6 +175,8 @@
     --link-hover: hsl(var(--highlight-hue) 85% 62%);
 
     --c-total: #B884B4;         /* plum, lightened to show on the dark background */
+    --c-explorer-co2: #B05A40;      /* dark brown and navy, lightened for thin lines and text */
+    --c-explorer-volcanic: #586CE0;
   }
 }
 

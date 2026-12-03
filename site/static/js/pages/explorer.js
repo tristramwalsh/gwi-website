@@ -36,14 +36,20 @@ import { explorerChart } from "../charts/explorer.js";
 import { signed } from "../lib/format.js";
 
 const MIN_SPAN = 10;   // the shortest period shown, in years
+// 3 decimal places on this page only (the rest of the site uses 2): small
+// but real signals such as the solar cycle would otherwise read as 0.00
+const DECIMALS = 3;    // decimal places in the readout (matches charts/explorer.js)
 
 let changed = () => {};   // redraws the charts, once they exist (below)
+let pinned = null;        // the year pinned by a click, or null
+let pointed = null;       // the year under the pointer, or null
 
 // -----------------------------------------------------------------------------
 // Component picker
 // -----------------------------------------------------------------------------
 
 const boxes = [...document.querySelectorAll(".picker-tree input")];
+const pickerPresets = [...document.querySelectorAll(".picker-presets .preset")];
 const count = document.getElementById("picker-count");
 
 // Each component's parent in the tree (null at the top): the nearest row
@@ -69,9 +75,14 @@ function selection() {
   }));
 }
 
-/** Show the number picked, and redraw. */
+/** Show the number picked, which ready-made selection (if any) it is, and redraw. */
 function update() {
-  count.textContent = boxes.filter((box) => box.checked).length;
+  const checked = new Set(boxes.filter((box) => box.checked).map((box) => box.value));
+  count.textContent = checked.size;
+  for (const button of pickerPresets) {
+    const keys = button.dataset.components.split(" ");
+    button.setAttribute("aria-pressed", keys.length === checked.size && keys.every((k) => checked.has(k)));
+  }
   changed();
 }
 
@@ -82,7 +93,7 @@ function pick(keys) {
 }
 
 for (const box of boxes) box.addEventListener("change", update);
-for (const button of document.querySelectorAll(".picker-presets .preset")) {
+for (const button of pickerPresets) {
   button.addEventListener("click", () => pick(button.dataset.components.split(" ")));
 }
 document.getElementById("picker-clear").addEventListener("click", () => pick([]));
@@ -120,10 +131,14 @@ function showPeriod() {
   changed();
 }
 
-/** Set the period to these years. */
+/** Set the period to these years, releasing any mark left outside it. */
 function setPeriod(start, end) {
+  start = Number(start);
+  end = Number(end);
   from.value = start;
   to.value = end;
+  if (pinned !== null && (pinned < start || pinned > end)) pinned = null;
+  pointed = null;
   showPeriod();
 }
 
@@ -161,14 +176,31 @@ rangesSwitch.addEventListener("click", () => {
 const data = await loadSiteData();
 const annual = data.series.gwi_annual;
 const rates = data.series.gwi_rates;
+const obsAnnual = data.series.obs_annual;
+const obsRates = data.series.obs_rates;
+
+/** Pick out byPercentile's values at years (null where sourceYears has none), scaled by scale. */
+function align(years, sourceYears, byPercentile, scale = 1) {
+  const indexOf = new Map(sourceYears.map((year, i) => [year, i]));
+  return Object.fromEntries(Object.entries(byPercentile).map(([p, values]) => [
+    p,
+    years.map((year) => (indexOf.has(year) ? values[indexOf.get(year)] * scale : null)),
+  ]));
+}
+
 // Each component's values by percentile ({"5", "50", "95"}, one per year):
 // its level in °C, and its rate in °C per decade (the rates files are per
-// year). Observed warming has files of its own.
-const perDecade = (byPercentile) =>
-  Object.fromEntries(Object.entries(byPercentile).map(([p, values]) => [p, values.map((v) => v * 10)]));
-const levels = { ...annual.values, Obs: data.series.obs_annual.values.Obs };
-const decadal = Object.fromEntries(
-  Object.entries({ ...rates.values, Obs: data.series.obs_rates.values.Obs }).map(([key, values]) => [key, perDecade(values)]));
+// year). Observed warming has files of its own, which may cover a different
+// span of years, so they are lined up by year onto the GWI series.
+const rateYears = rates.index.filter((year) => year >= first && year <= last);
+const levels = {
+  ...annual.values,
+  Obs: align(annual.index, obsAnnual.index, obsAnnual.values.Obs),
+};
+const decadal = {
+  ...Object.fromEntries(Object.entries(rates.values).map(([key, values]) => [key, align(rateYears, rates.index, values, 10)])),
+  Obs: align(rateYears, obsRates.index, obsRates.values.Obs, 10),
+};
 
 // -----------------------------------------------------------------------------
 // Charts, and the year they mark
@@ -178,8 +210,6 @@ const decadal = Object.fromEntries(
 // pointer (null: none)
 const hint = document.getElementById("explorer-hint");
 const hintText = hint.textContent;   // as written in explorer.html
-let pinned = null;
-let pointed = null;
 
 function showMarks() {
   const year = pinned ?? pointed;
@@ -197,7 +227,7 @@ const pointer = {
   },
   onClick: (year) => { pinned = pinned === null ? year : null; showMarks(); },
   onZoom: zoomTo,
-  onReset: () => { pinned = null; setPeriod(first, last); showMarks(); },
+  onReset: () => { pinned = null; setPeriod(first, last); },
 };
 
 const [baseFrom, baseTo] = document.getElementById("level-chart").dataset.baseline.split(" ").map(Number);
@@ -210,9 +240,9 @@ const charts = [
     ...pointer,
   }),
   explorerChart(document.getElementById("rate-chart"), {
-    seriesYears: rates.index,
+    seriesYears: rateYears,
     valuesOf: (key) => decadal[key],
-    region: { from: first, to: rates.index[0], label: ["Decadal rates start", `in ${rates.index[0]}`], hatched: true },
+    region: { from: first, to: rateYears[0] ?? first, label: ["Decadal rates start", `in ${rateYears[0]}`], hatched: true },
     label: "Chart of the rate of warming from each component picked, in °C per decade",
     ...pointer,
   }),
@@ -257,10 +287,14 @@ function treeRows(picked) {
 function showReadout() {
   const year = pinned ?? pointed ?? period().end;
   const level = annual.index.indexOf(year);
-  const rate = rates.index.indexOf(year);   // -1 before the first decade
-  const range = (values, i) => `${signed(values["5"][i], 2)} to ${signed(values["95"][i], 2)}`;
+  const rate = rateYears.indexOf(year);   // -1 before the first decade
+  const cells = (values, i) => (i < 0 || values["50"][i] === null
+    ? ["–", ""]
+    : [signed(values["50"][i], DECIMALS), `${signed(values["5"][i], DECIMALS)} to ${signed(values["95"][i], DECIMALS)}`]);
   for (const span of readoutYears) span.textContent = year;
   readoutRows.replaceChildren(...treeRows(selection()).map(({ key, name, color, legendSymbol, depth, isLast, rails, group }) => {
+    const [levelValue, levelRange] = cells(levels[key], level);
+    const [rateValue, rateRange] = cells(decadal[key], rate);
     const row = document.createElement("tr");
     row.innerHTML = `
       <td><span class="tree-label">
@@ -269,10 +303,10 @@ function showReadout() {
         <span class="tree-key" style="--series: ${color}"></span>
         <span class="tree-name${group ? " is-group" : ""}"></span>
       </span></td>
-      <td class="readout-number">${signed(levels[key]["50"][level], 2)}</td>
-      <td class="readout-range">${range(levels[key], level)}</td>
-      <td class="readout-number">${rate < 0 ? "–" : signed(decadal[key]["50"][rate], 2)}</td>
-      <td class="readout-range">${rate < 0 ? "" : range(decadal[key], rate)}</td>`;
+      <td class="readout-number">${levelValue}</td>
+      <td class="readout-range">${levelRange}</td>
+      <td class="readout-number">${rateValue}</td>
+      <td class="readout-range">${rateRange}</td>`;
     row.querySelector(".tree-key").append(legendSymbol.cloneNode(true));
     row.querySelector(".tree-name").textContent = name;   // as text, never as HTML
     return row;
@@ -285,6 +319,6 @@ function showReadout() {
 
 changed = () => {
   for (const chart of charts) chart.update(selection(), period(), showRanges());
-  showReadout();
+  showMarks();
 };
 changed();

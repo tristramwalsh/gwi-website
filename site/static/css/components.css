@@ -2458,7 +2458,7 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 }
 .readout {
   width: 100%;
-  min-width: 600px;
+  min-width: 640px;
   border-collapse: collapse;
 }
 .readout th {   /* each heading is over a value and its range */
@@ -2490,13 +2490,15 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   height: 46px;
 }
 .readout-number {
+  width: 5em;
   text-align: right;
   font: 500 15px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   white-space: nowrap;
 }
-.readout-range {   /* lighter than the values they go with */
+.readout-range {   /* lighter than the values they go with; fixed width so "–" rows don't shift columns */
+  width: 11.5em;
   font: 300 13px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -2506,14 +2508,6 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   margin: 12px 0 0;
   font: 400 13px/1.4 var(--font-body);
   color: var(--muted);
-}
-/* Each component's symbol: a copy of its symbol in the picker (as in the
-   chart legends), always in its colour */
-.readout .legend-symbol {
-  color: var(--series);
-}
-.readout .legend-observed circle {
-  fill: currentColor;
 }
 
 /* "Show 5–95% ranges": a switch, ink when on */
