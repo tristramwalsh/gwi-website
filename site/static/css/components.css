@@ -2384,6 +2384,14 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   margin: 0;
   padding-top: 32px;
 }
+/* On phones the charts run into the page's side padding, as space is tight
+   (the axis labels sit inside the chart's own margins, so nothing touches
+   the screen edge) */
+@media (max-width: 639px) {
+  .explorer-chart .chart-scroll {
+    margin: 0 calc(-1 * var(--gutter));
+  }
+}
 /* "Level of warming" with its units after it, smaller and muted */
 .explorer-chart-title {
   margin: 0;
