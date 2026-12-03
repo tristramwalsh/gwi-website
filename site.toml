@@ -103,3 +103,40 @@ rho = 0.003                 # rate of adjustment to constant forcing (RACF), fra
 [cite]
 methodology = { key = "Haustein.2017", label = "Uncertainty study", about = "The proposal to provide the index in real time, with a study of what contributes to its uncertainty." }
 policy = { key = "Otto.2015", label = "Policy proposal", about = "The proposal to track an index of human-induced warming against temperature goals." }
+
+
+# -----------------------------------------------------------------------------
+# Team
+# -----------------------------------------------------------------------------
+# The people behind the index, shown under "Authors" on the Data page. Names,
+# affiliations and public staff pages only: no email addresses or other
+# contact details. Who is listed where is to agree with Myles (PLAN M6).
+
+# The current team, in this order: name, affiliation, staff page, and an
+# optional role tag (e.g. "Lead"). Affiliations to confirm before launch.
+[[team]]
+name = "Tristram Walsh"
+affiliation = "Environmental Change Institute, University of Oxford"
+url = "https://www.geog.ox.ac.uk/graduate/research/twalsh.html"
+role = "Lead"
+
+[[team]]
+name = "Chris Smith"
+affiliation = "International Institute for Applied Systems Analysis (IIASA)"
+url = "https://iiasa.ac.at/staff/chris-smith"
+
+[[team]]
+name = "Myles R. Allen"
+affiliation = "Environmental Change Institute, University of Oxford"
+url = "https://www.geog.ox.ac.uk/staff/mallen.html"
+
+[[team]]
+name = "Piers M. Forster"
+affiliation = "Priestley International Centre for Climate, University of Leeds"
+url = "https://environment.leeds.ac.uk/staff/1267/professor-piers-forster"
+
+[credits]
+# Earlier members of the team, shown by name only (affiliations change, and
+# can't be kept up to date here), alphabetically by family name
+contributors = ["David J. Frame", "Karsten Haustein", "H. Damon Matthews",
+                "Daniel M. Mitchell", "Alexander Otto", "Friederike E. L. Otto"]

@@ -2078,3 +2078,50 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 .cite-button:hover {
   background: var(--panel);
 }
+
+/* ---------------------------------------------------------------------------
+   Data page: authors
+   --------------------------------------------------------------------------- */
+/* The current team: name (linked) and affiliation, two across (one on
+   phones), each between rules */
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: 24px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.team li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.team-name {
+  font: 600 15px/1.4 var(--font-body);
+  color: var(--ink);
+}
+.team-affiliation {
+  font: 400 13px/1.5 var(--font-body);
+  color: var(--muted);
+}
+/* A role, e.g. "Lead": a small tinted tag after the name */
+.team-tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--tint-ink);
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+/* Earlier contributors: names only, so three across */
+.team-earlier {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}

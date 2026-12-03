@@ -8,6 +8,7 @@
 {% set sections = [
   ("downloads", "Downloads"),
   ("cite", "How to cite"),
+  ("about", "Authors"),
 ] %}
 
 {% block content %}
@@ -144,6 +145,32 @@
          today's date in place of "[date]", ready to copy. #}
       <p class="cite-website">To cite the website itself, for example in an article:<br>
         <span class="cite-website-reference">{{ site.site.name }}, {{ website_updated[:4] }}. {{ site.organisation.name }}. {{ site.site.url }} (accessed <span id="access-date">[date]</span>).</span></p>
+    </section>
+
+    {# Authors: who develops the index, the current team (site.toml [[team]],
+       each linked to their staff page) and earlier contributors, by name
+       only ([credits] contributors). The id is "about", which the footer's
+       "Team" link points to. #}
+    <section id="about">
+      <h2>Authors</h2>
+      <p>The Global Warming Index is developed and maintained by researchers at the {{ site.organisation.name }}, with collaborators at the institutions below. The index is assessed each year for the Indicators of Global Climate Change, and may receive interim updates in between as the methods and data improve.</p>
+
+      <h3>Team</h3>
+      <ul class="team">
+        {% for person in site.team %}
+        <li>
+          <span class="team-name"><a href="{{ person.url }}">{{ person.name }}</a>{% if person.get("role") %} <span class="team-tag">{{ person.role }}</span>{% endif %}</span>
+          <span class="team-affiliation">{{ person.affiliation }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <h3>Contributors to earlier versions</h3>
+      <ul class="team team-earlier">
+        {% for name in site.credits.contributors %}
+        <li><span class="team-name">{{ name }}</span></li>
+        {% endfor %}
+      </ul>
     </section>
   </article>
 </div>
