@@ -30,9 +30,8 @@ url = "https://www.eci.ox.ac.uk"
 goatcounter = "global-warming-index"
 
 [contact]
-# "Get in touch" on the Data page links to this page, which carries current
-# contact details (so no email address is needed here).
-name = "Tristram Walsh"
+# "Contact us" links (Data page, README) go to this page, which carries
+# current contact details (so no email address is needed here).
 url = "https://www.geog.ox.ac.uk/graduate/research/twalsh.html"
 
 [licence]

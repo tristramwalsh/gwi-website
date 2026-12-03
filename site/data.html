@@ -9,6 +9,7 @@
   ("downloads", "Downloads"),
   ("cite", "How to cite"),
   ("about", "Authors"),
+  ("collaborate", "Request data and collaborate"),
 ] %}
 
 {% block content %}
@@ -171,6 +172,15 @@
         <li><span class="team-name">{{ name }}</span></li>
         {% endfor %}
       </ul>
+    </section>
+
+    {# Request data and collaborate: outputs beyond the downloads, and
+       analyses for other projects, on request (site.toml [contact]: a link
+       to a page with current contact details, so no email address here). #}
+    <section id="collaborate">
+      <h2>Request data and collaborate</h2>
+      <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide additional analyses for research projects, assessments, and policy work, and would be very happy to hear from you if you need something specific.</p>
+      <p>Please <a href="{{ site.contact.url }}">contact us</a> with a description of what you need.</p>
     </section>
   </article>
 </div>
