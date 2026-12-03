@@ -99,12 +99,12 @@ url = ""
 # Details are in emissions/cumulative-co2-including-land.metadata.json.
 [emissions]
 name = "Global Carbon Budget"
-version = "2025"
+version = "2026"
 institution = "Global Carbon Project, via Our World in Data"
 reference = "Friedlingstein.2026"
-credit = "Global Carbon Budget (2025), with major processing by Our World in Data"  # attribution Our World in Data asks for
+credit = "Global Carbon Budget (2026), with major processing by Our World in Data"  # attribution Our World in Data asks for
 url = "https://ourworldindata.org/grapher/cumulative-co2-including-land"
-downloaded = "2026-01-15"
+downloaded = "2026-12-03"
 
 
 # -----------------------------------------------------------------------------

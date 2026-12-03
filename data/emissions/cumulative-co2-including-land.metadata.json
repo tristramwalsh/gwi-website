@@ -1,10 +1,10 @@
 {
   "chart": {
     "title": "Cumulative CO₂ emissions including land-use change",
-    "subtitle": "Emissions include those from [fossil fuels and industry](#dod:fossilemissions), and [land-use change](#dod:land-use-change-emissions). They are measured as the cumulative total since 1850, in tonnes.",
+    "subtitle": "Emissions include those from fossil fuels and industry, and land-use change. They are measured as the cumulative total since 1850, in tonnes.",
     "note": "Emissions from land-use change can be positive or negative depending on whether carbon is emitted or sequestered.",
-    "citation": "Global Carbon Budget (2025)",
-    "originalChartUrl": "https://ourworldindata.org/grapher/cumulative-co2-including-land?tab=line&country=~OWID_WRL&overlay=download-data&v=1&csvType=filtered&useColumnShortNames=false",
+    "citation": "Global Carbon Budget (2026)",
+    "originalChartUrl": "https://ourworldindata.org/grapher/cumulative-co2-including-land?tab=line&country=~OWID_WRL&v=1&csvType=filtered&useColumnShortNames=false",
     "selection": [
       "United States",
       "United Kingdom",
@@ -18,28 +18,24 @@
       "titleShort": "Cumulative CO₂ emissions including land-use change",
       "titleLong": "Cumulative CO₂ emissions including land-use change",
       "descriptionShort": "Total cumulative emissions of carbon dioxide (CO₂), including land-use change, since the first year of available data, measured in tonnes.",
-      "descriptionKey": [
-        "This data is based on territorial emissions, meaning the emissions produced within a country's borders, but not those from imported goods. For example, emissions from imported steel are counted in the country where the steel is produced. To learn more and look at emissions adjusted for trade, read our article: [How do CO₂ emissions compare when we adjust for trade?](https://ourworldindata.org/consumption-based-co2)",
-        "Emissions from international aviation and shipping are not included in the data for any individual country or region. They are only counted in the global total."
-      ],
-      "descriptionProcessing": "- Global emissions are converted from tonnes of carbon to tonnes of carbon dioxide (CO₂) using a factor of 3.664. This is the conversion factor [recommended by the Global Carbon Project](https://globalcarbonbudgetdata.org/downloads/jGJH0-data/Global+Carbon+Budget+v2024+Dataset+Descriptions.pdf). It reflects that one tonne of carbon, when fully oxidized, forms 3.664 tonnes of CO₂, based on the relative molecular weights of carbon and oxygen in CO₂.\n- Emissions from the 1991 Kuwaiti oil fires are included in Kuwait's emissions for that year.",
+      "descriptionKey": "- This data is based on territorial emissions, meaning the emissions produced within a country's borders, but not those from imported goods. For example, emissions from imported steel are counted in the country where the steel is produced. To learn more and look at emissions adjusted for trade, read our article: [How do CO₂ emissions compare when we adjust for trade?](https://ourworldindata.org/consumption-based-co2)\n- Emissions from international aviation and shipping are not included in the data for any individual country or region. They are only counted in the global total.",
+      "descriptionProcessing": "- Global emissions are converted from tonnes of carbon to tonnes of carbon dioxide (CO₂) using a factor of 3.664. This is the conversion factor [recommended by the Global Carbon Project](https://globalcarbonbudget.org/download/2454/). It reflects that one tonne of carbon, when fully oxidized, forms 3.664 tonnes of CO₂, based on the relative molecular weights of carbon and oxygen in CO₂.\n- Emissions from the 1991 Kuwaiti oil fires are included in Kuwait's emissions for that year.\n- Land-use change emissions for each country are the average of the estimates from the three models used by the Global Carbon Project (BLUE, OSCAR and LUCE).",
       "shortUnit": "t",
       "unit": "tonnes",
-      "timespan": "1850-2024",
+      "timespan": "1850-2025",
       "type": "Numeric",
-      "owidVariableId": 1119885,
+      "owidVariableId": 1356753,
       "shortName": "cumulative_emissions_total_including_land_use_change",
-      "lastUpdated": "2025-11-13",
-      "nextUpdate": "2026-11-13",
-      "citationShort": "Global Carbon Budget (2025) – with major processing by Our World in Data",
-      "citationLong": "Global Carbon Budget (2025) – with major processing by Our World in Data. “Cumulative CO₂ emissions including land-use change” [dataset]. Global Carbon Project, “Global Carbon Budget v15” [original data].",
-      "fullMetadata": "https://api.ourworldindata.org/v1/indicators/1119885.metadata.json"
+      "lastUpdated": "2026-11-10",
+      "nextUpdate": "2027-11-10",
+      "citationShort": "Global Carbon Budget (2026) – with major processing by Our World in Data",
+      "citationLong": "Global Carbon Budget (2026) – with major processing by Our World in Data. “Cumulative CO₂ emissions including land-use change” [dataset]. Global Carbon Project, “Global Carbon Budget v11” [original data].",
+      "fullMetadata": "https://api.ourworldindata.org/v1/indicators/1356753.metadata.json"
     }
   },
-  "dateDownloaded": "2026-01-15",
+  "dateDownloaded": "2026-12-03",
   "activeFilters": {
     "country": "~OWID_WRL",
-    "tab": "line",
-    "overlay": "download-data"
+    "tab": "line"
   }
 }
