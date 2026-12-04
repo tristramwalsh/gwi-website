@@ -61,13 +61,26 @@ export function svgElement(parent, tag, attributes = {}) {
 /**
  * Create an empty chart in container (an HTML element; its width sets the
  * chart's width). On narrow screens the chart keeps minWidth and the
- * container scrolls sideways (give it the class "chart-scroll").
+ * container scrolls sideways (give it the class "chart-scroll"), opening
+ * at the chart's recent end: scrolled just far enough to show the last
+ * year on the x axis in full. While it scrolls, the y axis's labels stay
+ * at the left edge of the view, on top of the chart: they are moved into
+ * a layer pinned there by CSS (.chart-pinned, position: sticky), so they
+ * keep up with the scrolling exactly, with no script running as it scrolls.
  */
 export function createChart(container, { height = 460, minWidth = 600, margin = MARGIN, label = "" } = {}) {
+  const pinned = document.createElement("div");   // the layer for the y axis's labels (above)
+  pinned.className = "chart-pinned";
+  pinned.setAttribute("aria-hidden", "true");      // the chart's own label describes it
+  container.append(pinned);
   const svg = svgElement(container, "svg", { class: "chart", role: "img", "aria-label": label });
   const hidden = new Set();   // names of the series currently switched off
   let drawPlot = null;
   let drawnWidth = 0;
+  let scrolled = false;   // whether it has been scrolled to its recent end yet
+  // The container's width in whole pixels, rounded down: some phones have
+  // fractional widths, and rounding up would leave a sliver to scroll
+  const containerWidth = () => Math.floor(container.getBoundingClientRect().width);
 
   // Mark every element of a hidden series with the class "off" (CSS fades it out)
   function applyVisibility() {
@@ -79,7 +92,7 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
   // Clear the SVG and draw it again at the container's current width
   function redraw() {
     if (!drawPlot) return;
-    drawnWidth = container.clientWidth;
+    drawnWidth = containerWidth();
     const width = Math.max(drawnWidth, minWidth);
     svg.setAttribute("width", width);
     svg.setAttribute("height", height);
@@ -93,10 +106,29 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
       isVisible: (series) => !hidden.has(series),
     });
     applyVisibility();
+    // Too wide to fit: move the y axis's labels into the pinned layer, in
+    // the same place relative to the plot
+    pinned.replaceChildren();
+    if (width > drawnWidth) {
+      const labels = svgElement(svgElement(pinned, "svg", { class: "chart", width: margin.left, height }), "g", {
+        transform: `translate(${margin.left},${margin.top})`,
+      });
+      for (const axis of plot.querySelectorAll(".axis-y")) labels.append(...axis.querySelectorAll(":scope > text"));
+    }
+    // The first time it is too wide to fit, open at its recent end (above):
+    // the right edge of the x axis's last label, or else of the plot
+    if (!scrolled && drawnWidth > 0 && width > drawnWidth) {   // (0: not shown yet)
+      const last = [...svg.querySelectorAll(".axis-x text")].pop();
+      const end = last
+        ? last.getBoundingClientRect().right - svg.getBoundingClientRect().left
+        : width - margin.right;
+      container.scrollLeft = Math.ceil(end) - drawnWidth;
+      scrolled = true;
+    }
   }
 
   new ResizeObserver(() => {
-    if (container.clientWidth !== drawnWidth) redraw();
+    if (containerWidth() !== drawnWidth) redraw();
   }).observe(container);
 
   return {

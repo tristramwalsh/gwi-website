@@ -1795,6 +1795,23 @@ input:focus-visible + .legend-symbol {
   font: 400 12px/1 var(--font-mono);
   fill: var(--muted);
 }
+/* The y axis's labels on a chart that scrolls sideways (chart-kit.js): a
+   layer that takes no space, pinned to the left edge of the view and drawn
+   over the chart. The labels have a halo of the page colour, to read over
+   the lines beneath, and never get in the way of the pointer. */
+.chart-pinned {
+  position: sticky;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.chart-pinned text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
 .chart .grid,
 .chart .tick {     /* year tick marks: as quiet as the gridlines */
   stroke: var(--grid);
