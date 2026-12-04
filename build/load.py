@@ -5,7 +5,7 @@ files in data/ directly:
 
 - the GWI pipeline summary CSVs in data/gwi, data/obs, data/erf and
   data/priors (all in one shared two-row-header format);
-- the Our World in Data cumulative CO2 emissions file in data/emissions;
+- the Global Carbon Budget workbook (global CO2 emissions) in data/emissions;
 - data/datasets.toml and site.toml (hand-written settings);
 - citations.bib (references).
 
@@ -36,7 +36,15 @@ SUMMARY_FILES = {
     "erf": "erf/timeseries.csv",
     "priors": "priors/timeseries.csv",
 }
-EMISSIONS_FILE = "emissions/cumulative-co2-including-land.csv"
+EMISSIONS_FILE = "emissions/global-carbon-budget.xlsx"
+
+# The Global Carbon Budget workbook: the sheet and columns read from it.
+# Emissions there are in GtC per year; 1 tonne of carbon makes 3.664 tonnes of
+# CO2, the factor the Global Carbon Project recommends.
+GCB_SHEET = "Historical Budget"
+GCB_FOSSIL = "fossil emissions excluding carbonation"
+GCB_LAND_USE = "land-use change emissions"
+CO2_PER_C = 3.664
 
 # Bibliography fields kept from citations.bib. Anything else a reference
 # manager exports (abstracts, ISSNs, local file paths, ...) is dropped.
@@ -74,21 +82,37 @@ def read_summary_csv(path):
 # External datasets
 # -----------------------------------------------------------------------------
 
-def read_owid_emissions(path):
-    """Read the Our World in Data cumulative CO2 emissions file.
+def read_gcb_emissions(path, release_year):
+    """Read cumulative CO2 emissions from the Global Carbon Budget workbook.
 
-    OWID data packages have the columns Entity, Code, Year, then one data
-    column (here, cumulative emissions in tonnes of CO2). Only the World row
-    (code OWID_WRL) is used.
+    The workbook's "Historical Budget" sheet has a few rows of notes, then a
+    table with one row per year and a column per part of the carbon budget,
+    in GtC per year. Two columns are used: fossil fuels and industry, and
+    land-use change. Land-use change starts in 1850, so the total does too.
 
-    Returns a Series of cumulative emissions (tonnes CO2) indexed by year.
+    The last row of each release is a projection for the year it comes out
+    in (release_year, the version in datasets.toml), so it is left out:
+    every year kept is an estimate of what was actually emitted.
+
+    Returns a Series of cumulative emissions (tonnes CO2) indexed by year,
+    the running total of fossil plus land-use emissions since 1850.
     """
-    df = pd.read_csv(path)
-    world = df[df["Code"] == "OWID_WRL"]
-    # The data column's title can change between downloads, so take it by
-    # position: it's the only column after the three standard ones.
-    value_column = df.columns[3]
-    series = world.set_index("Year")[value_column].astype(float)
+    sheet = pd.read_excel(path, sheet_name=GCB_SHEET, header=None)
+    # The table starts at the row whose first cell is "Year"
+    header = sheet.index[sheet[0] == "Year"][0]
+    table = sheet.iloc[header + 1:].set_axis(sheet.iloc[header], axis=1).set_index("Year")
+    table.index = table.index.astype(int)
+
+    # Annual emissions in tonnes of CO2, from 1850 to the last full year
+    annual = pd.DataFrame({
+        "fossil": table[GCB_FOSSIL],
+        "land_use": table[GCB_LAND_USE],
+    }).astype(float).loc[1850:release_year - 1] * CO2_PER_C * 1e9
+    if annual.isna().any().any():
+        missing = annual.index[annual.isna().any(axis=1)].tolist()
+        raise ValueError(f"{path}: no {GCB_SHEET} emissions for {missing}")
+
+    series = (annual["fossil"] + annual["land_use"]).cumsum()
     series.index.name = "year"
     series.name = "cumulative_co2_t"
     return series
@@ -163,10 +187,11 @@ def load_inputs(root=ROOT):
     """Read every input file. root is the repository root (tests pass another)."""
     root = Path(root)
     data = root / "data"
+    datasets = read_toml(data / "datasets.toml")
     return Inputs(
         summaries={name: read_summary_csv(data / rel) for name, rel in SUMMARY_FILES.items()},
-        emissions=read_owid_emissions(data / EMISSIONS_FILE),
-        datasets=read_toml(data / "datasets.toml"),
+        emissions=read_gcb_emissions(data / EMISSIONS_FILE, int(datasets["emissions"]["version"])),
+        datasets=datasets,
         site=read_toml(root / "site.toml"),
         citations=read_citations(root / "citations.bib"),
     )

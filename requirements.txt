@@ -8,6 +8,7 @@
 pandas==3.1.2          # reading the data files
 bibtexparser==2.1.0    # reading citations.bib
 jinja2==3.1.6          # page templates
+openpyxl==3.1.5        # reading the Global Carbon Budget workbook (.xlsx)
 
 # Installed by the packages above
 numpy==2.5.5
@@ -15,3 +16,4 @@ python-dateutil==4.0.0
 tzdata==2026.6
 pylatexenc==2.11
 markupsafe==3.0.4
+et-xmlfile==2.0.0

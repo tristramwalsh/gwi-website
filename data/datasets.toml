@@ -24,7 +24,7 @@
 "obs/headlines.csv" = "Obs_headlines-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
 "erf/timeseries.csv" = "ERF_timeseries-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--1000.csv"
 "priors/timeseries.csv" = "PRIOR_timeseries-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--28000.csv"
-"emissions/cumulative-co2-including-land.csv" = "cumulative-co2-including-land.csv"
+"emissions/global-carbon-budget.xlsx" = "Global_Carbon_Budget_2026_v0.1.xlsx"
 
 
 # -----------------------------------------------------------------------------
@@ -112,16 +112,16 @@ name = "CMIP6 pre-industrial control runs"
 reference = "Nicholls.2021"
 url = ""
 
-# Cumulative CO2 emissions (emissions/), downloaded from Our World in Data.
-# Details are in emissions/cumulative-co2-including-land.metadata.json.
+# Global CO2 emissions (emissions/), the Global Carbon Project's workbook
+# "Global Carbon Budget v<version> [xlsx]". version is the release year: its
+# projection for that year is left out (build/load.py read_gcb_emissions).
 [emissions]
 name = "Global Carbon Budget"
 version = "2026"
-institution = "Global Carbon Project, via Our World in Data"
+institution = "Global Carbon Project"
 reference = "Friedlingstein.2026"
-credit = "Global Carbon Budget (2026), with major processing by Our World in Data"  # attribution Our World in Data asks for
-url = "https://ourworldindata.org/grapher/cumulative-co2-including-land"
-downloaded = "2026-12-03"
+url = "https://doi.org/10.18160/GCP-2026"  # the workbook's data record
+downloaded = "2026-12-04"
 
 
 # -----------------------------------------------------------------------------

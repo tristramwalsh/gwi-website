@@ -45,8 +45,7 @@ Downloaded from elsewhere and kept in their original format.
 
 | File | What it is | Source |
 |---|---|---|
-| `emissions/cumulative-co2-including-land.csv` | World cumulative CO₂ emissions, including land use, since 1850 | Our World in Data (Global Carbon Budget), downloaded as a data package |
-| `emissions/*.metadata.json`, `emissions/readme.md` | The metadata and readme that come with the data package | Our World in Data |
+| `emissions/global-carbon-budget.xlsx` | The Global Carbon Budget workbook. The website reads its "Historical Budget" sheet: global fossil and land-use CO₂ emissions per year, added up from 1850 | Global Carbon Project, "Global Carbon Budget v<year> [xlsx]" on its [data hub](https://globalcarbonbudget.org/datahub/) |
 
 ### Format of the GWI pipeline files
 
@@ -99,11 +98,15 @@ attribution dataset is used.
    names (`site.toml` `[components]`): the build stops and names any
    variable that is missing from either or no longer in the data. A new
    component also needs a place in the Home breakdown and the Explorer.
-2. **Update the emissions** if a new Global Carbon Budget is out: download the
-   "Cumulative CO₂ emissions including land-use change" data package for the
-   World from Our World in Data, and replace all three files in `emissions/`.
-   If the emissions data ends before the warming data, the website extends it
-   with a 10-year linear fit until the new release arrives.
+2. **Update the emissions** if a new Global Carbon Budget is out (each
+   November): download "Global Carbon Budget v<year> [xlsx]" from the Global
+   Carbon Project's [data hub](https://globalcarbonbudget.org/datahub/) and
+   save it over `emissions/global-carbon-budget.xlsx`. Then set `[emissions]`
+   `version` in `datasets.toml` to the release year: the workbook's row for
+   that year is a projection, which the website leaves out. If the sheet or
+   column names have changed, the build stops; update them at the top of
+   `build/load.py`. If the emissions data ends before the warming data, the
+   website extends it with a 10-year linear fit until the new release arrives.
 3. **Update `datasets.toml`** by hand:
    - `[source_files]`: the original name of every file you copied in.
    - `[gwi]`: run name, assessment, pre-industrial baseline, release version
@@ -125,7 +128,8 @@ attribution dataset is used.
      shown on the site, and `reference`, the BibTeX key in `citations.bib` of
      the paper that describes the dataset. Check these carefully if any input
      dataset has changed.
-   - `[emissions]`: version and download date.
+   - `[emissions]`: release year (`version`), the release's data record
+     (`url`, https://doi.org/10.18160/GCP-<year>) and download date.
    - `[ensemble]`: **check every ensemble size by hand.** They are shown in
      Methods ("Uncertainty") and are not read from the data files.
 4. **Update `citations.bib`** (in the repository root): export it from your
