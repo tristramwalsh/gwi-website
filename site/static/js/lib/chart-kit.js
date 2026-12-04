@@ -48,6 +48,9 @@ export const SERIES_COLOR = {
 // Space around the plot for the axis labels, in pixels
 const MARGIN = { top: 12, right: 56, bottom: 32, left: 52 };
 
+// Each chart's redraw and margin, by its container (for drawnAt, below)
+const charts = new WeakMap();
+
 /** Add an SVG element with the given attributes to parent, and return it. */
 export function svgElement(parent, tag, attributes = {}) {
   const element = document.createElementNS(SVG_NS, tag);
@@ -89,10 +92,11 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
     }
   }
 
-  // Clear the SVG and draw it again at the container's current width
-  function redraw() {
+  // Clear the SVG and draw it again at the container's current width (or
+  // at atWidth, for drawnAt)
+  function redraw(atWidth) {
     if (!drawPlot) return;
-    drawnWidth = containerWidth();
+    drawnWidth = atWidth ?? containerWidth();
     const width = Math.max(drawnWidth, minWidth);
     svg.setAttribute("width", width);
     svg.setAttribute("height", height);
@@ -106,6 +110,10 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
       isVisible: (series) => !hidden.has(series),
     });
     applyVisibility();
+    // Tell the figure where the plot ends, so the tools above it (Data, PNG)
+    // line up with its right edge, not the margin beyond it (components.css,
+    // .chart-tools). Too wide to fit, the plot runs on out of view: no margin.
+    container.parentElement.style.setProperty("--plot-margin-right", `${width > drawnWidth ? 0 : margin.right}px`);
     // Too wide to fit: move the y axis's labels into the pinned layer, in
     // the same place relative to the plot
     pinned.replaceChildren();
@@ -127,6 +135,8 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
     }
   }
 
+  charts.set(container, { redraw, margin });
+
   new ResizeObserver(() => {
     if (containerWidth() !== drawnWidth) redraw();
   }).observe(container);
@@ -138,7 +148,7 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
       drawPlot = fn;
       redraw();
     },
-    redraw,
+    redraw: () => redraw(),   // (always at the container's width; drawnAt picks others)
     /** Show or hide every element of one series. */
     show(series, visible) {
       if (visible) hidden.delete(series);
@@ -146,6 +156,22 @@ export function createChart(container, { height = 460, minWidth = 600, margin = 
       applyVisibility();
     },
   };
+}
+
+/**
+ * Run read({ margin }) with the chart in container drawn at width pixels,
+ * whatever the width of its box, then draw it at its own width again. It
+ * all happens before the screen next updates, so nothing shows. Used to
+ * save a chart as an image at the same size on every screen (png.js).
+ */
+export function drawnAt(container, width, read) {
+  const { redraw, margin } = charts.get(container);
+  redraw(width);
+  try {
+    return read({ margin });
+  } finally {
+    redraw();
+  }
 }
 
 /**

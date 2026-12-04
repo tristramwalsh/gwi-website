@@ -22,6 +22,7 @@ import { drawLevelChart } from "../charts/level.js";
 import { drawRateChart } from "../charts/rate.js";
 import { drawCausesChart } from "../charts/causes.js";
 import { parisBar } from "../charts/paris-bar.js";
+import { bindPngButtons } from "../lib/png.js";
 
 const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
   document.getElementById("live-data").textContent,
@@ -84,6 +85,9 @@ bindExplainers(rateLegend);
 
 // §03 view switcher (aggregates, full breakdown, over time)
 bindViews(document.getElementById("causes-views"));
+
+// The PNG buttons above the charts (§01, §02, §03 over time)
+bindPngButtons();
 
 // Charts: drawn once site_data.json (with the full time series) has loaded
 loadSiteData().then((data) => {

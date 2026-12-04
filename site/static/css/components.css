@@ -537,7 +537,7 @@
   margin: 0;
   padding-top: 32px;
 }
-/* Units on the left; "Data" (and later "PNG") on the right */
+/* Units on the left; "Data" and "PNG" on the right */
 .chart-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -551,12 +551,25 @@
   font: 500 12px/1 var(--font-mono);
   color: var(--muted);
 }
-.chart-tool {
+.chart-tools {
+  --tool-padding: 12px;
+  display: flex;
+  gap: 4px;
+  /* the last tool's icon and text end where the plot does (its padding
+     reaching into the chart's right margin); --plot-margin-right is set by
+     createChart (chart-kit.js), and is absent above tables, so 0 there */
+  margin-right: calc(var(--plot-margin-right, var(--tool-padding)) - var(--tool-padding));
+  margin-left: auto;   /* on the right, even when they wrap below the units */
+}
+.chart-tool {              /* a link (Data) or a button (PNG), looking the same */
   display: inline-flex;
+  border: 0;
+  background: none;
+  cursor: pointer;
   align-items: center;
   gap: 6px;
   min-height: var(--touch);
-  padding: 0 12px;
+  padding: 0 var(--tool-padding);
   border-radius: 6px;
   font: 500 13px/1 var(--font-body);
   color: var(--text);
@@ -2013,6 +2026,14 @@ input:focus-visible + .legend-symbol {
 .chart.hovering .hide-on-hover {
   transform: scale(0);
   transition: transform 0.25s ease-in;
+}
+/* While a chart is saved as a PNG, the page switches to its light colours
+   for an instant to read them (static/js/lib/png.js): no transitions then,
+   so the colours read are the light ones, not part-way there */
+.png-capture *,
+.png-capture *::before,
+.png-capture *::after {
+  transition: none !important;
 }
 .chart .hover-target {
   fill: transparent;

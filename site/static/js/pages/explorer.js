@@ -34,6 +34,7 @@
 import { loadSiteData } from "../lib/data.js";
 import { explorerChart } from "../charts/explorer.js";
 import { signed } from "../lib/format.js";
+import { bindPngButtons } from "../lib/png.js";
 
 const MIN_SPAN = 10;   // the shortest period shown, in years
 // 3 decimal places on this page only (the rest of the site uses 2): small
@@ -172,6 +173,8 @@ rangesSwitch.addEventListener("click", () => {
 // -----------------------------------------------------------------------------
 // Data
 // -----------------------------------------------------------------------------
+
+bindPngButtons();   // the PNG buttons above the charts
 
 const data = await loadSiteData();
 const annual = data.series.gwi_annual;
