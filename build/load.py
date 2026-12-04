@@ -40,7 +40,7 @@ EMISSIONS_FILE = "emissions/cumulative-co2-including-land.csv"
 
 # Bibliography fields kept from citations.bib. Anything else a reference
 # manager exports (abstracts, ISSNs, local file paths, ...) is dropped.
-CITATION_FIELDS = ("title", "journal", "year", "volume", "number", "pages", "doi", "url")
+CITATION_FIELDS = ("title", "journal", "booktitle", "year", "volume", "number", "pages", "doi", "url")
 
 
 # -----------------------------------------------------------------------------
@@ -110,7 +110,8 @@ def read_citations(path):
     Each reference is a dict with "type" (e.g. "article"), "authors" (a list
     of names as written in the .bib, "Family, Given") and the fields in
     CITATION_FIELDS that the entry has. Protective braces, as in
-    title = {{A real-time Global Warming Index}}, are removed.
+    title = {{A real-time Global Warming Index}}, are removed. "link" is
+    where to read it: its DOI as a web address, else its url, else None.
     """
     library = bibtexparser.parse_file(str(path), append_middleware=[SeparateCoAuthors()])
     if library.failed_blocks:
@@ -127,6 +128,7 @@ def read_citations(path):
         for field in CITATION_FIELDS:
             if field in entry.fields_dict:
                 reference[field] = _strip_braces(entry.fields_dict[field].value)
+        reference["link"] = f"https://doi.org/{reference['doi']}" if "doi" in reference else reference.get("url")
         citations[entry.key] = reference
     return citations
 

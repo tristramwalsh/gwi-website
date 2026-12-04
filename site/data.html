@@ -11,6 +11,7 @@
   ("about", "Authors"),
   ("collaborate", "Request data and collaborate"),
   ("api", "Live counter API"),
+  ("references", "References"),
 ] %}
 
 {% block content %}
@@ -87,7 +88,6 @@
          How to cite). Until this release's Zenodo record exists (datasets.toml
          [gwi.cite] release), its row links to the concept record. #}
       {% set release = citations[datasets.gwi.cite.release.key or site.code.zenodo] %}
-      {% set release_url = "https://doi.org/" ~ release.doi if release.get("doi") else release.get("url") %}
       <div class="faq more-data">
         <details>
           <summary>Supplementary data: GWI ensemble members and full release<span class="faq-icon" aria-hidden="true">+</span></summary>
@@ -104,7 +104,7 @@
               <tr>
                 <td class="downloads-name">GWI full release</td>
                 <td>Every output of this release, including time series for every warming definition (SR1.5, AR6 and CGWL) rather than only the latest values; its input datasets; and the code that produced it</td>
-                <td class="downloads-size">{% if release_url %}<a href="{{ release_url }}">Zenodo →</a>{% else %}Zenodo{% endif %}</td>
+                <td class="downloads-size">{% if release.link %}<a href="{{ release.link }}">Zenodo →</a>{% else %}Zenodo{% endif %}</td>
               </tr>
             </tbody>
           </table>
@@ -201,6 +201,19 @@ const year = 365.25 * 24 * 60 * 60 * 1000;   // in ms
 const years = (Date.now() - Date.parse(basis_time)) / year;
 const now = Ant["50"].level + Ant["50"].rate_per_year * years;
 const credit = api.credit;   // to show with it</pre>
+    </section>
+
+    {# Every paper and dataset cited anywhere on the site: each entry in
+       citations.bib, in order of their keys (first author's family name,
+       then year), so the list keeps itself up to date. Small and quiet,
+       at the very foot of the page. #}
+    <section id="references">
+      <h2>References</h2>
+      <ul class="references">
+        {% for key, _ in citations | dictsort %}
+        <li>{{ reference(key) }}</li>
+        {% endfor %}
+      </ul>
     </section>
   </article>
 </div>

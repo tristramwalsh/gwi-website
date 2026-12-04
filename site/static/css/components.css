@@ -2177,6 +2177,37 @@ a.download-button {
   margin: 4px 0 8px;
 }
 /* ---------------------------------------------------------------------------
+   In-text citations: the card with the full reference, under a citation
+   while it is hovered or focused (static/js/lib/citations.js, which sets
+   its place; site/_sources.html cite())
+   --------------------------------------------------------------------------- */
+.citation-reference {
+  position: fixed;   /* so a scrolling box's edge can't cut it off */
+  z-index: 20;
+  display: block;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  font: 400 14px/1.5 var(--font-body);
+  color: var(--ink);
+  text-align: left;
+}
+.citation-reference[hidden] {
+  display: none;
+}
+.citation-reference a.doi {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------------
    Data page: how to cite
    --------------------------------------------------------------------------- */
 /* A card for each reference: its label, the reference and what it is */
@@ -2217,6 +2248,24 @@ a.download-button {
 .cite-card-reference a.doi {
   display: block;
   margin-top: 8px;
+}
+
+/* References: every entry in citations.bib, at the foot of the page, quiet */
+.references {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 400 14px/1.5 var(--font-body);
+  color: var(--muted);
+}
+.references .reference-authors {
+  font-weight: 600;
+  color: var(--text);
+}
+.references a.doi {
+  font-size: 12px;
 }
 
 /* "Copy citations (text)" and "Download BibTeX (.bib)" */

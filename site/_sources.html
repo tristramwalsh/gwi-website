@@ -5,23 +5,33 @@
      {% if datasets.forcing.reference %}({{ cite(datasets.forcing.reference) }}){% endif %} #}
 
 {# A short in-text citation of a citations.bib entry, linked to its DOI (or
-   its url), e.g. cite("Leach.2021") gives: Leach et al., 2021 #}
+   its url), e.g. cite("Leach.2021") gives: Leach et al., 2021
+   Hovering over it, or tabbing to it, shows the full reference in a small
+   card under it (static/js/lib/citations.js; .citation in components.css).
+   Without JavaScript, or on a touch screen, it is just the link. #}
 {% macro cite(key) %}
-{% set reference = citations[key] %}
-{% set link = "https://doi.org/" ~ reference.doi if "doi" in reference else reference.get("url") %}
-{% if link %}<a href="{{ link }}">{{ reference | author_year }}</a>{% else %}{{ reference | author_year }}{% endif %}
-{% endmacro %}
+{% set r = citations[key] %}
+<span class="citation">{% if r.link %}<a href="{{ r.link }}">{{ r | author_year }}</a>{% else %}{{ r | author_year }}{% endif %}<span class="citation-reference" hidden>{{ reference(key) }}</span></span>
+{%- endmacro %}
 
 {# A full reference, for reading or copying, e.g. reference_text("Haustein.2017")
    gives: Haustein et al., 2017. A real-time Global Warming Index. Scientific
    Reports. https://doi.org/10.1038/s41598-017-14828-5
-   reference(key) is the same in HTML, with the journal in italics and the
-   DOI as a link. #}
+   reference(key) is the same in HTML, with the journal in italics, the link
+   clickable, and the authors and year marked (.reference-authors) for pages
+   to style. A chapter (no journal) gives its book's title instead, and a
+   reference with no DOI (e.g. a treaty) its web address. #}
+
+{# A reference's title, ending in one full stop (or in its own "?" or "!") #}
+{% macro title(r) %}{{ r.title.rstrip(".") }}{% if r.title[-1] not in "?!" %}.{% endif %}{% endmacro %}
 {% macro reference_text(key) -%}
 {% set r = citations[key] -%}
-{{ r | author_year }}. {{ r.title }}.{% if r.get("journal") %} {{ r.journal }}.{% endif %}{% if r.get("doi") %} https://doi.org/{{ r.doi }}{% endif %}
+{% set source = r.get("journal") or r.get("booktitle") -%}
+{{ r | author_year }}. {{ title(r) }}{% if source %} {{ source }}.{% endif %}{% if r.link %} {{ r.link }}{% endif %}
 {%- endmacro %}
 {% macro reference(key) -%}
 {% set r = citations[key] -%}
-{{ r | author_year }}. {{ r.title }}.{% if r.get("journal") %} <em>{{ r.journal }}</em>.{% endif %}{% if r.get("doi") %} <a class="doi" href="https://doi.org/{{ r.doi }}">doi:{{ r.doi }}</a>{% endif %}
+{% set source = r.get("journal") or r.get("booktitle") -%}
+<span class="reference-authors">{{ r | author_year }}</span>. {{ title(r) }}{% if source %} <em>{{ source }}</em>.{% endif %}
+{%- if r.link %} <a class="doi" href="{{ r.link }}">{{ "doi:" ~ r.doi if "doi" in r else r.link }}</a>{% endif %}
 {%- endmacro %}

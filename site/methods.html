@@ -57,8 +57,8 @@
     {% set history = [
       ("2015", "Otto et al. propose the Global Warming Index for policy use."),
       ("2017", "Haustein et al. publish the index with a full uncertainty analysis."),
-      ("2018–21", "Used by the IPCC to assess the level of warming in the Special Report on 1.5 °C and the Sixth Assessment Report."),
-      ("2023–present", "Updated annually in the Indicators of Global Climate Change, presented at UNFCCC meetings and included in the WMO State of the Climate report. According to <a href='https://www.carbonbrief.org/analysis-the-climate-papers-most-featured-in-the-media-in-2025'>Carbon Brief</a>, the 2024 assessment was the most featured climate paper in the media in 2025."),
+      ("2018–21", "Used by the IPCC to assess the level of warming in the Special Report on 1.5 °C (" ~ cite("IPCC.2018.SR15") ~ ") and the Sixth Assessment Report (" ~ cite("Eyring.2021.IPCC-AR6-WGI-Ch3") ~ ")."),
+      ("2023–present", "Updated annually in the Indicators of Global Climate Change, presented at UNFCCC meetings and included in the WMO State of the Climate report."),
     ] %}
     <section id="history">
       <p class="section-number">01</p>
@@ -86,7 +86,7 @@
        "legend": [(names.GHG, "band", "var(--c-step-ghg)"), (names.OHF, "band", "var(--c-step-ohf)"), (names.Nat, "band", "var(--c-step-natural)")],
        "source": "Source: " ~ datasets.forcing.name ~ " forcing"},
       {"short": "Model warming", "title": "Estimate the warming with a simple model",
-       "text": "A simple climate model widely used by the IPCC (FaIR v2.0; Leach et al., 2021) turns each forcing into a first estimate of the warming it causes. The ranges are deliberately wide, spanning the plausible climate responses.",
+       "text": "A simple climate model widely used by the IPCC (FaIR v2.0; " ~ cite("Leach.2021") ~ ") turns each forcing into a first estimate of the warming it causes. The ranges are deliberately wide, spanning the plausible climate responses.",
        "legend": [(names.GHG, "band", "var(--c-step-ghg)"), (names.OHF, "band", "var(--c-step-ohf)"), (names.Nat, "band", "var(--c-step-natural)")],
        "source": model_source},
       {"short": "Combine", "title": "Combine the components",

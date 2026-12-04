@@ -153,17 +153,17 @@ affiliation = "International Institute for Applied Systems Analysis (IIASA)"
 url = "https://iiasa.ac.at/staff/chris-smith"
 
 [[team]]
-name = "Myles R. Allen"
+name = "Myles Allen"
 affiliation = "Environmental Change Institute, University of Oxford"
 url = "https://www.geog.ox.ac.uk/staff/mallen.html"
 
 [[team]]
-name = "Piers M. Forster"
+name = "Piers Forster"
 affiliation = "Priestley International Centre for Climate, University of Leeds"
 url = "https://environment.leeds.ac.uk/staff/1267/professor-piers-forster"
 
 [credits]
 # Earlier members of the team, shown by name only (affiliations change, and
 # can't be kept up to date here), alphabetically by family name
-contributors = ["David J. Frame", "Karsten Haustein", "H. Damon Matthews",
-                "Daniel M. Mitchell", "Alexander Otto", "Friederike E. L. Otto"]
+contributors = ["David Frame", "Karsten Haustein", "Damon Matthews",
+                "Daniel Mitchell", "Alexander Otto", "Friederike Otto"]
