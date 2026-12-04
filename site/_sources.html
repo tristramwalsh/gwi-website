@@ -19,9 +19,9 @@
    DOI as a link. #}
 {% macro reference_text(key) -%}
 {% set r = citations[key] -%}
-{{ r | author_year }}. {{ r.title }}.{% if r.journal %} {{ r.journal }}.{% endif %}{% if r.doi %} https://doi.org/{{ r.doi }}{% endif %}
+{{ r | author_year }}. {{ r.title }}.{% if r.get("journal") %} {{ r.journal }}.{% endif %}{% if r.get("doi") %} https://doi.org/{{ r.doi }}{% endif %}
 {%- endmacro %}
 {% macro reference(key) -%}
 {% set r = citations[key] -%}
-{{ r | author_year }}. {{ r.title }}.{% if r.journal %} <em>{{ r.journal }}</em>.{% endif %}{% if r.doi %} <a class="doi" href="https://doi.org/{{ r.doi }}">doi:{{ r.doi }}</a>{% endif %}
+{{ r | author_year }}. {{ r.title }}.{% if r.get("journal") %} <em>{{ r.journal }}</em>.{% endif %}{% if r.get("doi") %} <a class="doi" href="https://doi.org/{{ r.doi }}">doi:{{ r.doi }}</a>{% endif %}
 {%- endmacro %}

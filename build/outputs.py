@@ -33,6 +33,9 @@ DOWNLOADS = {
     "gwi_headlines.csv": "gwi_headlines",
 }
 ZIP_NAME = "GWI_Data.zip"   # the old site's name for the complete download
+# The ensemble percentiles every download file is expected to carry, checked
+# by build/checks.py check_percentiles() and written into metadata.json.
+PERCENTILES = [5, 17, 50, 83, 95]
 # What each file contains is written in site.toml [downloads].
 
 # How the variables in the downloads nest, for README.txt: each is the sum of
@@ -250,7 +253,7 @@ def metadata(inputs, generated, served_data):
         "version": release["version"],
         "released": release["released"],
         "code_version": release["code_version"],
-        "percentiles": [5, 17, 50, 83, 95],
+        "percentiles": PERCENTILES,
         "units": units,
         "files": files,
         "licence": inputs.site["licence"]["data"],

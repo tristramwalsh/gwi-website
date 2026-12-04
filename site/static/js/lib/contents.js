@@ -13,11 +13,17 @@ export function markContents() {
 
   function markCurrent() {
     const line = window.innerHeight / 3;
-    // The first section counts as current until another one reaches the line
+    // The first section counts as current until another one reaches the line;
+    // at the bottom of the page, mark the last section (which may be too short
+    // to reach the top third on tall screens).
     let current = 0;
-    sections.forEach((section, i) => {
-      if (section.getBoundingClientRect().top <= line) current = i;
-    });
+    if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = sections.length - 1;
+    } else {
+      sections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= line) current = i;
+      });
+    }
     links.forEach((link, i) => {
       if (i === current) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");

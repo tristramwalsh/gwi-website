@@ -87,6 +87,7 @@
          How to cite). Until this release's Zenodo record exists (datasets.toml
          [gwi.cite] release), its row links to the concept record. #}
       {% set release = citations[datasets.gwi.cite.release.key or site.code.zenodo] %}
+      {% set release_url = "https://doi.org/" ~ release.doi if release.get("doi") else release.get("url") %}
       <div class="faq more-data">
         <details>
           <summary>Supplementary data: GWI ensemble members and full release<span class="faq-icon" aria-hidden="true">+</span></summary>
@@ -103,7 +104,7 @@
               <tr>
                 <td class="downloads-name">GWI full release</td>
                 <td>Every output of this release, including time series for every warming definition (SR1.5, AR6 and CGWL) rather than only the latest values; its input datasets; and the code that produced it</td>
-                <td class="downloads-size"><a href="https://doi.org/{{ release.doi }}">Zenodo →</a></td>
+                <td class="downloads-size">{% if release_url %}<a href="{{ release_url }}">Zenodo →</a>{% else %}Zenodo{% endif %}</td>
               </tr>
             </tbody>
           </table>

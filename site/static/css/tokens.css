@@ -136,6 +136,11 @@
   --footer-strong: #F4F6FA;    /* logo and emphasised links */
   --footer-rule: #1E2940;      /* dividing line above the licence bar */
 
+  /* Code and formula boxes (.formula): the footer's dark background, with
+     its light text; lifted in dark mode (below) so they stand out from the
+     dark page */
+  --code-bg: var(--footer-bg);
+
   /* Fonts (loaded from Google Fonts in site/_base.html) */
   --font-body: Inter, system-ui, sans-serif;             /* body text */
   --font-display: "Inter Tight", Inter, system-ui, sans-serif;  /* headings, big numbers */
@@ -156,6 +161,7 @@
     --bg: #0D1320;
     --panel: #151C2B;
     --panel2: #121928;
+    --code-bg: var(--panel);   /* matches equation cards so code boxes stand out from --bg */
     --ink: #F2F4F8;
     --text: #C9D0DB;
     --muted: #9AA4B5;

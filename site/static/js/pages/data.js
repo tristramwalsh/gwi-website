@@ -9,21 +9,25 @@
  */
 
 import { markContents } from "../lib/contents.js";
+import { longDate } from "../lib/format.js";
 
 markContents();
 
 const copyButton = document.getElementById("copy-citations");
 const copyLabel = copyButton.querySelector("span");
 const label = copyLabel.textContent;
+let resetTimer = null;
 copyButton.addEventListener("click", async () => {
+  clearTimeout(resetTimer);
+  let delay = 2000;
   try {
     await navigator.clipboard.writeText(copyButton.dataset.text);
     copyLabel.textContent = "Copied";
   } catch {
     copyLabel.textContent = "Couldn't copy: please use the BibTeX file";
+    delay = 5000;
   }
-  setTimeout(() => { copyLabel.textContent = label; }, 2000);
+  resetTimer = setTimeout(() => { copyLabel.textContent = label; }, delay);
 });
 
-document.getElementById("access-date").textContent =
-  new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+document.getElementById("access-date").textContent = longDate(new Date());

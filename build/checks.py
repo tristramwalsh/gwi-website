@@ -10,7 +10,7 @@ error when the build tries to read it, so those need no separate check.
 
 import re
 
-from build.outputs import DOWNLOADS, VARIABLES
+from build.outputs import DOWNLOADS, PERCENTILES, VARIABLES
 
 # Lines that must never be published in citations.bib: reference managers
 # export local file paths (BibDesk's local-url and bdsk-file, the file field
@@ -78,6 +78,24 @@ def check_variables(summaries, errors):
                       + ", ".join(sorted(in_tree - in_files)))
 
 
+def check_percentiles(summaries, errors):
+    """Every download has the expected percentiles (outputs.PERCENTILES),
+    so a missing or extra percentile column in a data update is caught."""
+    expected = set(PERCENTILES)
+    for short_name in DOWNLOADS.values():
+        df = summaries[short_name]
+        by_var = {v: set(df[v].columns) for v in dict.fromkeys(df.columns.get_level_values("variable"))}
+        wrong = {v: sorted(ps) for v, ps in by_var.items() if ps != expected}
+        if not wrong:
+            continue
+        if len(wrong) == len(by_var) and len({tuple(ps) for ps in wrong.values()}) == 1:
+            errors.append(f"{short_name} has percentiles {next(iter(wrong.values()))}, "
+                          f"expected {PERCENTILES}")
+        else:
+            for v, ps in wrong.items():
+                errors.append(f"{short_name} ({v}) has percentiles {ps}, expected {PERCENTILES}")
+
+
 def check_component_names(site, summaries, errors):
     """Every component has a name in site.toml [components], and every name
     there is a component, so the pages never show a raw variable name."""
@@ -128,6 +146,7 @@ def run_checks(inputs, citations_path):
     check_cited_keys(inputs.citations, inputs.datasets, inputs.site, errors)
     check_release_record(inputs.datasets, warnings)
     check_variables(inputs.summaries, errors)
+    check_percentiles(inputs.summaries, errors)
     check_component_names(inputs.site, inputs.summaries, errors)
     check_emissions_lag(inputs.emissions, int(inputs.summaries["gwi_annual"].index[-1]),
                         inputs.site["method"]["emissions_lag_warn_years"], warnings)

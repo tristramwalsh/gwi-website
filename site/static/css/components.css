@@ -1442,13 +1442,14 @@ input:focus-visible + .legend-symbol {
   color: var(--ink);
 }
 
-/* A formula in a dark box, written as code (Methods 04). Dark in both light
-   and dark mode, like the footer, so it uses the footer colours. */
+/* A formula or code example in a dark box (Methods 04, Data API). Uses the
+   footer's light text colours; its background (--code-bg) is lifted in dark
+   mode so it stands out from the dark page background. */
 .formula {
   margin: 24px 0;
   padding: 24px 28px;
   border-radius: 10px;
-  background: var(--footer-bg);
+  background: var(--code-bg);
   color: var(--footer-link);
   font: 400 15px/1.8 var(--font-mono);
   overflow-x: auto;
