@@ -17,8 +17,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;   /* rows (once the nav wraps under the logo), columns */
   min-height: 72px;
+  /* Space above the logo and below the nav when they wrap onto two rows (on
+     one row, the 72px height already gives more) */
+  padding-block: 12px;
 }
 
 /* The ECI/Oxford logo, then the site name, with a thin divider between */
