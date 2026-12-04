@@ -163,7 +163,10 @@
 }
 .paris-range,
 .paris-fill,
-.paris-mark {
+.paris-rest,
+.paris-mark,
+.paris-arrow,
+.paris-note {
   position: absolute;
 }
 .paris-range {            /* 5–95% range: pale and slightly taller than the track */
@@ -172,13 +175,18 @@
   border-radius: 999px;
   background: var(--c-human);
   opacity: 0.22;
+  transition: top 0.25s ease, bottom 0.25s ease, opacity 0.25s ease;   /* for the highlights */
 }
-.paris-fill {             /* warming so far */
+.paris-fill,              /* warming so far: the part from CO₂ (from 0 °C, */
+.paris-rest {             /* rounded) and the rest (set by paris-bar.js) */
   top: 0;
   bottom: 0;
+  background: var(--c-human);
+  transition: top 0.2s ease, bottom 0.2s ease;
+}
+.paris-fill {
   left: 0;
   border-radius: 999px 0 0 999px;
-  background: var(--c-human);
 }
 .paris-mark {             /* the 1.0 °C reference mark */
   top: -6px;
@@ -192,6 +200,131 @@
   width: 2px;
   background: var(--ink);
 }
+/* The bar's highlights (static/js/charts/paris-bar.js), while the hero has
+   data-highlighted="…": positions come from the script, everything else is
+   here */
+/* A highlighted part: the same shape, a little thicker; the other part
+   thins away to nothing, leaving the empty track */
+.hero[data-highlighted="co2"] .paris-fill,
+.hero[data-highlighted="other"] .paris-rest {
+  top: -3px;
+  bottom: -3px;
+}
+.hero[data-highlighted="co2"] .paris-rest,
+.hero[data-highlighted="other"] .paris-fill {
+  top: 50%;
+  bottom: 50%;
+}
+/* The range belongs to today's total: hidden while a part or the gap is
+   highlighted and during the replay, then it pops back in */
+.hero[data-highlighted="co2"] .paris-range,
+.hero[data-highlighted="other"] .paris-range,
+.hero[data-highlighted="gap"] .paris-range,
+.hero[data-highlighted="rate"]:not([data-replayed]) .paris-range {
+  opacity: 0;
+}
+.hero[data-highlighted="rate"] .paris-range {
+  transition: none;
+}
+.hero[data-highlighted="rate"][data-replayed] .paris-range {
+  animation: paris-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.hero[data-highlighted="range"] .paris-range {
+  top: -8px;
+  bottom: -8px;
+  opacity: 0.34;
+}
+/* An arrow from today's level to the lower Paris goal, drawn over and over */
+.paris-arrow {
+  top: -8px;
+  bottom: -8px;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.paris-arrow::before {   /* the shaft; the head is the SVG */
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 7px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+}
+.paris-arrow svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -5px;
+}
+.hero[data-highlighted="gap"] .paris-arrow {
+  opacity: 1;
+  animation: paris-arrow 2.4s ease-in-out infinite;
+}
+/* The note above the bar: red, or ink for the gap */
+.paris-note {
+  bottom: 100%;
+  margin: 0 0 16px;
+  transform: translateX(-50%);
+  font: 500 12px/1 var(--font-mono);
+  color: var(--c-human);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.hero[data-highlighted="rate"] .paris-note,
+.hero[data-highlighted="co2"] .paris-note,
+.hero[data-highlighted="other"] .paris-note,
+.hero[data-highlighted="gap"] .paris-note {
+  opacity: 1;
+}
+.hero[data-highlighted="gap"] .paris-note {
+  color: var(--ink);
+}
+/* The ticker turns ink while a card is highlighting */
+.hero-ticker {
+  transition: color 0.25s ease;
+}
+.hero[data-highlighted="rate"] .hero-ticker,
+.hero[data-highlighted="co2"] .hero-ticker,
+.hero[data-highlighted="other"] .hero-ticker,
+.hero[data-highlighted="gap"] .hero-ticker {
+  color: var(--ink);
+}
+/* The phrases under the number that highlight, and "0 °C" for the first */
+.hero-hint {
+  cursor: default;
+  text-decoration: underline dotted var(--border);
+  text-underline-offset: 3px;
+}
+.paris-labels .paris-zero {
+  transform-origin: left top;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.hero[data-highlighted="base"] .paris-zero {
+  transform: scale(1.25);
+  color: var(--ink);
+}
+@keyframes paris-pop {
+  0% { transform: scale(0.55, 0.3); opacity: 0; }
+  55% { transform: scale(1.04, 1.35); opacity: 0.32; }
+  100% { transform: none; opacity: 0.22; }
+}
+@keyframes paris-arrow {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  55%, 85% { clip-path: inset(0); opacity: 1; }
+  100% { clip-path: inset(0); opacity: 0; }
+}
+/* Reduced motion: the arrow shown whole, no pop */
+@media (prefers-reduced-motion: reduce) {
+  .paris-arrow,
+  .paris-range {
+    animation: none !important;
+  }
+}
+
 .paris-labels {
   position: relative;
   height: 44px;

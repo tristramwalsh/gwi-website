@@ -57,7 +57,8 @@
         <p class="hero-number"><span data-live="warming">{{ level | fixed(2) }}</span><span class="hero-unit">°C</span></p>
         <p class="hero-detail">
           <span class="hero-ticker"><span data-live="warming-ticker">{{ level | fixed(10) }}</span> °C</span>
-          <span>above {{ baseline }} · 5–95% range <span data-live="warming-low">{{ low | fixed(2) }}</span>–<span data-live="warming-high">{{ high | fixed(2) }}</span> °C</span>
+          {# hovering either phrase highlights its part of the Paris bar (static/js/charts/paris-bar.js) #}
+          <span><span class="hero-hint" data-highlight="base">above {{ baseline }}</span> · <span class="hero-hint" data-highlight="range">5–95% range <span data-live="warming-low">{{ low | fixed(2) }}</span>–<span data-live="warming-high">{{ high | fixed(2) }}</span> °C</span></span>
         </p>
       </div>
       <div class="hero-intro">
@@ -66,17 +67,24 @@
       </div>
     </div>
 
-    {# Paris bar: warming so far (red), its 5–95% range (pale red) and the Paris goals #}
+    {# Paris bar: warming so far (red), its 5–95% range (pale red) and the Paris
+       goals, drawn here at build time and kept live by
+       static/js/charts/paris-bar.js. The warming is in two parts, from CO₂
+       and from other human influences; the arrow and note show only while a
+       highlight is on. #}
     <div class="paris-bar" role="img" aria-label="{{ level | fixed(2) }} °C of human-induced warming so far, against the Paris Agreement goals of {{ lower_goal }} °C and {{ upper_goal }} °C">
       <div class="paris-track">
-        <div class="paris-range" data-live="bar-range" style="left: {{ bar(low) }}; width: {{ bar(high - low) }}"></div>
-        <div class="paris-fill" data-live="bar-fill" style="width: {{ bar(level) }}"></div>
+        <div class="paris-range" style="left: {{ bar(low) }}; width: {{ bar(high - low) }}"></div>
+        <div class="paris-fill" style="width: {{ bar(level) }}"></div>
+        <div class="paris-rest" aria-hidden="true"></div>
+        <div class="paris-arrow" aria-hidden="true"><svg width="8" height="10" viewBox="0 0 8 10"><path d="M0 0 L8 5 L0 10 Z" fill="currentColor"/></svg></div>
+        <p class="paris-note" aria-hidden="true"></p>
         <div class="paris-mark" style="left: {{ bar(1.0) }}"></div>
         <div class="paris-mark paris-goal" style="left: {{ bar(paris_lower) }}"></div>
         <div class="paris-mark paris-goal" style="left: {{ bar(paris_upper) }}"></div>
       </div>
       <div class="paris-labels" aria-hidden="true">
-        <span style="left: 0">0 °C</span>
+        <span class="paris-zero" style="left: 0">0 °C</span>
         <span class="centred" style="left: {{ bar(1.0) }}">1.0 °C</span>
         <span class="centred paris-goal" style="left: {{ bar(paris_lower) }}">{{ "%.1f" | format(paris_lower) }} °C<br><span>Paris aim</span></span>
         <span class="centred paris-goal" style="left: {{ bar(paris_upper) }}">{{ "%.1f" | format(paris_upper) }} °C<br><span>Paris limit</span></span>
@@ -87,27 +95,28 @@
 
 <section class="kpis" id="indicators" aria-label="Key indicators">
   <div class="container"><div class="kpi-grid">
-    <a class="kpi" href="#rate">
+    {# Each card also highlights part of the Paris bar while hovered or focused (data-highlight) #}
+    <a class="kpi" href="#rate" data-highlight="rate">
       <span class="kpi-label">Rate of warming{{ arrow() }}</span>
       <span class="kpi-value"><span class="kpi-number">{{ rate_mid | fixed(2) }}</span> °C per decade</span>
       {# The file's own value, not extended to today (PLAN TODO T2) #}
       <span class="kpi-ticker">{{ rate_mid | fixed(6) }} °C/decade</span>
       <span class="kpi-context">{{ decade }} · 5–95% range {{ rate_low | fixed(2) }}–{{ rate_high | fixed(2) }}</span>
     </a>
-    <a class="kpi" href="#causes">
+    <a class="kpi" href="#causes" data-highlight="co2">
       <span class="kpi-label">Cumulative CO₂ emissions{{ arrow() }}</span>
       <span class="kpi-value"><span class="kpi-number" data-live="co2">{{ (co2 / 1e12) | fixed(2) }}</span> trillion tonnes</span>
       <span class="kpi-ticker"><span data-live="co2-ticker">{{ co2 | grouped }}</span> t</span>
       {# 12/44: tonnes of carbon in a tonne of CO₂ #}
       <span class="kpi-context">Since {{ emissions.since }} · <span data-live="co2-carbon">{{ (co2 / 1e9 * 12 / 44) | grouped }}</span> GtC</span>
     </a>
-    <a class="kpi" href="#causes">
+    <a class="kpi" href="#causes" data-highlight="other">
       <span class="kpi-label">Other human influences{{ arrow() }}</span>
       <span class="kpi-value"><span class="kpi-number" data-live="forcing">{{ forcing | fixed(2) }}</span> W m⁻²</span>
       <span class="kpi-ticker"><span data-live="forcing-ticker">{{ forcing | fixed(9) }}</span> W m⁻²</span>
       <span class="kpi-context">Since {{ forcing_basis.since }} · net non-CO₂ forcing: other greenhouse gases, offset by aerosols</span>
     </a>
-    <a class="kpi" href="#rate">
+    <a class="kpi" href="#rate" data-highlight="gap">
       <span class="kpi-label">Time until {{ lower_goal }} °C{{ arrow() }}</span>
       <span class="kpi-value"><span class="kpi-number" data-live="years-left">{{ years_left | fixed(2) }}</span> years</span>
       <span class="kpi-ticker" data-live="countdown">{{ years_left | countdown }}</span>
