@@ -49,6 +49,7 @@
        public/data/metadata.json; the descriptions are written in site.toml
        [downloads]). Everything not in the ZIP is in the expander below. #}
     <section id="downloads">
+      <p class="section-number">01</p>
       <h2>Downloads</h2>
       <p>Each file is a CSV whose columns are labelled by its first two rows: the variable (each component of warming) and the percentile ({{ downloads.percentiles | join(", ") }}). Each row after that is one year, or one headline value. Warming is in {{ downloads.units.warming | replace("-", "–") }}, and rates are in {{ downloads.units.rates }}.</p>
 
@@ -116,6 +117,7 @@
        (the same ones, in the same order, as citation.bib and the README in
        the ZIP: datasets.toml [gwi.cite], then site.toml [cite]). #}
     <section id="cite">
+      <p class="section-number">02</p>
       <h2>How to cite</h2>
       <p>If you use Global Warming Index data in a publication, please cite the references below as appropriate.</p>
 
@@ -155,6 +157,7 @@
        only ([credits] contributors). The id is "about", which the footer's
        "Team" link points to. #}
     <section id="about">
+      <p class="section-number">03</p>
       <h2>Authors</h2>
       <p>The Global Warming Index is developed and maintained by researchers at the {{ site.organisation.name }}, with collaborators at the institutions below. The index is assessed each year for the Indicators of Global Climate Change, and may receive interim updates in between as the methods and data improve.</p>
 
@@ -180,6 +183,7 @@
        analyses for other projects, on request (site.toml [contact]: a link
        to a page with current contact details, so no email address here). #}
     <section id="collaborate">
+      <p class="section-number">04</p>
       <h2>Request data and collaborate</h2>
       <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide analyses for research projects, assessments and policy work, and would be very happy to hear from you if you need something specific.</p>
       <p>Please <a href="{{ site.contact.url }}">contact us</a> with a description of what you need.</p>
@@ -192,6 +196,7 @@
        change, so this text needs no updates; the example reuses the formula
        box from Methods 04. #}
     <section id="api">
+      <p class="section-number">05</p>
       <h2>Live counter API</h2>
       <p>To show the live counter of human-induced warming on your own website or app, use <a class="api-url" href="api/current.json">{{ site.site.url }}/api/current.json</a>. It gives a level at a basis time and a rate per year for total human-induced warming (in °C relative to {{ datasets.gwi.preindustrial | join("–") }}, with its uncertainty range) and its CO₂ and non-CO₂ parts, along with a credit field for this website, which we kindly request that you display. It is updated with each release, and its address and fields stay the same. For example, in JavaScript:</p>
 <pre class="formula code">const url = "{{ site.site.url }}/api/current.json";
@@ -208,6 +213,7 @@ const credit = api.credit;   // to show with it</pre>
        then year), so the list keeps itself up to date. Small and quiet,
        at the very foot of the page. #}
     <section id="references">
+      <p class="section-number">06</p>
       <h2>References</h2>
       <ul class="references">
         {% for key, _ in citations | dictsort %}
