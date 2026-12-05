@@ -48,6 +48,21 @@
   {% if self.description() %}
   <meta name="description" content="{% block description %}{% endblock %}">
   {% endif %}
+  {# Link previews (social media, Slack, WhatsApp): one share image for every
+     page, static/img/share.png (1200 × 630, no data values, so it never
+     goes out of date) #}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.site.name }}">
+  <meta property="og:title" content="{{ self.title() }}{% if page != 'index' %} — {{ site.site.name }}{% endif %}">
+  {% if self.description() %}
+  <meta property="og:description" content="{{ self.description() }}">
+  {% endif %}
+  <meta property="og:url" content="{{ url }}">
+  <meta property="og:image" content="{{ site.site.url }}/static/img/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ site.site.name }}, {{ site.organisation.name }}">
+  <meta name="twitter:card" content="summary_large_image">
   {# The icon in browser tabs, bookmarks and search results: an SVG (its grey
      lightens in dark mode), a PNG for browsers without SVG icons, and an
      opaque square for Apple devices #}
