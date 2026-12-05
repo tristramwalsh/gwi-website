@@ -2,6 +2,59 @@
 {% from "_sources.html" import reference, reference_text with context %}
 {% block title %}Download and cite the data{% endblock %}
 {% block description %}Download the Global Warming Index datasets and citations, meet the science team behind it, and learn how to use the live index on your website.{% endblock %}
+{# Describes the data for search engines, so it is listed in Google Dataset
+   Search: what it is, who made it, what it covers, its DOI and where to
+   download it. Every value comes from datasets.toml, site.toml, citations.bib
+   and the files offered for download (metadata.json). Fields with no value
+   yet (version, release date, licence) are left out until they have one. #}
+{% block structured_data %}
+{% set files = downloads.files %}
+{% set first, last = files[0].rows %}
+{% set release = citations[datasets.gwi.cite.release.key or site.code.zenodo] %}
+{% set data_url = site.site.url ~ "/data/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": {{ site.site.name | tojson }},
+  "alternateName": {{ site.site.short_name | tojson }},
+  "description": {{ ("How much of global warming is human-induced, and how much is natural, each year from " ~ first ~ " to " ~ last ~ ", in °C relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". Total human-induced warming, its parts from greenhouse gases, aerosols and other human forcings, and each natural driver, with ten-year rates and headline values of current warming under the IPCC SR1.5 and AR6 definitions. Each value comes with its uncertainty, as percentiles (" ~ downloads.percentiles | join(", ") ~ "). From the " ~ datasets.gwi.assessment ~ " release of the Global Warming Index.") | tojson }},
+  "url": {{ (site.site.url ~ "/data.html") | tojson }},
+  {% if release.doi %}
+  "identifier": {{ release.link | tojson }},
+  {% endif %}
+  {% if datasets.gwi.version %}
+  "version": {{ datasets.gwi.version | tojson }},
+  {% endif %}
+  {% if datasets.gwi.released %}
+  "dateModified": {{ datasets.gwi.released | tojson }},
+  {% endif %}
+  {% if site.licence.data %}
+  "license": {{ site.licence.data | tojson }},
+  {% endif %}
+  "keywords": {{ site.search.dataset_keywords | tojson }},
+  "variableMeasured": [{% for v in files[0].variables %}{{ site.components[v] | tojson }}{% if not loop.last %}, {% endif %}{% endfor %}],
+  "temporalCoverage": {{ (first ~ "/" ~ last) | tojson }},
+  "spatialCoverage": {"@type": "Place", "name": "Global", "geo": {"@type": "GeoShape", "box": "-90 -180 90 180"}},
+  "creator": [
+    {% for person in site.team %}
+    {{ {"@type": "Person", "name": person.name, "url": person.url, "affiliation": {"@type": "Organization", "name": person.affiliation}} | tojson }}{% if not loop.last %},{% endif %}
+
+    {% endfor %}
+  ],
+  "publisher": {{ {"@type": "Organization", "name": site.organisation.name, "url": site.organisation.url} | tojson }},
+  "citation": [{% for ref in downloads.references if citations[ref.key].link %}{{ citations[ref.key].link | tojson }}{% if not loop.last %}, {% endif %}{% endfor %}],
+  "distribution": [
+    {"@type": "DataDownload", "name": "GWI_Data.zip", "encodingFormat": "application/zip", "contentUrl": {{ (data_url ~ "GWI_Data.zip") | tojson }}},
+    {% for f in files %}
+    {{ {"@type": "DataDownload", "name": f.file, "description": f.description, "encodingFormat": "text/csv", "contentUrl": data_url ~ f.file} | tojson }}{% if not loop.last %},{% endif %}
+
+    {% endfor %}
+  ],
+  "isAccessibleForFree": true
+}
+</script>
+{% endblock %}
 
 {# The page's sections, in order: (id, name in the contents menu). Each
    section below has the matching id. Later sections join the list as they

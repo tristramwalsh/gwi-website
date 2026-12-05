@@ -25,6 +25,17 @@ production_hosts = ["globalwarmingindex.org", "www.globalwarmingindex.org"]
 name = "Environmental Change Institute, University of Oxford"
 url = "https://www.eci.ox.ac.uk"
 
+[search]
+# Keywords in the Data page's description of the dataset for search engines
+# (structured data): Google Dataset Search matches searches against them.
+# Words people would search for to find this data, describing it honestly.
+dataset_keywords = [
+  "human-induced warming", "anthropogenic warming", "attributable warming",
+  "global warming attribution", "global warming", "climate change",
+  "global mean surface temperature", "effective radiative forcing",
+  "greenhouse gases", "aerosols", "Indicators of Global Climate Change", "IPCC",
+]
+
 [analytics]
 # GoatCounter site code (dashboard: https://<code>.goatcounter.com).
 # Leave blank to switch analytics off everywhere.
