@@ -6,6 +6,27 @@
 {% set names = site.components %}
 {% block title %}{{ site.site.name }}: real-time human-induced warming{% endblock %}
 {% block description %}A real-time assessment of global warming: how much humans have caused, how fast it is rising, and what is driving it, with regularly updated datasets.{% endblock %}
+{# Tells search engines what the site is: its name (shown above its results
+   in Google), its other name and who publishes it. Google reads this from
+   the home page only. Every value is from site.toml. #}
+{% block structured_data %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": site.site.name,
+  "alternateName": site.site.short_name,
+  "url": site.site.url ~ "/",
+  "description": self.description(),
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": site.organisation.name,
+    "url": site.organisation.url
+  }
+} | tojson(indent=2) }}
+</script>
+{% endblock %}
 
 {# Values used below. Live numbers are written in with their values when
    the site was built (so they can be read without JavaScript), then

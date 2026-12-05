@@ -15,6 +15,7 @@
 
 [site]
 name = "Global Warming Index"
+short_name = "GWI"   # the name's abbreviation, given to search engines as another name for the site
 url = "https://globalwarmingindex.org"   # canonical address of the live site
 # Only these hostnames count as the live site: analytics runs and pages are
 # indexable there. Every other host (dev, Vercel previews, local) is a dev build.
