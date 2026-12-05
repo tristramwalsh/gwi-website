@@ -48,6 +48,12 @@
   {% if self.description() %}
   <meta name="description" content="{% block description %}{% endblock %}">
   {% endif %}
+  {# The icon in browser tabs, bookmarks and search results: an SVG (its grey
+     lightens in dark mode), a PNG for browsers without SVG icons, and an
+     opaque square for Apple devices #}
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="static/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png">
   {# Fonts from Google Fonts for now; self-hosting is planned for Phase 10 #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

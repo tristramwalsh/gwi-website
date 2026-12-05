@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- N24: twenty-four noisy observation hairlines tracing a W, with the red line -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#FFFFFF" stroke="#C9CED6"/>
+  <path d="M3.80 21.37V27.06M4.86 20.43V25.35M5.92 18.52V23.52M6.98 16.15V20.88M8.04 14.81V17.77M9.10 15.27V20.07M10.17 20.81V24.68M11.23 24.00V26.49M12.29 24.68V29.43M13.35 19.17V24.82M14.41 14.21V17.55M15.47 8.89V11.50M16.53 9.39V12.57M17.59 12.28V17.20M18.65 12.92V16.01M19.71 16.73V20.41M20.77 17.32V19.54M21.83 10.60V15.26M22.90 6.64V9.30M23.96 0.84V4.30M25.02 2.90V7.03M26.08 3.30V8.92M27.14 9.12V13.66M28.20 9.95V13.97" fill="none" stroke="#5A6474" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 25 C 12 21, 20 14, 28 7" fill="none" stroke="#C0392B" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+</svg>

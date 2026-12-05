@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- N16: sixteen noisy observation hairlines tracing a W, with the red line -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#FFFFFF" stroke="#C9CED6"/>
+  <path d="M3.80 20.75V27.43M5.43 18.32V24.24M7.05 14.90V20.91M8.68 14.66V20.40M10.31 20.45V24.42M11.93 22.28V28.08M13.56 18.98V23.85M15.19 12.09V15.58M16.81 10.72V16.47M18.44 14.36V21.00M20.07 17.87V22.21M21.69 10.03V13.64M23.32 5.00V9.18M24.95 3.92V9.84M26.57 4.52V8.61M28.20 8.27V12.95" fill="none" stroke="#5A6474" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 25 C 12 21, 20 14, 28 7" fill="none" stroke="#C0392B" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+</svg>

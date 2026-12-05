@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Wiggle 40: a noisy monthly-style observation line tracing a W, with the red line. Grey is lighter in dark mode. -->
+  <style>@media (prefers-color-scheme: dark) { .obs { stroke: #AAB3C2 } }</style>
+  <path class="obs" d="M3.80 24.73 L4.43 25.07 L5.05 22.61 L5.68 19.53 L6.30 21.63 L6.93 17.66 L7.55 16.37 L8.18 15.34 L8.81 17.08 L9.43 17.89 L10.06 19.30 L10.68 23.40 L11.31 22.37 L11.93 25.24 L12.56 24.05 L13.18 22.53 L13.81 17.74 L14.44 13.65 L15.06 11.63 L15.69 11.46 L16.31 10.30 L16.94 11.84 L17.56 13.20 L18.19 13.75 L18.82 15.82 L19.44 19.88 L20.07 17.38 L20.69 15.67 L21.32 14.93 L21.94 13.01 L22.57 7.07 L23.19 6.27 L23.82 6.10 L24.45 4.45 L25.07 3.59 L25.70 7.24 L26.32 10.09 L26.95 8.21 L27.57 12.18 L28.20 9.12" fill="none" stroke="#5A6474" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 25 C 12 21, 20 14, 28 7" fill="none" stroke="#C0392B" stroke-width="3.2" stroke-linecap="round" opacity="0.75"/>
+</svg>
