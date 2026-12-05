@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{# The list of pages for search engines (linked from robots.txt). Every page
+   in site/ is listed (pages: render.py), each with the date of the website's
+   latest commit: a data update changes every page, not just its template. #}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for name in pages %}
+  <url>
+    <loc>{{ site.site.url }}/{% if name != "index" %}{{ name }}.html{% endif %}</loc>
+    <lastmod>{{ website_updated }}</lastmod>
+  </url>
+{% endfor %}
+</urlset>

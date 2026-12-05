@@ -1,7 +1,8 @@
 """Render the website's pages from Jinja templates.
 
 site/ mirrors the built site: every site/<name>.html becomes public/<name>.html
-with its {{ ... }} gaps filled in. Files whose names start with "_" (such as
+with its {{ ... }} gaps filled in (and likewise site/sitemap.xml and
+site/robots.txt). Files whose names start with "_" (such as
 site/_base.html, the frame every page shares) are building blocks used by the
 pages, not pages themselves, so they are not written out.
 
@@ -13,6 +14,8 @@ Templates see these variables (passed in by build.py):
   downloads  the contents of public/data/metadata.json (see outputs.metadata)
   source     the template's own path, e.g. "site/methods.html"
   page       the page's name, e.g. "methods"
+  pages      the names of the pages people visit, Home first, e.g. ["index", "data", ...]
+             (every page except 404; listed in sitemap.xml)
 and anything else build.py adds (e.g. website_updated), plus:
   build_date          the date the site was built, e.g. "2026-12-01"
   live_value(...)     a live counter's value when the site was built (see below)
@@ -161,7 +164,8 @@ def author_year(reference):
 
 
 def render_pages(site_dir, out_dir, context):
-    """Render every page in site_dir (site/*.html, except _*.html) into out_dir."""
+    """Render every page in site_dir (site/*.html, except _*.html), and the
+    sitemap and robots.txt, into out_dir."""
     env = Environment(
         loader=FileSystemLoader(site_dir),
         autoescape=select_autoescape(),   # escape <, & etc. in values, as HTML needs
@@ -182,9 +186,10 @@ def render_pages(site_dir, out_dir, context):
     env.globals["bar_axis"] = bar_axis
     env.globals["tree_rows"] = tree_rows
     env.globals["build_date"] = BUILD_TIME.date().isoformat()
-    for page in sorted(site_dir.glob("*.html")):
-        if page.name.startswith("_"):
-            continue
+    pages = sorted(p for p in site_dir.glob("*.html") if not p.name.startswith("_"))
+    env.globals["pages"] = sorted((p.stem for p in pages if p.stem != "404"),
+                                  key=lambda name: name != "index")   # Home first
+    for page in [*pages, site_dir / "sitemap.xml", site_dir / "robots.txt"]:
         source = f"{site_dir.name}/{page.name}"
         html = env.get_template(page.name).render(context, source=source, page=page.stem)
         (out_dir / page.name).write_text(html, encoding="utf-8")

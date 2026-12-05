@@ -1,0 +1,12 @@
+{# Rules for search engines. The live site lets them in and points them to
+   the list of pages; every other build (dev, previews) keeps them out. #}
+{% if production %}
+User-agent: *
+Allow: /
+
+Sitemap: {{ site.site.url }}/sitemap.xml
+{% else %}
+# A dev build of {{ site.site.url }}: not for search engines
+User-agent: *
+Disallow: /
+{% endif %}
