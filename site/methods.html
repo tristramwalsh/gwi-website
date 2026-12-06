@@ -84,7 +84,7 @@
     {% set gwi_source = "Source: " ~ site.site.name ~ "; " ~ datasets.gwi.assessment %}
     {% set steps = [
       {"short": "Forcing data", "title": "Aggregate the forcing data",
-       "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty (IGCC, following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings and natural forcings.",
+       "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty (IGCC, following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings, and natural forcings.",
        "legend": [(names.GHG, "band", "var(--c-step-ghg)"), (names.OHF, "band", "var(--c-step-ohf)"), (names.Nat, "band", "var(--c-step-natural)")],
        "source": "Source: " ~ datasets.forcing.name ~ " forcing"},
       {"short": "Model warming", "title": "Estimate the warming with a simple model",
@@ -260,13 +260,13 @@
        "The transient climate response to cumulative CO₂ emissions: how much the world warms for each trillion tonnes of CO₂ emitted. Assessed by the IPCC (" ~ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") ~ "), with a likely range of ±" ~ envelope.kappa_e_uncertainty | fixed(2) ~ " °C per TtCO₂."),
       ("ΣE", "Cumulative CO₂ emissions",
        cumulative_e | fixed(2) ~ " TtCO₂ (" ~ emissions_year ~ ")",
-       "E is the CO₂ emitted in a single year, from fossil fuels, industry and land-use change. ΣE adds up every year’s emissions: " ~ cumulative_e_published | fixed(2) ~ " TtCO₂ since " ~ site_data.live.co2_emissions.since ~ " by " ~ emissions_year ~ ", the published total, minus its " ~ baseline ~ " average of " ~ base.E | fixed(2) ~ " TtCO₂. Source: " ~ source(datasets.emissions) ~ "."),
+       "E is the CO₂ emitted in a single year, from fossil fuels, industry, and land-use change. ΣE adds up every year’s emissions: " ~ cumulative_e_published | fixed(2) ~ " TtCO₂ since " ~ site_data.live.co2_emissions.since ~ " by " ~ emissions_year ~ ", the published total, minus its " ~ baseline ~ " average of " ~ base.E | fixed(2) ~ " TtCO₂. Source: " ~ source(datasets.emissions) ~ "."),
       ("κ<sub>F</sub>", "Warming per unit of forcing (TCRF)",
        envelope.kappa_f | fixed(2) ~ " ± " ~ envelope.kappa_f_uncertainty | fixed(2) ~ " °C / W m⁻²",
        "The transient climate response to forcing: the sum of the fast components of the climate response to any change in forcing. A value of " ~ envelope.kappa_f | fixed(2) ~ " ± " ~ envelope.kappa_f_uncertainty | fixed(2) ~ " °C per W m⁻² is consistent with the rate of adjustment ρ and the other climate system properties assessed by the IPCC (" ~ cite("Allen.2022") ~ ")."),
       ("F", "Non-CO₂ effective radiative forcing",
        forcing_now | fixed(2) ~ " W m⁻² (" ~ latest ~ ")",
-       "The net effect on the Earth’s energy balance of all human influences other than CO₂. Other greenhouse gases, ozone and contrails warm; aerosols and land-use change cool. Here: " ~ forcing_published | fixed(2) ~ " W m⁻² relative to " ~ fitted.forcing_since ~ " in " ~ latest ~ ", the published value, minus its " ~ baseline ~ " average of " ~ forcing_base | fixed(2) ~ " W m⁻². Source: " ~ source(datasets.forcing) ~ "."),
+       "The net effect on the Earth’s energy balance of all human influences other than CO₂. Other greenhouse gases, ozone, and contrails warm; aerosols and land-use change cool. Here: " ~ forcing_published | fixed(2) ~ " W m⁻² relative to " ~ fitted.forcing_since ~ " in " ~ latest ~ ", the published value, minus its " ~ baseline ~ " average of " ~ forcing_base | fixed(2) ~ " W m⁻². Source: " ~ source(datasets.forcing) ~ "."),
       ("ρ", "Rate of adjustment to constant forcing",
        "%g" | format(envelope.rho * 100) ~ "% per year",
        "The fractional rate at which temperatures keep changing in the decades after forcing stops changing, as the deep ocean slowly adjusts. It depends on past forcing as well as on the climate response; " ~ "%g" | format(envelope.rho * 100) ~ "% per year is a representative maximum value, consistent with best-estimate climate system properties when forcing has mostly increased in recent decades (" ~ cite("Seshadri.2017.fast-slow") ~ "; " ~ cite("Allen.2022") ~ ")."),
@@ -277,7 +277,7 @@
     <section id="envelope">
       <p class="section-number">05</p>
       <h2>Warming on the back of an envelope</h2>
-      <p>The full attribution uses a climate model, observational constraints and hundreds of millions of uncertainty samples. The physics underneath is simple, though: warming from CO₂ scales with cumulative emissions, and warming from everything else scales with its radiative forcing, plus a small, slow adjustment that builds up in proportion to that forcing accumulated over time. That gives a one-line model ({{ cite("Allen.2022") }}):</p>
+      <p>The full attribution uses a climate model, observational constraints, and hundreds of millions of uncertainty samples. The physics underneath is simple, though: warming from CO₂ scales with cumulative emissions, and warming from everything else scales with its radiative forcing, plus a small, slow adjustment that builds up in proportion to that forcing accumulated over time. That gives a one-line model ({{ cite("Allen.2022") }}):</p>
       <p class="equation">T ≈ κ<sub>E</sub>&#8202;ΣE + κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF)</p>
       <p class="equation-note">Note that while the equation holds over any intervals, for consistency with the Global Warming Index, every term here is reported as its change from its own {{ baseline }} baseline average. Each term below lists the size of the offset; select a term for more detail.</p>
       <div class="terms">
@@ -303,7 +303,7 @@
       {% set assessed_now = envelope.kappa_e * e_now + envelope.kappa_f * non_co2_now %}
       {% set rho_text = "%g" | format(envelope.rho * 100) ~ "% per year" %}
       <figure class="envelope" data-rho="{{ envelope.rho }}" data-kappa-e="{{ envelope.kappa_e }}" data-kappa-f="{{ envelope.kappa_f }}"
-              data-label="Back-of-the-envelope estimate of human-induced warming, built from CO₂, other warming agents and aerosol and land-use cooling, compared with the Global Warming Index, {{ first_year }} to {{ latest }}">
+              data-label="Back-of-the-envelope estimate of human-induced warming, built from CO₂, other warming agents, and aerosol and land-use cooling, compared with the Global Warming Index, {{ first_year }} to {{ latest }}">
         <div class="envelope-head">
           <h3>Closing the gap between the simple equation and the index</h3>
           <div class="toggle" role="group" aria-label="Values of κ">

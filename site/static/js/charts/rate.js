@@ -66,7 +66,7 @@ export function drawRateChart(container, legend, data) {
 
   const chart = createChart(container, {
     height: 460,
-    label: `Chart of the rate of human-induced, natural, total forced and observed warming per decade, with 5–95% ranges, for decades ending ${years[0]} to ${years[latest]}`,
+    label: `Chart of the rate of human-induced, natural, total forced, and observed warming per decade, with 5–95% ranges, for decades ending ${years[0]} to ${years[latest]}`,
   });
 
   chart.draw(({ plot, width, height, isVisible }) => {

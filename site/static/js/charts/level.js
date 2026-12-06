@@ -56,7 +56,7 @@ export function drawLevelChart(container, legend, data, parisLower) {
 
   const chart = createChart(container, {
     height: 460,
-    label: `Chart of observed temperature with uncertainty, and human-induced, natural and total forced warming with 5–95% ranges, ${years[0]} to ${years[latest]}`,
+    label: `Chart of observed temperature with uncertainty, and human-induced, natural, and total forced warming with 5–95% ranges, ${years[0]} to ${years[latest]}`,
   });
 
   chart.draw(({ plot, width, height, isVisible }) => {

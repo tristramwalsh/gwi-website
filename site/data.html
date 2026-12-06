@@ -18,7 +18,7 @@
   "@type": "Dataset",
   "name": {{ site.site.name | tojson }},
   "alternateName": {{ site.site.short_name | tojson }},
-  "description": {{ ("How much of global warming is human-induced, and how much is natural, each year from " ~ first ~ " to " ~ last ~ ", in °C relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". Total human-induced warming, its parts from greenhouse gases, aerosols and other human forcings, and each natural driver, with ten-year rates and headline values of current warming under the IPCC SR1.5 and AR6 definitions. Each value comes with its uncertainty, as percentiles (" ~ downloads.percentiles | join(", ") ~ "). From the " ~ datasets.gwi.assessment ~ " release of the Global Warming Index.") | tojson }},
+  "description": {{ ("How much of global warming is human-induced, and how much is natural, each year from " ~ first ~ " to " ~ last ~ ", in °C relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". Total human-induced warming, its parts from greenhouse gases, aerosols, and other human forcings, and each natural driver, with ten-year rates and headline values of current warming under the IPCC SR1.5 and AR6 definitions. Each value comes with its uncertainty, as percentiles (" ~ downloads.percentiles | join(", ") ~ "). From the " ~ datasets.gwi.assessment ~ " release of the Global Warming Index.") | tojson }},
   "url": {{ (site.site.url ~ "/data.html") | tojson }},
   {% if release.doi %}
   "identifier": {{ release.link | tojson }},
@@ -156,12 +156,12 @@
             <tbody>
               <tr>
                 <td class="downloads-name">GWI ensemble members</td>
-                <td>Attributed warming for every component, year and warming definition, as a small representative ensemble (NetCDF)</td>
+                <td>Attributed warming for every component, year, and warming definition, as a small representative ensemble (NetCDF)</td>
                 <td class="downloads-size"><a href="{{ site.contact.url }}">On request</a></td>
               </tr>
               <tr>
                 <td class="downloads-name">GWI full release</td>
-                <td>Every output of this release, including time series for every warming definition (SR1.5, AR6 and CGWL) rather than only the latest values; its input datasets; and the code that produced it</td>
+                <td>Every output of this release, including time series for every warming definition (SR1.5, AR6, and CGWL) rather than only the latest values; its input datasets; and the code that produced it</td>
                 <td class="downloads-size">{% if release.link %}<a href="{{ release.link }}">Zenodo →</a>{% else %}Zenodo{% endif %}</td>
               </tr>
             </tbody>
@@ -242,7 +242,7 @@
     <section id="collaborate">
       <p class="section-number">04</p>
       <h2>Request data and collaborate</h2>
-      <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide analyses for research projects, assessments and policy work, and would be very happy to hear from you if you need something specific.</p>
+      <p>Additional outputs and analyses beyond the datasets above can be provided on request. The attribution method also generalises to a range of emissions scenarios and warming decompositions. We frequently provide analyses for research projects, assessments, and policy work, and would be very happy to hear from you if you need something specific.</p>
       <p>Please <a href="{{ site.contact.url }}">contact us</a> with a description of what you need.</p>
     </section>
 
