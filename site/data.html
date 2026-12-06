@@ -64,9 +64,12 @@
   ("cite", "How to cite"),
   ("about", "Authors"),
   ("collaborate", "Request data and collaborate"),
-  ("api", "Live counter API"),
+  ("counters", "Live counters for your website"),
   ("references", "References"),
 ] %}
+
+{# The copy icon on the "Copy …" buttons #}
+{% macro copy_icon() %}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>{% endmacro %}
 
 {% block content %}
 <section class="page-head">
@@ -187,9 +190,9 @@
 
       <div class="cite-actions">
         {# the copied text: the references above, one paragraph each #}
-        <button type="button" class="cite-button" id="copy-citations" data-goatcounter-click="copy-citation-gwi"
+        <button type="button" class="cite-button copy-button" id="copy-citations" data-goatcounter-click="copy-citation-gwi"
           data-text="{% for ref in downloads.references %}{{ reference_text(ref.key) }}{% if not loop.last %}&#10;&#10;{% endif %}{% endfor %}">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          {{ copy_icon() }}
           <span aria-live="polite">Copy citations (text)</span>
         </button>
         <a class="cite-button" href="data/citation.bib" download data-goatcounter-click="download-gwi-bib">
@@ -243,22 +246,53 @@
       <p>Please <a href="{{ site.contact.url }}">contact us</a> with a description of what you need.</p>
     </section>
 
-    {# Live counter API: api/current.json (build/outputs.py api_current),
-       for others to show the live counters on their own site or app (the
-       site's own counters read the same values from site_data.json). Last,
-       as most visitors won't need it. Its address and field names never
-       change, so this text needs no updates; the example reuses the formula
-       box from Methods 04. #}
-    <section id="api">
+    {# Live counters for other websites and apps, last as most visitors
+       won't need them: ready-made cards to embed (site/embed-level.html and
+       site/embed-countdown.html, frame site/_embed.html), and the values
+       behind them, api/current.json (build/outputs.py api_current), to build
+       your own. The site's own counters read the same values from
+       site_data.json. The embed addresses and the API's address and field
+       names never change, so this text needs no updates. #}
+    {% set lower_goal = "%g" | format(site.method.paris_limit_lower) %}
+    {# One embeddable counter: its name, the counter itself as an example,
+       the code to paste and a button to copy it. The code's line under the
+       iframe is a plain link, which search engines count as a link to this
+       site (a link inside an iframe isn't counted for the page it's on).
+       The iframe shrinks to fit narrow spaces (max-width). name: the copy
+       button's GoatCounter event, copy-embed-<name> (never rename it). #}
+    {% macro embed(file, name, label, title) %}
+    {# the code, written out as text (forceescape: it is markup, so wouldn't be escaped otherwise) #}
+    {% set code %}<iframe src="{{ site.site.url }}/{{ file }}" width="320" height="120" style="border: 0; border-radius: 10px; max-width: 100%" title="{{ title }}, {{ site.site.name }}" loading="lazy"></iframe>
+<p>Source: <a href="{{ site.site.url }}">{{ site.site.name }}</a></p>{% endset %}
+      <div class="embed-option">
+        <p class="embed-option-label">{{ label }}</p>
+        <iframe class="embed-example" src="{{ file }}" width="320" height="120" title="{{ title }}, {{ site.site.name }}" loading="lazy"></iframe>
+        <pre class="formula code embed-code">{{ code | forceescape }}</pre>
+        <button type="button" class="cite-button copy-button" data-text="{{ code | forceescape }}" data-goatcounter-click="copy-embed-{{ name }}">
+          {{ copy_icon() }}
+          <span aria-live="polite">Copy code</span>
+        </button>
+      </div>
+    {% endmacro %}
+    <section id="counters">
       <p class="section-number">05</p>
-      <h2>Live counter API</h2>
-      <p>To show the live counter of human-induced warming on your own website or app, use <a class="api-url" href="api/current.json">{{ site.site.url }}/api/current.json</a>. It gives a level at a basis time and a rate per year for total human-induced warming (in °C relative to {{ datasets.gwi.preindustrial | join("–") }}, with its uncertainty range) and its CO₂ and non-CO₂ parts, along with a credit field for this website, which we kindly request that you display. It is updated with each release, and its address and fields stay the same. For example, in JavaScript:</p>
+      <h2>Live counters for your website</h2>
+      <p>You are welcome to show the live Global Warming Index on your own website or app: embed one of our ready-made counters with no coding needed, or build your own from our data. Either way, they update automatically with each new release, so you never need to change anything on your side.</p>
+      <h3 id="embed">Embed a counter (no code needed)</h3>
+      <p>Copy the code for a counter and paste it into your web page, as you would a video. It follows your visitors’ light or dark mode setting.</p>
+      <div class="embed-options">
+        {{ embed("embed-level.html", "level", "Human-induced warming", "Live human-induced global warming") }}
+        {{ embed("embed-countdown.html", "countdown", "Time until " ~ lower_goal ~ " °C, at the current rate", "Time until " ~ lower_goal ~ " °C of human-induced global warming") }}
+      </div>
+      <h3 id="api">Build your own (for developers)</h3>
+      <p>To design your own counter, use <a class="api-url" href="api/current.json">{{ site.site.url }}/api/current.json</a>. It gives a level at a basis time and a rate per year for total human-induced warming (in °C relative to {{ datasets.gwi.preindustrial | join("–") }}, with its uncertainty range) and its CO₂ and non-CO₂ parts, along with a credit field for this website, which we kindly request that you display. It is updated automatically with each release, and its address and fields stay the same, so your code keeps working. For example, in JavaScript, the warming now and the time until {{ lower_goal }} °C at the current rate:</p>
 <pre class="formula code">const url = "{{ site.site.url }}/api/current.json";
 const api = await (await fetch(url)).json();
 const { basis_time, Ant } = api.human_induced_warming;
 const year = 365.25 * 24 * 60 * 60 * 1000;   // in ms
 const years = (Date.now() - Date.parse(basis_time)) / year;
 const now = Ant["50"].level + Ant["50"].rate_per_year * years;
+const yearsLeft = Math.max(0, ({{ lower_goal }} - now) / Ant["50"].rate_per_year);
 const credit = api.credit;   // to show with it</pre>
     </section>
 

@@ -16,7 +16,7 @@ Templates see these variables (passed in by build.py):
   source     the template's own path, e.g. "site/methods.html"
   page       the page's name, e.g. "methods"
   pages      the names of the pages people visit, Home first, e.g. ["index", "data", ...]
-             (every page except 404; listed in sitemap.xml)
+             (every page except those in NOT_LISTED; listed in sitemap.xml)
 and anything else build.py adds (e.g. website_updated), plus:
   build_date          the date the site was built, e.g. "2026-12-01"
   live_value(...)     a live counter's value when the site was built (see below)
@@ -164,6 +164,10 @@ def author_year(reference):
     return f"{names}, {reference['year']}" if "year" in reference else names
 
 
+# Pages left out of `pages` (and so the sitemap): not useful as search results
+NOT_LISTED = {"404", "embed-level", "embed-countdown"}   # embed…: live counters other sites show in an iframe
+
+
 def render_pages(site_dir, out_dir, context):
     """Render every page in site_dir (site/*.html, except _*.html), the
     sitemap and robots.txt, and the redirect pages, into out_dir."""
@@ -188,7 +192,7 @@ def render_pages(site_dir, out_dir, context):
     env.globals["tree_rows"] = tree_rows
     env.globals["build_date"] = BUILD_TIME.date().isoformat()
     pages = sorted(p for p in site_dir.glob("*.html") if not p.name.startswith("_"))
-    env.globals["pages"] = sorted((p.stem for p in pages if p.stem != "404"),
+    env.globals["pages"] = sorted((p.stem for p in pages if p.stem not in NOT_LISTED),
                                   key=lambda name: name != "index")   # Home first
     for page in [*pages, site_dir / "sitemap.xml", site_dir / "robots.txt"]:
         source = f"{site_dir.name}/{page.name}"

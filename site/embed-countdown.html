@@ -1,0 +1,17 @@
+{% extends "_embed.html" %}
+{# The embeddable countdown to the lower Paris goal (frame: _embed.html), as
+   the Home page's "Time until 1.5 °C" card: at the current rate of
+   human-induced warming. Once the goal is reached it says so instead. #}
+{% set warming = site_data.live.warming %}
+{% set paris_lower = site.method.paris_limit_lower %}
+{% set lower_goal = "%g" | format(paris_lower) %}
+{% set years_left = years_until(paris_lower, warming.Ant["50"], warming.basis_time) %}
+{% block title %}Time until {{ lower_goal }} °C of human-induced global warming{% endblock %}
+{% block label %}Time until {{ lower_goal }} °C{% endblock %}
+{% block number_class %} long{% endblock %}
+{% block value %}<span id="value">{{ years_left | countdown if years_left > 0 else "Reached" }}</span>{% endblock %}
+{% block source %}at today’s rate of warming{% endblock %}
+{% block update %}
+      const years = yearsUntil({{ paris_lower }}, warming.Ant["50"], warming.basis_time, now);
+      setValue(years > 0 ? countdown(years) : "Reached");
+{% endblock %}

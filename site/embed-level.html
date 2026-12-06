@@ -1,0 +1,12 @@
+{% extends "_embed.html" %}
+{# The embeddable counter of human-induced warming (frame: _embed.html) #}
+{% set warming = site_data.live.warming %}
+{% set level = live_value(warming.Ant["50"], warming.basis_time) %}
+{% block title %}Live human-induced global warming{% endblock %}
+{% block label %}Human-induced warming{% endblock %}
+{% block value %}<span id="value">{{ level | fixed(10) }}</span> <span class="embed-unit">°C</span>{% endblock %}
+{% block source %}above {{ datasets.gwi.preindustrial | join("–") }}{% endblock %}
+{% block update %}
+      // As the Home ticker: the last digits visibly tick
+      setValue(fixed(liveValue(warming.Ant["50"], warming.basis_time, now), 10));
+{% endblock %}
