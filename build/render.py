@@ -4,7 +4,8 @@ site/ mirrors the built site: every site/<name>.html becomes public/<name>.html
 with its {{ ... }} gaps filled in (and likewise site/sitemap.xml and
 site/robots.txt). Files whose names start with "_" (such as
 site/_base.html, the frame every page shares) are building blocks used by the
-pages, not pages themselves, so they are not written out.
+pages, not pages themselves, so they are not written out. Each old address in
+site.toml [redirects] gets a redirect page made from site/_redirect.html.
 
 Templates see these variables (passed in by build.py):
   site       site.toml
@@ -164,8 +165,8 @@ def author_year(reference):
 
 
 def render_pages(site_dir, out_dir, context):
-    """Render every page in site_dir (site/*.html, except _*.html), and the
-    sitemap and robots.txt, into out_dir."""
+    """Render every page in site_dir (site/*.html, except _*.html), the
+    sitemap and robots.txt, and the redirect pages, into out_dir."""
     env = Environment(
         loader=FileSystemLoader(site_dir),
         autoescape=select_autoescape(),   # escape <, & etc. in values, as HTML needs
@@ -193,3 +194,10 @@ def render_pages(site_dir, out_dir, context):
         source = f"{site_dir.name}/{page.name}"
         html = env.get_template(page.name).render(context, source=source, page=page.stem)
         (out_dir / page.name).write_text(html, encoding="utf-8")
+    # Old addresses: a page at each that sends visitors on to its new home
+    # (not in the sitemap, which lists only the pages themselves)
+    redirect = env.get_template("_redirect.html")
+    for old, target in context["site"]["redirects"].items():
+        html = redirect.render(context, source=f"{site_dir.name}/_redirect.html",
+                               page=old.removesuffix(".html"), target=target)
+        (out_dir / old).write_text(html, encoding="utf-8")

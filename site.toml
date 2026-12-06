@@ -21,6 +21,16 @@ url = "https://globalwarmingindex.org"   # canonical address of the live site
 # indexable there. Every other host (dev, Vercel previews, local) is a dev build.
 production_hosts = ["globalwarmingindex.org", "www.globalwarmingindex.org"]
 
+[redirects]
+# Addresses of the old site that people and search engines still use, and
+# each one's new home. GitHub Pages can't redirect on the server, so the
+# build writes a small page at each old address that sends visitors on at
+# once and tells search engines where the page now lives
+# (site/_redirect.html). Keep entries even when traffic is low: links in
+# old papers, slides and emails don't go away.
+"info_page.html" = "methods.html"                 # old "About" page: methodology, background, papers
+"legacy_info.html" = "methods.html#attribution"   # old step-by-step animation of the method
+
 [organisation]
 name = "Environmental Change Institute, University of Oxford"
 url = "https://www.eci.ox.ac.uk"
