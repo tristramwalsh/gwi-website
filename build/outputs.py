@@ -71,10 +71,19 @@ def iso(time):
     return time.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# The percentiles the pages show (medians and 5–95% ranges). The download files
+# carry them all (PERCENTILES); site_data.json, which every page loads, only
+# these, which keeps it about 40% smaller.
+SHOWN_PERCENTILES = [5, 50, 95]
+
+
 def table_json(df):
-    """A summary table as {"index": [...], "values": {variable: {percentile: [...]}}}."""
+    """A summary table as {"index": [...], "values": {variable: {percentile: [...]}}},
+    with the percentiles the pages show (SHOWN_PERCENTILES)."""
     values = {}
     for variable, percentile in df.columns:
+        if percentile not in SHOWN_PERCENTILES:
+            continue
         values.setdefault(variable, {})[str(percentile)] = [rounded(v) for v in df[variable, percentile]]
     # Years become plain ints; headline labels stay strings.
     index = [i if isinstance(i, str) else int(i) for i in df.index]

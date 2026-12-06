@@ -145,3 +145,8 @@ attribution dataset is used.
    up. Then preview the site and look over the headline numbers, the charts
    and the Methods page.
 6. **Commit** the new data files and `datasets.toml` together.
+7. **After it goes live**, visitors may see the previous version for up to
+   10 minutes: GitHub Pages lets browsers keep each file that long before
+   checking for a new one. Nothing needs doing; a page loaded after that
+   shows the new data. (When previewing locally, if the browser shows an old
+   copy after a rebuild, do a hard reload: Cmd+Shift+R, or Ctrl+Shift+R.)
