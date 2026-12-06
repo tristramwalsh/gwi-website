@@ -221,6 +221,22 @@
        data (the first question only makes sense once there is one). #}
     {% set above = obs["50"] | select(">", paris_lower) | list %}
     <div class="faq">
+      <details>
+        <summary>How much global warming have humans caused?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>Human activities have caused about <span data-live="warming">{{ level | fixed(2) }}</span> °C so far, relative to {{ baseline }}, with a 5–95% range of <span data-live="warming-low">{{ low | fixed(2) }}</span>–<span data-live="warming-high">{{ high | fixed(2) }}</span> °C. This is the Global Warming Index: the net warming caused by greenhouse gas emissions, aerosol pollution, land-use change, and other human activity, extended to the present second from the latest warming attribution assessment ({{ datasets.gwi.assessment }}).</p>
+        <p>That is essentially all of the change in global average temperatures which we observe. Over {{ decade }}, human activity caused about {{ "%.0f" | format(site_data.share_of_observed * 100) }}% of the warming measured with surface observations; the rest came from natural factors and the climate’s own year-to-year fluctuations. Most of the human-induced warming comes from carbon dioxide, partly offset by cooling from aerosol pollution (see <a href="#causes">what contributes to warming</a>).</p>
+      </details>
+      {# Human-induced and natural warming over the latest decade (headline medians) #}
+      {% set headline = site_data.headlines.gwi %}
+      {% set i_decade = headline.index.index(site_data.decade) %}
+      <details>
+        <summary>How do we know global warming isn’t natural?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        <p>Natural factors do change global temperature, and the Global Warming Index takes these natural factors into account. The Sun’s output rises and falls over an 11-year cycle, warming and cooling the planet slightly. Large volcanic eruptions, such as Pinatubo in 1991, send particles high into the atmosphere that reflect sunlight and cool the planet for a couple of years. And the climate’s own variability, such as El Niño and La Niña, moves heat between the ocean and the atmosphere, making individual years warmer or cooler.</p>
+        <p>None of these has the right shape over time to explain the warming we observe. The Sun’s output has shown no upward trend since the 1950s; volcanic eruptions mostly cool, and their effects fade within a few years; natural variability fluctuates up and down without adding up to a long-term trend.</p>
+        <p>Physics directly connects the behaviour of individual molecules to the planet’s energy balance. {# History, left out for now (no other part of the site covers it): In the 1820s, Joseph Fourier realised that the atmosphere keeps the Earth warmer than it would otherwise be. In the 1850s, Eunice Foote and John Tyndall showed in laboratory experiments that carbon dioxide absorbs heat, and in 1896 Svante Arrhenius calculated that increased amounts of carbon dioxide in the atmosphere would warm the Earth’s surface: all of these insights were achieved decades before any warming trend could be seen in global temperature measurements. #} Carbon dioxide absorbs and emits infrared radiation at specific wavelengths, so an increase in carbon dioxide initially reduces the heat that Earth loses to space. To reach equilibrium, the Earth’s surface therefore warms until the planet once again sheds as much energy as it absorbs.</p>
+        <p>However, human influences alone do not explain every rise and dip in temperature either. Attribution science first calculates the range of possible contributions that each driver of change <em>could</em> cause based on fundamental scientific principles, and then works out which combinations of human and natural drivers within that range best match the observational record, including both its long-term rise and the shorter-term dips (see <a href="methods.html#attribution">how attribution works</a>).</p>
+        <p>No single driver explains what we see, but together they do. The latest Global Warming Index assessment finds that over the {{ decade }} decade, natural factors contributed around {{ headline["values"].Nat["50"][i_decade] | fixed(2) }} °C, compared with {{ headline["values"].Ant["50"][i_decade] | fixed(2) }} °C from human activity. The chart above shows both, as yearly values rather than decade averages.</p>
+      </details>
       {% if above %}
       {% set first_above = obs["50"].index(above[0]) %}
       <details>
@@ -228,7 +244,7 @@
         <p>For a single year, yes. Global temperature in {{ obs_years[first_above] }} was about {{ obs["50"][first_above] | fixed(2) }} °C above {{ baseline }}, the first calendar year above {{ lower_goal }} °C. That record temperature was due to the combination of a natural fluctuation on top of a very high level of warming caused by human activity.</p>
         <p>However, this does not mean we have surpassed the {{ lower_goal }} °C level of the Paris Agreement, as that refers to the underlying signal, <em>not</em> to the noise of individual years. The UN Framework Convention on Climate Change defines climate change as change attributed directly or indirectly to human activity (Article 1; {{ cite("UNFCCC.1992") }}), and the IPCC Special Report on Global Warming of 1.5 °C uses human-induced warming to measure the level of global warming ({{ cite("IPCC.2018.SR15") }}). The Global Warming Index provided here is one of the attribution methods the IPCC uses to assess human-induced warming.</p>
         <p>The Global Warming Index uses multiple lines of evidence to track the human contribution to warming, removing year-to-year fluctuations that do not come from our emissions or other activities. Today, the level stands at <span data-live="warming">{{ level | fixed(2) }}</span> °C.</p>
-        <p>One way to picture it: each year, internal variability is like a roll of the dice that sets how far observed temperature lands above or below the warming driven by human and natural factors. A high roll in one year does not mean the underlying level has reached {{ lower_goal }} °C.</p>
+        <p>One way to think about it: each year, the <em>expected</em> temperature is given by the combination of human and natural drivers; this is called "total forced" warming in the graphs on this site. Internal variability is then like a roll of the dice that sets how far observed temperature lands above or below the expected (total forced) temperature. A high roll in one year does not mean the underlying level has reached {{ lower_goal }} °C.</p>
       </details>
       {% endif %}
       <details>
@@ -315,6 +331,16 @@
         <p>Two things have pushed it up: greenhouse gas emissions remain at record highs, and the cooling from aerosol pollution has weakened as air quality has improved, for example through cleaner shipping fuels and lower sulphur emissions from coal burning.</p>
         <p>Short-term noise in observed warming can make warming look faster or slower than the underlying forced response. Over a few years, internal variability can add or remove a large part of the observed rate (tick Internal variability on the chart to see it), which can make it look as if global warming is suddenly accelerating or stalling; history has shown that these past periods of rate fluctuation tend to later reverse. Attribution separates the human-induced rate, the underlying signal, from these fluctuations, helping to cut through the noise.</p>
         <p>The rate will start to fall only once greenhouse gas emissions fall substantially. Further cuts in aerosol pollution, which are good for health, will tend to keep it high for a while.</p>
+      </details>
+      <details>
+        <summary>When will global warming reach {{ lower_goal }} °C?<span class="faq-icon" aria-hidden="true">+</span></summary>
+        {% if years_left > 0 %}
+        <p>At its current rate of {{ rate_mid | fixed(2) }} °C per decade, human-induced warming would reach {{ lower_goal }} °C around <span data-live="year-reached">{{ reached }}</span>. The countdown at the top of the page shows the time remaining more precisely.</p>
+        {% else %}
+        <p>Human-induced warming has now reached {{ lower_goal }} °C: it stands at <span data-live="warming">{{ level | fixed(2) }}</span> °C.</p>
+        {% endif %}
+        <p>This date comes from a straight-line extrapolation, and is not a forecast, projection or prediction. Human-induced warming has risen fairly steadily over recent decades, so a straight line is a reasonable approximation, but the rate can change, as it has in the past (see the chart above). In particular, further cuts in aerosol pollution would speed warming up for a while, and cuts in greenhouse gas emissions would slow it down. Warming caused by CO₂, the largest part, stops rising only once global CO₂ emissions reach net zero (see <a href="#causes">why net zero CO₂ matters</a>).</p>
+        <p>As discussed above (see <a href="#level">Haven’t we already passed {{ lower_goal }} °C?</a>), single years can rise above {{ lower_goal }} °C, as "noise" from natural variability, several years before the human-induced warming "signal" reaches that level.</p>
       </details>
       <details>
         <summary>Why don’t the swings from natural variability affect long-term warming?<span class="faq-icon" aria-hidden="true">+</span></summary>
