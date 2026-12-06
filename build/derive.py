@@ -169,6 +169,18 @@ def extend_emissions(emissions, end_year, n_years):
 # Home page values
 # -----------------------------------------------------------------------------
 
+def annual_emissions(emissions):
+    """The latest and highest yearly CO2 emissions (tonnes), for the Home
+    page's net zero FAQ ("have emissions peaked yet?").
+
+    emissions is cumulative CO2 emissions by year, as published (not
+    extended). Returns a dict: latest_year, latest, peak_year, peak.
+    """
+    annual = emissions.diff().dropna()
+    return {"latest_year": int(annual.index[-1]), "latest": float(annual.iloc[-1]),
+            "peak_year": int(annual.idxmax()), "peak": float(annual.max())}
+
+
 def share_of_observed(gwi_headlines, obs_headlines, year):
     """Share of observed warming that is human-induced, over the decade ending in year (§01).
 

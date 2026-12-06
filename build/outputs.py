@@ -137,6 +137,8 @@ def site_data(inputs):
                 derive.live_trend(derive.non_co2_forcing(s["erf"]), fit_years), "W m-2"),
         },
         "share_of_observed": share,
+        # Yearly CO2 emissions (tonnes): the latest year's and the highest so far
+        "co2_emissions_annual": derive.annual_emissions(inputs.emissions),
         "series": {
             "gwi_annual": table_json(gwi),
             "gwi_rates": table_json(s["gwi_rates"]),
