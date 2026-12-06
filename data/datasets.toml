@@ -16,14 +16,14 @@
 # metadata.json); the website never reads the original names.
 
 [source_files]
-"gwi/timeseries_annual.csv" = "GWI_timeseries-summary-ANNUAL_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-MEMBER--ERF-all_GMT-all_VARIABLES--GHG-Nat-OHF_REGRESSED-YEARS--1850-2025_AVERAGE.csv"
-"gwi/rates.csv" = "GWI_timeseries-summary-RATES_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-MEMBER--ERF-all_GMT-all_VARIABLES--GHG-Nat-OHF_REGRESSED-YEARS--1850-2025_AVERAGE.csv"
-"gwi/headlines.csv" = "GWI_headlines-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-MEMBER--ERF-all_GMT-all_VARIABLES--GHG-Nat-OHF_REGRESSED-YEARS--1850-2025_AVERAGE.csv"
-"obs/timeseries_annual.csv" = "Obs_timeseries-summary-ANNUAL_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
-"obs/rates.csv" = "Obs_timeseries-summary-RATES_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
-"obs/headlines.csv" = "Obs_headlines-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--100.csv"
-"erf/timeseries.csv" = "ERF_timeseries-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--1000.csv"
-"priors/timeseries.csv" = "PRIOR_timeseries-summary_ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--28000.csv"
+"gwi/timeseries_annual.csv" = "GWI_timeseries-summary-ANNUAL_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE--latin-10000000-seed1_REGRESSED-YEARS--1850-2025.csv"
+"gwi/rates.csv" = "GWI_timeseries-summary-RATES_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE--latin-10000000-seed1_REGRESSED-YEARS--1850-2025.csv"
+"gwi/headlines.csv" = "GWI_headlines-summary_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE--latin-10000000-seed1_REGRESSED-YEARS--1850-2025.csv"
+"obs/timeseries_annual.csv" = "Obs_timeseries-summary-ANNUAL_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--200.csv"
+"obs/rates.csv" = "Obs_timeseries-summary-RATES_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--200.csv"
+"obs/headlines.csv" = "Obs_headlines-summary_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_ENSEMBLE-SIZE--200.csv"
+"erf/timeseries.csv" = "ERF_timeseries-summary_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--1000.csv"
+"priors/timeseries.csv" = "PRIOR_timeseries-summary_ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900_VARIABLES--GHG-Nat-OHF_ENSEMBLE-SIZE--28000.csv"
 "emissions/global-carbon-budget.xlsx" = "Global_Carbon_Budget_2026_v0.1.xlsx"
 
 
@@ -37,7 +37,7 @@
 # code's concept DOI, contact, licence) live in site.toml instead.
 
 [gwi]
-run = "ERF--IGCC-2025_GMT--JK_multi-2025_PREINDUSTRIAL--1850-1900"  # run folder name in results/
+run = "ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900"  # run folder name in results/
 assessment = "IGCC 2025"   # the assessment this release belongs to
 preindustrial = [1850, 1900]  # baseline period the warming is measured against
 version = ""               # version of this data release
@@ -81,12 +81,12 @@ assessment = { key = "Forster.2026", label = "Annual assessment", about = "The l
 # Observed global mean surface temperature (obs/). Also the observations the
 # attribution is regressed onto.
 [observations]
-id = "GMT--JK_multi-2025"
-name = "Global mean temperature meta-ensemble"
-reference = "Kennedy.2026"
+id = "GMT--HadCRUT-2025"
+name = "HadCRUT5"
+reference = "Morice.2021"
 version = ""
-institution = ""
-url = "https://github.com/jjk-code-otter/global_temperature_merge"
+institution = "Met Office Hadley Centre and Climatic Research Unit"
+url = "https://www.metoffice.gov.uk/hadobs/hadcrut5/"
 
 # Effective radiative forcing (erf/), the input to the attribution.
 [forcing]
@@ -131,6 +131,6 @@ downloaded = "2026-12-04"
 
 [ensemble]
 forcing_members = 1000                   # ERF ensemble members
-observation_members = 100                # observational ensemble members
+observation_members = 200                # observational ensemble members
 climate_responses = 28                   # climate response models
 internal_variability_realisations = 141  # piControl realisations (to confirm)

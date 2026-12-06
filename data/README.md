@@ -25,19 +25,20 @@ individual ensemble members.
 
 | File | What it is | Original file in the run's `results/` tree |
 |---|---|---|
-| `gwi/timeseries_annual.csv` | Attributed warming for each year, every component | `aggregated/…/GWI_timeseries-summary-ANNUAL_…_AVERAGE.csv` |
-| `gwi/rates.csv` | Rate of attributed warming (AR6 definition) for each decade, plotted at its final year | `aggregated/…/GWI_timeseries-summary-RATES_…_AVERAGE.csv` |
-| `gwi/headlines.csv` | Headline values: latest year, latest decade and latest decadal rate | `aggregated/…/GWI_headlines-summary_…_AVERAGE.csv` |
+| `gwi/timeseries_annual.csv` | Attributed warming for each year, every component | `…/GWI_timeseries-summary-ANNUAL_….csv` |
+| `gwi/rates.csv` | Rate of attributed warming (AR6 definition) for each decade, plotted at its final year | `…/GWI_timeseries-summary-RATES_….csv` |
+| `gwi/headlines.csv` | Headline values: latest year, latest decade and latest decadal rate | `…/GWI_headlines-summary_….csv` |
 | `obs/timeseries_annual.csv` | Observed warming for each year | `observations/…/Obs_timeseries-summary-ANNUAL_….csv` |
 | `obs/rates.csv` | Observed rate of warming for each decade | `observations/…/Obs_timeseries-summary-RATES_….csv` |
 | `obs/headlines.csv` | Observed headline values (same rows as `gwi/headlines.csv`) | `observations/…/Obs_headlines-summary_….csv` |
 | `erf/timeseries.csv` | Effective radiative forcing for each year, every component | `erfs/…/ERF_timeseries-summary_….csv` |
 | `priors/timeseries.csv` | Prior (model-only, before attribution) warming, used in the Methods step-through | `priors/…/PRIOR_timeseries-summary_….csv` |
 
-The GWI files come from the run's `aggregated/` folder (the `_AVERAGE`
-files). Level charts read the `ANNUAL` files and rate charts read the `RATES`
-files. The run also writes `AR6`, `SR15` and `CGWL` summaries and
-ensemble-member files; the website doesn't use them.
+The GWI files are the summaries of the run's main attribution ensemble,
+however it was sampled. Level charts read the `ANNUAL` files and rate charts
+read the `RATES` files. The run also writes
+`AR6`, `SR15` and `CGWL` summaries and ensemble-member files; the website
+doesn't use them.
 
 ### External datasets
 
