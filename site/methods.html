@@ -49,17 +49,18 @@
     <section id="overview">
       <h2>Overview</h2>
       <p>The Global Warming Index (GWI) estimates how much of observed global warming has been caused by human activity. It separates observed global temperature into contributions from each human and natural driver, plus the year-to-year fluctuations known as internal variability. Warming can be measured from any baseline period, but the calculations here use the {{ datasets.gwi.preindustrial | join("–") }} average, which the IPCC uses to approximate pre-industrial conditions.</p>
-      <p>The method is maintained and developed at the {{ site.organisation.name }}, with partner institutes around the world. Each year the index is re-assessed for the Indicators of Global Climate Change, a peer-reviewed annual update of key IPCC assessments, released for delegates at the UNFCCC meetings in Bonn.</p>
+      <p>The method is maintained and developed at the {{ site.organisation.name }}, with partner institutes around the world. Its founding papers ({{ cite("Otto.2015") }}; {{ cite("Haustein.2017") }}) have been cited hundreds of times in the scientific literature. Each year the index is re-assessed for the Indicators of Global Climate Change, a peer-reviewed annual update of key IPCC assessments. It is presented to delegates at the UNFCCC meetings in Bonn, and is openly available for anyone to use, from scientists and policymakers to journalists, educators, and the public.</p>
       <p>We also frequently collaborate on projects that need specific attribution assessments aligned with the Global Warming Index (see <a href="data.html#collaborate">request data and collaborate</a>).</p>
     </section>
 
     {# The history of the method, as a timeline: (years, what happened). The
-       text is written here, so it may contain links (shown as HTML: | safe) #}
+       text is written here, so it may contain links (shown as HTML: | safe).
+       Each entry's years are those of the papers it cites (citations.bib). #}
     {% set history = [
-      ("2015", "Otto et al. propose the Global Warming Index for policy use."),
-      ("2017", "Haustein et al. publish the index with a full uncertainty analysis."),
-      ("2018–21", "Used by the IPCC to assess the level of warming in the Special Report on 1.5 °C (" ~ cite("IPCC.2018.SR15") ~ ") and the Sixth Assessment Report (" ~ cite("Eyring.2021.IPCC-AR6-WGI-Ch3") ~ ")."),
-      ("2023–present", "Updated annually in the Indicators of Global Climate Change, presented at UNFCCC meetings and included in the WMO State of the Climate report."),
+      (citations["Otto.2015"].year, "Otto et al. propose tracking an index of human-induced warming against temperature goals, to guide climate policy (" ~ cite("Otto.2015") ~ ")."),
+      (citations["Haustein.2017"].year, "Haustein et al. make the index real-time, with a full study of its uncertainty (" ~ cite("Haustein.2017") ~ ")."),
+      (citations["IPCC.2018.SR15"].year ~ "–" ~ citations["Eyring.2021.IPCC-AR6-WGI-Ch3"].year, "Used by the IPCC to assess the level of warming in the Special Report on 1.5 °C (" ~ cite("IPCC.2018.SR15") ~ ") and the Sixth Assessment Report (" ~ cite("Eyring.2021.IPCC-AR6-WGI-Ch3") ~ ")."),
+      (citations["Forster.2023"].year ~ "–present", "Updated annually in the Indicators of Global Climate Change (first " ~ cite("Forster.2023") ~ "), presented at UNFCCC meetings, and included in the WMO State of the Climate report."),
     ] %}
     <section id="history">
       <p class="section-number">01</p>
