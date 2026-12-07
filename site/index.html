@@ -376,13 +376,13 @@
    (site_data.groups, build/derive.py). Sorted largest first below. #}
 {% set group = site_data.groups %}
 {% set drivers = [
-  (names.co2, gwi.co2["50"][-1], "var(--c-co2)"),
-  (names.ch4, gwi.ch4["50"][-1], "var(--c-ghg-other)"),
-  (names.n2o, gwi.n2o["50"][-1], "var(--c-ghg-other)"),
-  (names.halogen, gwi.halogen["50"][-1], "var(--c-ghg-other)"),
-  (names.o3, gwi.o3["50"][-1], "var(--c-warm-other)"),
-  ("Contrails, black carbon on snow, and stratospheric water vapour", group.minor_warming["values"][-1], "var(--c-warm-other)"),
-  (names.land_use, gwi.land_use["50"][-1], "var(--c-cool)"),
+  (names.co2, gwi.co2["50"][-1], "var(--c-component-co2)"),
+  (names.ch4, gwi.ch4["50"][-1], "var(--c-component-ch4)"),
+  (names.n2o, gwi.n2o["50"][-1], "var(--c-component-n2o)"),
+  (names.halogen, gwi.halogen["50"][-1], "var(--c-component-halogen)"),
+  (names.o3, gwi.o3["50"][-1], "var(--c-component-o3)"),
+  ("Contrails, black carbon on snow, and stratospheric water vapour", group.minor_warming["values"][-1], "var(--c-minor-warming)"),
+  (names.land_use, gwi.land_use["50"][-1], "var(--c-component-land_use)"),
   ("Aerosols", group.aerosols["values"][-1], "var(--c-cool)"),
 ] %}
 {% set net = gwi.Ant["50"][-1] %}
@@ -412,29 +412,29 @@
    ("GWI"), highlight, halo (a background-coloured edge that keeps the
    whiskers visible on the dark observed and total bars) and kind (a legend
    symbol, as in the chart legends, instead of a square in the bar colour) #}
-{% set ghg_item, ohf_item, nat_item = "var(--c-ghg-item)", "var(--c-ohf-item)", "var(--c-natural-item)" %}
+{% macro colour(key) %}var(--c-component-{{ key }}){% endmacro %}
 {% set tree = {"name": names.Obs, "values": obs, "color": "var(--c-observed-row)", "halo": true, "kind": "observed", "children": [
   {"name": names.Tot, "values": gwi.Tot, "color": "var(--c-total-row)", "halo": true, "children": [
     {"name": names.Ant, "values": gwi.Ant, "color": "var(--c-human-group)", "tag": "GWI", "highlight": true, "children": [
       {"name": names.GHG, "values": gwi.GHG, "color": "var(--c-ghg-group)", "children": [
-        {"name": names.co2, "values": gwi.co2, "color": ghg_item},
-        {"name": names.ch4, "values": gwi.ch4, "color": ghg_item},
-        {"name": names.n2o, "values": gwi.n2o, "color": ghg_item},
-        {"name": names.halogen, "values": gwi.halogen, "color": ghg_item},
+        {"name": names.co2, "values": gwi.co2, "color": colour("co2")},
+        {"name": names.ch4, "values": gwi.ch4, "color": colour("ch4")},
+        {"name": names.n2o, "values": gwi.n2o, "color": colour("n2o")},
+        {"name": names.halogen, "values": gwi.halogen, "color": colour("halogen")},
       ]},
       {"name": names.OHF, "values": gwi.OHF, "color": "var(--c-ohf-group)", "children": [
-        {"name": names["aerosol-radiation_interactions"], "values": gwi["aerosol-radiation_interactions"], "color": ohf_item},
-        {"name": names["aerosol-cloud_interactions"], "values": gwi["aerosol-cloud_interactions"], "color": ohf_item},
-        {"name": names.bc_snow, "values": gwi.bc_snow, "color": ohf_item},
-        {"name": names.contrails, "values": gwi.contrails, "color": ohf_item},
-        {"name": names.o3, "values": gwi.o3, "color": ohf_item},
-        {"name": names.h2o_strat, "values": gwi.h2o_strat, "color": ohf_item},
-        {"name": names.land_use, "values": gwi.land_use, "color": ohf_item},
+        {"name": names["aerosol-radiation_interactions"], "values": gwi["aerosol-radiation_interactions"], "color": colour("aerosol-radiation_interactions")},
+        {"name": names["aerosol-cloud_interactions"], "values": gwi["aerosol-cloud_interactions"], "color": colour("aerosol-cloud_interactions")},
+        {"name": names.bc_snow, "values": gwi.bc_snow, "color": colour("bc_snow")},
+        {"name": names.contrails, "values": gwi.contrails, "color": colour("contrails")},
+        {"name": names.o3, "values": gwi.o3, "color": colour("o3")},
+        {"name": names.h2o_strat, "values": gwi.h2o_strat, "color": colour("h2o_strat")},
+        {"name": names.land_use, "values": gwi.land_use, "color": colour("land_use")},
       ]},
     ]},
     {"name": names.Nat, "values": gwi.Nat, "color": "var(--c-natural-group)", "children": [
-      {"name": names.solar, "values": gwi.solar, "color": nat_item},
-      {"name": names.volcanic, "values": gwi.volcanic, "color": nat_item},
+      {"name": names.solar, "values": gwi.solar, "color": colour("solar")},
+      {"name": names.volcanic, "values": gwi.volcanic, "color": colour("volcanic")},
     ]},
   ]},
   {"name": names.Res, "values": gwi.Res, "color": "var(--c-variability-row)", "kind": "bars"},

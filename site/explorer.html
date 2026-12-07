@@ -76,7 +76,7 @@
 <div class="container explorer">
   {# The component picker. Each row is a checkbox, drawn as its symbol from
      the Home chart legends: grey when off, in the component's colour
-     (tokens.css --c-explorer-{key}, which the charts and the readout use
+     (tokens.css --c-component-{key}, which the charts and the readout use
      too) when picked. #}
   <aside class="picker" aria-labelledby="picker-title">
     <div class="picker-head">
@@ -96,10 +96,10 @@
       {# names in bold down to human-induced and natural, semi-bold for the
          other groups (the rows with rows under them) #}
       {% set parent = not loop.last and loop.nextitem[1] > depth %}
-      <li class="picker-row{% if depth <= 2 %} picker-top{% elif parent %} picker-group{% endif %}" style="--depth: {{ depth }}; --series: var(--c-explorer-{{ key }})">
+      <li class="picker-row{% if depth <= 2 %} picker-top{% elif parent %} picker-group{% endif %}" style="--depth: {{ depth }}; --series: var(--c-component-{{ key }})">
         <label>
           {% set symbol = symbols.get(key, "band") %}
-          <input class="visually-hidden" type="checkbox" value="{{ key }}" data-depth="{{ depth }}" data-symbol="{{ symbol }}" data-color="var(--c-explorer-{{ key }})"{% if key in default %} checked{% endif %}>
+          <input class="visually-hidden" type="checkbox" value="{{ key }}" data-depth="{{ depth }}" data-symbol="{{ symbol }}" data-color="var(--c-component-{{ key }})"{% if key in default %} checked{% endif %}>
           {{ legend_symbol(symbol) }}
           <span class="picker-name">{{ names[key] }}</span>
         </label>

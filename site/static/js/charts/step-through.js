@@ -35,14 +35,18 @@ const PLAY_EVERY = 5000;     // ms per step while playing
 // What each step shows. Groups (GHG, OHF, Nat) and totals (Ant, Tot) are
 // drawn from erf, priors or gwi; the blue-grey bars show none, the
 // difference (observed minus model-only total) or the residual; and each
-// part of the chart has an opacity (0 = hidden). Step 1 (erf) is in W m⁻².
+// part of the chart has an opacity: 1 for what the step is about (its
+// legend), FADED for earlier parts kept as background, 0 for hidden. One
+// faded level throughout, so fading never suggests a change of importance.
+// Step 1 (erf) is in W m⁻².
+const FADED = 0.2;
 const VIEWS = [
-  { groups: "erf",    totals: "priors", bars: "none",       opacity: { groups: 1,    Ant: 0,   Tot: 0, bars: 0, obs: 0,    dot: 0 } },
-  { groups: "priors", totals: "priors", bars: "none",       opacity: { groups: 1,    Ant: 0,   Tot: 0, bars: 0, obs: 0,    dot: 0 } },
-  { groups: "priors", totals: "priors", bars: "none",       opacity: { groups: 0.25, Ant: 1,   Tot: 1, bars: 0, obs: 0,    dot: 0 } },
-  { groups: "priors", totals: "priors", bars: "difference", opacity: { groups: 0.12, Ant: 0.2, Tot: 1, bars: 1, obs: 1,    dot: 0 } },
-  { groups: "gwi",    totals: "gwi",    bars: "residual",   opacity: { groups: 0.3,  Ant: 0.3, Tot: 1, bars: 1, obs: 1,    dot: 0 } },
-  { groups: "gwi",    totals: "gwi",    bars: "residual",   opacity: { groups: 0,    Ant: 1,   Tot: 0, bars: 0, obs: 0.25, dot: 1 } },
+  { groups: "erf",    totals: "priors", bars: "none",       opacity: { groups: 1,     Ant: 0,     Tot: 0, bars: 0, obs: 0,     dot: 0 } },
+  { groups: "priors", totals: "priors", bars: "none",       opacity: { groups: 1,     Ant: 0,     Tot: 0, bars: 0, obs: 0,     dot: 0 } },
+  { groups: "priors", totals: "priors", bars: "none",       opacity: { groups: FADED, Ant: 1,     Tot: 1, bars: 0, obs: 0,     dot: 0 } },
+  { groups: "priors", totals: "priors", bars: "difference", opacity: { groups: FADED, Ant: FADED, Tot: 1, bars: 1, obs: 1,     dot: 0 } },
+  { groups: "gwi",    totals: "gwi",    bars: "residual",   opacity: { groups: FADED, Ant: FADED, Tot: 1, bars: 1, obs: 1,     dot: 0 } },
+  { groups: "gwi",    totals: "gwi",    bars: "residual",   opacity: { groups: 0,     Ant: 1,     Tot: 0, bars: 0, obs: FADED, dot: 1 } },
 ];
 const STEPS = VIEWS.length;
 

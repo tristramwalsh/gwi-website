@@ -52,37 +52,66 @@
      plum (below). */
   --c-human: var(--accent);
   --c-natural: #3B6FD8;
-  --c-natural-light: #8FAEEA;   /* solar and volcanic rows */
   --c-variability: #7186A6;
   --c-observed: var(--ink);     /* observed dots and whiskers (grey in the Explorer, below) */
   --c-total: #7A3E78;           /* total forced: a solid line, never dashed */
 
-  /* Home §03 "aggregates" and "over time": the hot and cold palette. Warming
-     in rust and terracotta; cooling in the light teal of "other human
-     forcings" below (mostly aerosols and land use), so that blue only ever
-     means natural. */
-  --c-co2: #7A2A1E;
-  --c-ghg-other: #E2734F;       /* methane, N2O, halogenated gases */
-  --c-warm-other: #F3BD9B;      /* ozone and other warming agents */
-  --c-cool: var(--c-ohf-item);  /* aerosols and land use */
+  /* One colour per component (--c-component-{variable}), used everywhere a
+     component is shown on its own: Home §03 (aggregates and full breakdown)
+     and the Explorer. Each family keeps its base hue, so a family reads at a
+     glance, and within it the hue runs from hot to cool, so the warm/cool
+     contrast of the aggregates bar chart survives:
+       greenhouse gases: coral (CO2, the most warming) through apricot and
+         amber to butter yellow (N2O, the least);
+       other human forcings: from pale yellow-green (ozone, the most warming)
+         through greens to teal (the cooling ones; never blue);
+       natural: blues (blue only ever means natural).
+     Neighbours differ in lightness as well as hue (dark, light, dark, ...),
+     because lightness is what still tells colours apart for colour-blind
+     readers. Chroma is even within each family, so no one colour shouts.
+     Every component is clearly lighter than its group colour (below), so
+     the full breakdown reads as strong, dark groups with lighter parts. */
+  --c-component-Obs: #7A8597;   /* grey in the Explorer: ink would compete with the lines */
+  --c-component-Tot: var(--c-total);
+  --c-component-Ant: var(--c-human);
+  --c-component-GHG: var(--c-ghg-group);
+  --c-component-co2: #C86556;       /* coral */
+  --c-component-ch4: #F5A06F;       /* apricot */
+  --c-component-halogen: #CB8E2D;   /* amber */
+  --c-component-n2o: #E0CB74;       /* butter */
+  --c-component-OHF: var(--c-ohf-group);
+  --c-component-o3: #BDCF6C;        /* pale yellow-green: the most warming */
+  --c-component-bc_snow: #559A45;   /* leaf green */
+  --c-component-contrails: #96D5B2; /* pale mint */
+  --c-component-h2o_strat: #0AAB89; /* sea green */
+  --c-component-land_use: #9DBAA2;  /* grey-green: slightly cooling */
+  --c-component-aerosol-radiation_interactions: #33C0C7;  /* light teal */
+  --c-component-aerosol-cloud_interactions: #0A90A4;      /* deep teal: the most cooling */
+  --c-component-Nat: var(--c-natural);
+  --c-component-solar: #87B2EE;     /* light blue */
+  --c-component-volcanic: #8885D1;  /* periwinkle */
+  --c-component-Res: var(--c-variability);
 
-  /* Home §03 "full breakdown": the family palette, one colour per tree row,
-     in tree order. Group rows use the dark shade, the components under them
-     the light one. var(--name) reuses a colour defined above, so the
-     reserved colours (human, natural, variability) are still set in one place. */
+  /* Group colours, darker than their components: the full-breakdown group
+     rows, the Explorer group rows and the Methods step-through */
   --c-observed-row: var(--c-observed);
   --c-total-row: var(--c-total);
   --c-human-group: var(--c-human);          /* human-induced (GWI) */
-  --c-ghg-group: #A8652E;                   /* greenhouse gases (browner than the red) */
-  --c-ghg-item: #DDB48F;
-  --c-ohf-group: #2E9C8E;                   /* other human forcings */
-  --c-ohf-item: #74BFB3;
+  --c-ghg-group: #993519;                   /* greenhouse gases: deep rust (more orange than the human-induced red) */
+  --c-ohf-group: #05675A;                   /* other human forcings: deep teal-green */
   --c-natural-group: var(--c-natural);      /* natural */
-  --c-natural-item: var(--c-natural-light); /* solar, volcanic */
   --c-variability-row: var(--c-variability);
 
-  /* Methods 02 step-through animation (priors -> attribution). Uses the
-     full-breakdown family colours, so each driver looks the same in both.
+  /* Home §03 aggregates and over time: bars and areas that combine several
+     components take the shade of their biggest one, or one of their own */
+  --c-co2: var(--c-component-co2);
+  --c-ghg-other: var(--c-component-ch4);    /* methane, N2O, halogenated gases */
+  --c-warm-other: var(--c-component-o3);    /* ozone and other warming agents */
+  --c-minor-warming: #6CB26F;               /* contrails, black carbon on snow, stratospheric water vapour */
+  --c-cool: var(--c-component-aerosol-cloud_interactions);  /* aerosols (and land use) */
+
+  /* Methods 02 step-through animation (priors -> attribution): the group
+     colours, so each group looks the same as in the full breakdown.
      (The design mock-up used CO2 brown for greenhouse gases here.) */
   --c-step-ghg: var(--c-ghg-group);
   --c-step-ohf: var(--c-ohf-group);
@@ -91,42 +120,14 @@
   --c-step-total: var(--c-total);
   --c-step-variability: var(--c-variability);
 
-  /* Methods 05 back of the envelope: the Home §03 hot and cold palette, so
-     the two stacked charts match, drawn at half strength (envelope.js). The
+  /* Methods 05 back of the envelope: the Home §03 over-time colours, so the
+     two stacked charts match, drawn at half strength (envelope.js). The
      slow parts are hatched in the same colour as the part they adjust. */
   --c-env-co2: var(--c-co2);
   --c-env-warm: var(--c-ghg-other);  /* all non-CO2 warming agents */
   --c-env-cool: var(--c-cool);
   --c-env-gwi: var(--c-human);       /* the Global Warming Index line */
   --c-env-estimate: var(--ink);      /* dashed back-of-the-envelope estimate */
-
-  /* Explorer: one colour per component (--c-explorer-{variable}), so a
-     component looks the same whatever else is picked. Those with a colour
-     on Home keep it (the reserved four, observed grey, the full
-     breakdown's group colours and CO₂ brown); the rest take shades of
-     their group's colour, so a group reads at a glance: greenhouse gases
-     in warm browns and golds, other human forcings in cool teals, greens
-     and blues, natural in blues. */
-  --c-explorer-Obs: #7A8597;   /* grey: ink would compete with the lines */
-  --c-explorer-Tot: var(--c-total);
-  --c-explorer-Ant: var(--c-human);
-  --c-explorer-GHG: var(--c-ghg-group);
-  --c-explorer-co2: var(--c-co2);
-  --c-explorer-ch4: var(--c-ghg-other);
-  --c-explorer-n2o: #C9962B;
-  --c-explorer-halogen: #B5577F;
-  --c-explorer-OHF: var(--c-ohf-group);
-  --c-explorer-aerosol-radiation_interactions: #1F6F8B;
-  --c-explorer-aerosol-cloud_interactions: #5FB0CF;
-  --c-explorer-bc_snow: #5B5F97;
-  --c-explorer-contrails: #9C8FC4;
-  --c-explorer-o3: #4E9A2E;
-  --c-explorer-h2o_strat: var(--c-ohf-item);
-  --c-explorer-land_use: #8A9A3B;
-  --c-explorer-Nat: var(--c-natural);
-  --c-explorer-solar: var(--c-natural-light);
-  --c-explorer-volcanic: #26479A;
-  --c-explorer-Res: var(--c-variability);
 
   /* Footer: dark in both light and dark mode, so not changed below */
   --footer-bg: #0B1220;
@@ -181,8 +182,9 @@
     --link-hover: hsl(var(--highlight-hue) 85% 62%);
 
     --c-total: #B884B4;         /* plum, lightened to show on the dark background */
-    --c-explorer-co2: #B05A40;      /* dark brown and navy, lightened for thin lines and text */
-    --c-explorer-volcanic: #586CE0;
+    /* the dark group colours, lifted a little to show on the dark background */
+    --c-ghg-group: #AA4429;
+    --c-ohf-group: #0B7768;
   }
 }
 
