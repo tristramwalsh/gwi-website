@@ -1,16 +1,17 @@
 {% extends "_base.html" %}
 {% from "_sources.html" import reference, reference_text with context %}
+{% from "_release.html" import page_meta with context %}
 {% block title %}Download and cite the data{% endblock %}
 {% block description %}Download the Global Warming Index datasets and citations, meet the science team behind it, and learn how to use the live index on your website.{% endblock %}
 {# Describes the data for search engines, so it is listed in Google Dataset
    Search: what it is, who made it, what it covers, its DOI and where to
    download it. Every value comes from datasets.toml, site.toml, citations.bib
    and the files offered for download (metadata.json). Fields with no value
-   yet (version, release date, licence) are left out until they have one. #}
+   yet (release tag and date, licence) are left out until they have one. #}
 {% block structured_data %}
 {% set files = downloads.files %}
 {% set first, last = files[0].rows %}
-{% set release = citations[datasets.gwi.cite.release.key or site.code.zenodo] %}
+{% set release = citations[datasets.gwi.release.cite.key or site.code.zenodo] %}
 {% set data_url = site.site.url ~ "/data/" %}
 <script type="application/ld+json">
 {
@@ -18,16 +19,16 @@
   "@type": "Dataset",
   "name": {{ site.site.name | tojson }},
   "alternateName": {{ site.site.short_name | tojson }},
-  "description": {{ ("How much of global warming is human-induced, and how much is natural, each year from " ~ first ~ " to " ~ last ~ ", in °C relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". Total human-induced warming, its parts from greenhouse gases, aerosols, and other human forcings, and each natural driver, with ten-year rates and headline values of current warming under the IPCC SR1.5 and AR6 definitions. Each value comes with its uncertainty, as percentiles (" ~ downloads.percentiles | join(", ") ~ "). From the " ~ datasets.gwi.assessment ~ " release of the Global Warming Index.") | tojson }},
+  "description": {{ ("How much of global warming is human-induced, and how much is natural, each year from " ~ first ~ " to " ~ last ~ ", in °C relative to " ~ datasets.gwi.preindustrial | join("–") ~ ". Total human-induced warming, its parts from greenhouse gases, aerosols, and other human forcings, and each natural driver, with ten-year rates and headline values of current warming under the IPCC SR1.5 and AR6 definitions. Each value comes with its uncertainty, as percentiles (" ~ downloads.percentiles | join(", ") ~ "). From the " ~ datasets.gwi.release.name ~ " release of the Global Warming Index.") | tojson }},
   "url": {{ (site.site.url ~ "/data.html") | tojson }},
   {% if release.doi %}
   "identifier": {{ release.link | tojson }},
   {% endif %}
-  {% if datasets.gwi.version %}
-  "version": {{ datasets.gwi.version | tojson }},
+  {% if datasets.gwi.release.tag %}
+  "version": {{ datasets.gwi.release.tag | tojson }},
   {% endif %}
-  {% if datasets.gwi.released %}
-  "dateModified": {{ datasets.gwi.released | tojson }},
+  {% if datasets.gwi.release.date %}
+  "dateModified": {{ datasets.gwi.release.date | tojson }},
   {% endif %}
   {% if site.licence.data %}
   "license": {{ site.licence.data | tojson }},
@@ -77,12 +78,7 @@
     <p class="section-number">Data</p>
     <h1 class="page-title">Download and cite the data</h1>
     <p class="page-intro">The data behind the Global Warming Index, free to download.</p>
-    <p class="page-meta">
-      <span>Assessment: {{ datasets.gwi.assessment }}</span>
-      <span>Data: to {{ site_data.year }}</span>
-      {% if datasets.gwi.released %}<span>Released: {{ datasets.gwi.released | long_date }}</span>{% endif %}
-      {% if site.licence.data %}<span>Licence: {{ site.licence.data }}</span>{% endif %}
-    </p>
+    {{ page_meta() }}
   </div>
 </section>
 
@@ -144,8 +140,8 @@
          request for now) and this release on Zenodo (every output, its
          input datasets and the code; the assessment's paper is cited under
          How to cite). Until this release's Zenodo record exists (datasets.toml
-         [gwi.cite] release), its row links to the concept record. #}
-      {% set release = citations[datasets.gwi.cite.release.key or site.code.zenodo] %}
+         [gwi.release] cite), its row links to the concept record. #}
+      {% set release = citations[datasets.gwi.release.cite.key or site.code.zenodo] %}
       <div class="faq more-data">
         <details>
           <summary>Supplementary data: GWI ensemble members and full release<span class="faq-icon" aria-hidden="true">+</span></summary>
@@ -172,7 +168,7 @@
 
     {# How to cite: a card for each reference that goes with the downloads
        (the same ones, in the same order, as citation.bib and the README in
-       the ZIP: datasets.toml [gwi.cite], then site.toml [cite]). #}
+       the ZIP: datasets.toml [gwi.release] and [gwi.assessment_data], then site.toml [cite]). #}
     <section id="cite">
       <p class="section-number">02</p>
       <h2>How to cite</h2>

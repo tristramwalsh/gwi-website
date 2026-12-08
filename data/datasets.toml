@@ -30,39 +30,83 @@
 # -----------------------------------------------------------------------------
 # This release of the Global Warming Index
 # -----------------------------------------------------------------------------
-# The gwi/, obs/, erf/ and priors/ files all come from this one run of the
-# global-warming-index code. Shown in the page meta strip ("Assessment: …"),
-# the Data page downloads and citation cards, metadata.json and citation.bib.
-# Long-lived facts that don't change each release (methodology papers, the
-# code's concept DOI, contact, licence) live in site.toml instead.
+# The gwi/, obs/, erf/ and priors/ files all come from one run of the
+# global-warming-index code. Long-lived facts that don't change each release
+# (methodology papers, the code's concept DOI, contact, licence) live in
+# site.toml instead.
 
 [gwi]
-run = "ERF--IGCC-2025_GMT--HadCRUT-2025_PREINDUSTRIAL--1850-1900"  # run folder name in results/
-assessment = "IGCC 2025"   # the assessment this release belongs to
 preindustrial = [1850, 1900]  # baseline period the warming is measured against
-version = ""               # version of this data release
-released = ""              # release date, YYYY-MM-DD
-code_version = ""          # global-warming-index code version (tag or commit) used for the run
-url = "https://github.com/ClimateIndicator/anthropogenic-warming-assessment"  # official dataset repository
 
-# What to cite for this release: a BibTeX key in citations.bib, a short
-# "label" for its card under "How to cite" on the Data page, and "about", one
-# line on what it is in relation to the data. They go on the Data page and
-# into the README and citation.bib in its ZIP, release record first. (The
-# method and policy papers, which don't change, are in site.toml [cite].)
-[gwi.cite]
-# This release on Zenodo: the record of the exact GWI code and data this
-# website shows, by its VERSION DOI (10.5281/zenodo.…), never the concept DOI.
-# This is the website's own release: either the one made for the assessment
-# below, or a later interim update of it. Never a release made for another
-# project, even if it is newer. Add its BibTeX entry (Zenodo exports one on
-# the record's page) to citations.bib. Until the release is on Zenodo, leave
-# it "": the concept record (site.toml [code] zenodo) is cited instead.
-release = { key = "Walsh.GWI.IGCC-2025", label = "Code and data", about = "The current scientific method for the Global Warming Index, as code, with the datasets it produced. The same method feeds this website, the annual Indicators of Global Climate Change assessments and other studies." }
-# The peer-reviewed assessment this release is from, or, for an interim
-# release, the latest assessment it updates. Its "about" says "latest", so it
-# reads correctly for both.
-assessment = { key = "Forster.2026", label = "Annual assessment", about = "The latest peer-reviewed annual assessment of the state of the climate, with end-to-end updates of every input dataset." }
+# =============================================================================
+# Two separate things describe where the numbers on this site come from:
+#
+#   [gwi.assessment_data]  WHICH ASSESSMENT DATA went in: the assessment
+#                          whose observations and forcings the calculation
+#                          was run on, if any.
+#   [gwi.release]          WHICH CALCULATION produced the numbers: the run of
+#                          the GWI code, archived on Zenodo, whose outputs
+#                          are the files in data/.
+#
+# Usually they have the same name; sometimes they don't:
+#
+#   Situation                                    assessment_data   release
+#   Annual IGCC update                           IGCC 2025         IGCC 2025
+#   IGCC data, improved method or recalculated   IGCC 2025         GWI v2026.06.0
+#   Newer data than the last IGCC assessment     (none, "")        GWI v2026.11.0
+#
+# The site shows both, assessment data first, as what is being attributed:
+# "Assessment data:" and "Release:" under each page title, and in the charts'
+# source lines, e.g. "Source: Global Warming Index; IGCC 2025 assessment data;
+# GWI v2026.12.0 release" ("IGCC 2025 assessment data and release" when the
+# names are the same, just the release when there is no assessment data).
+#
+# Each "cite" is what the downloads tell people to cite: a BibTeX key in
+# citations.bib, a short "label" for its card under "How to cite" on the Data
+# page, and "about", one line on what it is in relation to the data. They go
+# on the Data page and into the README and citation.bib in the ZIP, release
+# first. (The method and policy papers, which don't change, are in site.toml
+# [cite].)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# The assessment data: which assessment's datasets this release was calculated from
+# -----------------------------------------------------------------------------
+# If the calculation used the input datasets compiled for an Indicators of
+# Global Climate Change (IGCC) assessment, name that assessment and cite its
+# peer-reviewed paper. If it used other or newer datasets, leave both name and
+# the cite key "": each input dataset is then cited on its own (the input
+# datasets further down this file).
+[gwi.assessment_data]
+name = "IGCC 2025"
+cite = { key = "Forster.2026", label = "Annual assessment", about = "The peer-reviewed annual assessment of the state of the climate whose input datasets this release uses." }
+
+# -----------------------------------------------------------------------------
+# The release: the run of the GWI code that produced the files in data/
+# -----------------------------------------------------------------------------
+# Each release is a GitHub release of the global-warming-index code, which
+# Zenodo archives automatically with its own DOI. Copy these from the
+# release's Zenodo record (one record: one tag, one date, one DOI).
+#   name  shown on the site, e.g. "IGCC 2025" or "GWI v2026.06.0"
+#   tag   the GitHub release's git tag, e.g. "IGCC-2025" or "GWI-v2026.06.0"
+#         (Zenodo shows it as the record's "Version")
+#   date  the Zenodo record's publication date, YYYY-MM-DD
+#   cite  the Zenodo record by its VERSION DOI (10.5281/zenodo.…), never the
+#         concept DOI; add its BibTeX entry (Zenodo exports one on the
+#         record's page) to citations.bib. Never a release made for another
+#         project, even if it is newer.
+# Until the release is on Zenodo, leave date and the cite key "": the concept
+# record (site.toml [code] zenodo) is cited instead. A production build stops
+# if tag, date or the cite key is empty.
+#
+# For now (2026-12-08) this is the IGCC-2025 record, although the files in
+# data/ come from a newer version of the code (refined sampling, same IGCC
+# 2025 input data). To be replaced by a new release once that is published.
+[gwi.release]
+name = "IGCC 2025"
+tag = "IGCC-2025"
+date = "2026-04-07"
+cite = { key = "Walsh.GWI.IGCC-2025", label = "Code and data", about = "The Global Warming Index code, and the datasets it produced, for this release. The same method feeds this website, the annual Indicators of Global Climate Change assessments, and other studies." }
 
 
 # -----------------------------------------------------------------------------
@@ -103,14 +147,14 @@ url = "https://github.com/ClimateIndicator/forcing-timeseries"
 id = ""
 name = "FaIR parameter sets emulating CMIP6"
 reference = "Leach.2021"
-url = ""
+url = "https://doi.org/10.5281/zenodo.4774994"
 
 # Internal variability realisations, from CMIP6 pre-industrial control runs.
 [internal_variability]
 id = ""
 name = "CMIP6 pre-industrial control runs"
 reference = "Nicholls.2021"
-url = ""
+url = "https://cmip6.science.unimelb.edu.au/"
 
 # Global CO2 emissions (emissions/), the Global Carbon Project's workbook
 # "Global Carbon Budget v<version> [xlsx]". version is the release year: its

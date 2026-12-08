@@ -196,14 +196,14 @@ def api_current(data, inputs):
     websites and apps, so it carries a web-style credit line rather than
     academic references (those are on the Data page).
     """
-    release = inputs.datasets["gwi"]
+    gwi = inputs.datasets["gwi"]
     site = inputs.site["site"]
     return {
         "formula": "value = level + rate_per_year * (now - basis_time) in years of 365.25 days",
         "human_induced_warming": data["live"]["warming"],
         "credit": f"{site['name']} ({site['url']})",
-        "assessment": release["assessment"],
-        "version": release["version"],
+        "release": gwi["release"]["name"],
+        "assessment_data": gwi["assessment_data"]["name"],
         "website": site["url"],
     }
 
@@ -221,16 +221,19 @@ def cited(inputs, key):
 def references(inputs):
     """The references that go with the downloads, in order, each with what it is.
 
-    This release's own (datasets.toml [gwi.cite]: its Zenodo record and its
-    assessment) first, then the long-lived ones in site.toml [cite]. Each is
+    This release's own first (datasets.toml [gwi.release] cite, its Zenodo
+    record, then [gwi.assessment_data] cite, the assessment whose data it
+    uses, if any), then the long-lived ones in site.toml [cite]. Each is
     {"key", "label", "about"}, and each key comes once. Until this release's
     Zenodo record exists (its key is ""), the concept record (all versions,
     site.toml [code] zenodo) stands in for it.
     """
+    gwi = inputs.datasets["gwi"]
+    release = {**gwi["release"]["cite"], "key": gwi["release"]["cite"]["key"] or inputs.site["code"]["zenodo"]}
+    assessment_data = [gwi["assessment_data"]["cite"]] if gwi["assessment_data"]["cite"]["key"] else []
     refs = {}   # key -> reference, in order
-    for ref in [*inputs.datasets["gwi"]["cite"].values(), *inputs.site["cite"].values()]:
-        key = ref["key"] or inputs.site["code"]["zenodo"]
-        refs.setdefault(key, {"key": key, "label": ref["label"], "about": ref["about"]})
+    for ref in [release, *assessment_data, *inputs.site["cite"].values()]:
+        refs.setdefault(ref["key"], {"key": ref["key"], "label": ref["label"], "about": ref["about"]})
     return list(refs.values())
 
 
@@ -240,8 +243,8 @@ def metadata(inputs, generated, served_data):
     served_data is the folder the download copies have been written to, so
     each file's size can be given (the Data page shows it).
     """
-    release = inputs.datasets["gwi"]
-    start, end = release["preindustrial"]
+    gwi = inputs.datasets["gwi"]
+    start, end = gwi["preindustrial"]
     units = {
         "warming": f"°C relative to {start}-{end}",
         "rates": "°C per year",
@@ -260,10 +263,8 @@ def metadata(inputs, generated, served_data):
         })
     return {
         "dataset": inputs.site["site"]["name"],
-        "assessment": release["assessment"],
-        "version": release["version"],
-        "released": release["released"],
-        "code_version": release["code_version"],
+        "release": {field: gwi["release"][field] for field in ("name", "tag", "date")},
+        "assessment_data": gwi["assessment_data"]["name"],
         "percentiles": PERCENTILES,
         "units": units,
         "files": files,
@@ -290,11 +291,15 @@ def variable_tree():
 
 def readme(inputs, meta):
     """README.txt for the ZIP: the dataset, its files and how to cite it, in plain text."""
-    # The release's version and date, where datasets.toml gives them
-    release = ", ".join(text for text in (meta["version"] and f"version {meta['version']}",
-                                          meta["released"] and f"released {meta['released']}") if text)
+    # The assessment data, if any, then the release, with its tag and date
+    # where datasets.toml gives them
+    release, assessment_data = meta["release"], meta["assessment_data"]
+    details = ", ".join(text for text in (release["tag"] and f"tag {release['tag']}",
+                                          release["date"] and f"released {release['date']}") if text)
     lines = [
-        f"{meta['dataset']}: {meta['assessment']}" + (f" ({release})" if release else ""),
+        meta["dataset"],
+        *([f"Assessment data: {assessment_data}"] if assessment_data else []),
+        f"Release: {release['name']}" + (f" ({details})" if details else ""),
         meta["website"],
         "",
         "Files",

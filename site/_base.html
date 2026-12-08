@@ -6,7 +6,7 @@
 
    Names every page can use in {{ ... }}:
      site.…       site.toml, as written            e.g. site.site.name
-     datasets.…   data/datasets.toml, as written   e.g. datasets.gwi.assessment
+     datasets.…   data/datasets.toml, as written   e.g. datasets.gwi.release.name
      citations[key]  a citations.bib entry, e.g. citations["Otto.2015"].year;
                   cite one with cite() in _sources.html
      site_data.…  values read or worked out from the data files by the build,
@@ -14,7 +14,7 @@
                   (listed in site_data() in build/outputs.py)   e.g. site_data.year
      downloads.…  the files offered on the Data page, i.e. public/data/metadata.json
                   (see metadata() in build/outputs.py)   e.g. downloads.files
-     website_updated  date of the latest commit, e.g. "2026-12-01" (footer)
+     website_updated  date of the latest commit, e.g. "2026-12-01" (sitemap, Data page)
      last_commit_date(path)  date of a file's latest commit, e.g.
                   last_commit_date(source) for this page's
      source       this page's template, e.g. "site/methods.html"

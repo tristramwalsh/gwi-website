@@ -53,9 +53,9 @@ def check_cited_keys(citations, datasets, site, errors):
     """
     cited = {f"site.toml [cite] {name}": ref["key"] for name, ref in site["cite"].items()}
     cited["site.toml [code] zenodo"] = site["code"]["zenodo"]
-    for name, ref in datasets["gwi"]["cite"].items():
-        if ref["key"]:
-            cited[f"datasets.toml [gwi.cite] {name}"] = ref["key"]
+    for part in ("release", "assessment_data"):
+        if datasets["gwi"][part]["cite"]["key"]:
+            cited[f"datasets.toml [gwi.{part}] cite"] = datasets["gwi"][part]["cite"]["key"]
     for name in INPUT_DATASETS:
         if datasets[name]["reference"]:
             cited[f"datasets.toml [{name}] reference"] = datasets[name]["reference"]
@@ -109,14 +109,28 @@ def check_component_names(site, summaries, errors):
                       + ", ".join(sorted(named - in_files)))
 
 
-def check_release_record(datasets, warnings):
-    """Warn while this release's Zenodo record is not set (datasets.toml [gwi.cite]).
+def check_release(datasets, production, errors, warnings):
+    """The release and its assessment data are described fully (datasets.toml [gwi]).
 
-    Until it is, the concept record (all versions) is cited instead.
+    The release always needs a name, as the site shows it as the source of
+    its numbers. Its tag, date and Zenodo record may be left "" until the
+    release is published (the concept record is cited meanwhile), but not in
+    a production build. The assessment data has both a name and a citation,
+    or neither (for data not from an assessment).
     """
-    if not datasets["gwi"]["cite"]["release"]["key"]:
-        warnings.append("datasets.toml [gwi.cite] release is empty: the Data page and "
-                        "downloads cite the Zenodo concept record instead of this release's")
+    release, assessment_data = datasets["gwi"]["release"], datasets["gwi"]["assessment_data"]
+    if not release["name"]:
+        errors.append("datasets.toml [gwi.release] name is empty")
+    unpublished = [field for field, value in (("tag", release["tag"]), ("date", release["date"]),
+                                              ("cite key", release["cite"]["key"])) if not value]
+    if unpublished:
+        message = f"datasets.toml [gwi.release] is missing its {' and '.join(unpublished)}"
+        if production:
+            errors.append(message + " (needed for the live site)")
+        else:
+            warnings.append(message + ": the downloads cite the Zenodo concept record instead")
+    if bool(assessment_data["name"]) != bool(assessment_data["cite"]["key"]):
+        errors.append("datasets.toml [gwi.assessment_data] needs both a name and a cite key, or neither")
 
 
 def check_emissions_lag(emissions, gwi_end, max_lag, warnings):
@@ -132,11 +146,12 @@ def check_emissions_lag(emissions, gwi_end, max_lag, warnings):
                         "is a newer Global Carbon Budget out?")
 
 
-def run_checks(inputs, citations_path):
+def run_checks(inputs, citations_path, production):
     """Run every check on the loaded inputs (load.Inputs).
 
     citations_path is citations.bib itself: it is checked as text, because
-    the reader drops the fields that must not be there.
+    the reader drops the fields that must not be there. production is True
+    for the live site's build, which is stricter about the release details.
 
     Raises DataCheckError listing every error. Returns a list of warnings.
     """
@@ -144,7 +159,7 @@ def run_checks(inputs, citations_path):
     check_same_end_year(inputs.summaries, errors)
     check_citations_file(citations_path, errors)
     check_cited_keys(inputs.citations, inputs.datasets, inputs.site, errors)
-    check_release_record(inputs.datasets, warnings)
+    check_release(inputs.datasets, production, errors, warnings)
     check_variables(inputs.summaries, errors)
     check_percentiles(inputs.summaries, errors)
     check_component_names(inputs.site, inputs.summaries, errors)

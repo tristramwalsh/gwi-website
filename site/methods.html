@@ -1,6 +1,7 @@
 {% extends "_base.html" %}
 {% from "_legend.html" import legend_symbol %}
 {% from "_sources.html" import cite with context %}
+{% from "_release.html" import source_line, page_meta with context %}
 {# Component names (site.toml [components]) #}
 {% set names = site.components %}
 {% block title %}How human-induced warming is calculated{% endblock %}
@@ -25,11 +26,7 @@
     <p class="section-number">Methods</p>
     <h1 class="page-title">How the Global Warming Index is calculated</h1>
     <p class="page-intro">How observed warming is separated into its causes, where the uncertainty comes from, and how the live figures are worked out.</p>
-    <p class="page-meta">
-      <span>Assessment: {{ datasets.gwi.assessment }}</span>
-      <span>Data: to {{ site_data.year }}</span>
-      <span>Last revised: {{ last_commit_date(source) | long_date }}</span>
-    </p>
+    {{ page_meta() }}
   </div>
 </section>
 
@@ -61,7 +58,7 @@
       (citations["Otto.2015"].year, "Otto et al. propose tracking an index of human-induced warming against temperature goals, to guide climate policy (" ~ cite("Otto.2015") ~ ")."),
       (citations["Haustein.2017"].year, "Haustein et al. make the index real-time, with a full study of its uncertainty (" ~ cite("Haustein.2017") ~ ")."),
       (citations["IPCC.2018.SR15"].year ~ "–" ~ citations["Eyring.2021.IPCC-AR6-WGI-Ch3"].year, "Used by the IPCC to assess the level of warming in the Special Report on 1.5 °C (" ~ cite("IPCC.2018.SR15") ~ ") and the Sixth Assessment Report (" ~ cite("Eyring.2021.IPCC-AR6-WGI-Ch3") ~ ")."),
-      (citations["Forster.2023"].year ~ "–present", "Updated annually in the Indicators of Global Climate Change (first " ~ cite("Forster.2023") ~ "), presented at UNFCCC meetings, and included in the WMO State of the Climate report."),
+      (citations["Forster.2023"].year ~ "–present", "Walsh et al. update the GWI annually for the Indicators of Global Climate Change (" ~ cite(site.code.zenodo) ~ "; first assessment in " ~ cite("Forster.2023") ~ "), presented at UNFCCC meetings, and included in the WMO State of the Climate report."),
     ] %}
     <section id="history">
       <p class="section-number">01</p>
@@ -82,7 +79,7 @@
     {% set rms = site_data.step_through_rms %}
     {% set baseline = datasets.gwi.preindustrial | join("–") %}
     {% set model_source = "Source: " ~ site.site.name ~ " (model-only estimates)" %}
-    {% set gwi_source = "Source: " ~ site.site.name ~ "; " ~ datasets.gwi.assessment %}
+    {% set gwi_source = source_line() %}
     {% set steps = [
       {"short": "Forcing data", "title": "Aggregate the forcing data",
        "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty, from the Indicators of Global Climate Change (" ~ cite(datasets.forcing.reference) ~ "; following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings, and natural forcings.",
@@ -403,19 +400,22 @@
     </section>
     {# 06 Remaining carbon budget: the method only, in the terms of the
        back-of-the-envelope equation above (T, κ_E, ΣE). The budgets
-       themselves are in the annual assessment ([gwi.cite] assessment).
+       themselves are in the annual assessment ([gwi.assessment_data] cite,
+       cited only when the release's assessment data is from one).
        T is the latest human-induced warming, as in the table above; the
        method's assumptions are in site.toml [carbon_budget], and κ_E is the
        assessed TCRE from [envelope]. Text containing HTML is marked | safe
        before it is joined to a citation, so it isn't escaped. #}
     {% set budget = site.carbon_budget %}
+    {% set assessment_key = datasets.gwi.assessment_data.cite.key %}
+    {% set assessment_ref = (" (" ~ cite(assessment_key) ~ ")") if assessment_key else "" %}
     {% set levels = budget.warming_levels | map("fixed", 1) | list %}
     {% set annual = site_data.co2_emissions_annual %}
     {% set annual_gt = annual.latest / 1e9 %}   {# tonnes -> GtCO₂ #}
     {% set budget_terms = [
       ("T<sub>lim</sub>", "Warming level",
        levels | join("–") ~ " °C",
-       "The level of human-induced warming the budget is for. The annual assessment (" ~ cite(datasets.gwi.cite.assessment.key) ~ ") gives budgets from " ~ levels[0] ~ " °C to " ~ levels[1] ~ " °C, in steps of " ~ budget.warming_level_step | fixed(1) ~ " °C."),
+       "The level of human-induced warming the budget is for. The annual assessment" ~ assessment_ref ~ " gives budgets from " ~ levels[0] ~ " °C to " ~ levels[1] ~ " °C, in steps of " ~ budget.warming_level_step | fixed(1) ~ " °C."),
       ("T", "Human-induced warming to date",
        site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) ~ " °C (" ~ latest ~ ")",
        "The same T as in the equation above: warming caused by human activity so far, from this index. The budget is then what remains from that time on, and it shrinks as warming continues (the " ~ ('<a href="index.html#top">live value</a>' | safe) ~ " is on the home page). The annual assessment works from the average over the latest decade instead, and subtracts the CO₂ emitted since the middle of that decade, which comes to much the same."),
@@ -453,7 +453,7 @@
         {% endfor %}
       </div>
       <p>Working from human-induced warming rather than observed temperatures keeps the budget steady. Observed temperatures jump up and down from year to year with internal variability, such as El Niño, and with natural forcing, such as volcanic eruptions and the solar cycle. A budget based on them would grow and shrink with the weather, although nothing about the emissions it is meant to guide had changed. Separating out the human-induced part gives a budget that changes only as emissions and warming actually build up, which is what stable, long-term policy needs.</p>
-      <p>At current emissions, {{ annual_gt | fixed(1) }} GtCO₂ in {{ annual.latest_year }} ({{ datasets.emissions.name }}), each 100 GtCO₂ of budget lasts about {{ (100 / annual_gt) | fixed(1) }} years. For the latest budgets, by warming level and likelihood, see the annual assessment ({{ cite(datasets.gwi.cite.assessment.key) }}).</p>
+      <p>At current emissions, {{ annual_gt | fixed(1) }} GtCO₂ in {{ annual.latest_year }} ({{ datasets.emissions.name }}), each 100 GtCO₂ of budget lasts about {{ (100 / annual_gt) | fixed(1) }} years. For the latest budgets, by warming level and likelihood, see the annual assessment{{ assessment_ref }}.</p>
     </section>
   </article>
 </div>

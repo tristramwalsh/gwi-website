@@ -1,6 +1,7 @@
 {% extends "_base.html" %}
 {% from "_legend.html" import legend_symbol %}
 {% from "_chart_tools.html" import data_link, png_button with context %}
+{% from "_release.html" import page_meta with context %}
 {% block title %}Explore every component of global warming{% endblock %}
 {% block description %}Explore every component of the Global Warming Index over time: observed, human-induced, and natural warming, and each greenhouse gas, aerosol, and natural driver.{% endblock %}
 
@@ -62,11 +63,7 @@
     <p class="section-number">Explorer</p>
     <h1 class="page-title">Every component of warming</h1>
     <p class="page-intro">Pick any combination of components to compare how much warming each has caused, and how fast each is changing. Each component comes straight from the Global Warming Index dataset, and observed warming from the observations it is based on.</p>
-    <p class="page-meta">
-      <span>Assessment: {{ datasets.gwi.assessment }}</span>
-      <span>Data: to {{ site_data.year }}</span>
-      <span>Last revised: {{ last_commit_date(source) | long_date }}</span>
-    </p>
+    {{ page_meta() }}
   </div>
 </section>
 

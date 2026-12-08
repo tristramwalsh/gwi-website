@@ -88,8 +88,8 @@ Variable names:
 
 ## Updating the data
 
-Do this once a year, when the new assessment is released, or whenever a new
-attribution dataset is used.
+Do this once a year, when the new assessment is released, or whenever there
+is a new release of the GWI data (for example an interim update).
 
 1. **Copy the new GWI pipeline files** over the files above, renaming each to
    its short name (see the table). Take the GWI files from `aggregated/`.
@@ -110,20 +110,25 @@ attribution dataset is used.
    website extends it with a 10-year linear fit until the new release arrives.
 3. **Update `datasets.toml`** by hand:
    - `[source_files]`: the original name of every file you copied in.
-   - `[gwi]`: run name, assessment, pre-industrial baseline, release version
-     and date, and code version.
-   - `[gwi.cite]`: what the downloads tell people to cite for this release.
-     Each line is a BibTeX key in `citations.bib` and an `about` line saying
-     what it is in relation to the data.
-     - `release`: this release's **own Zenodo version record**: the exact
-       GWI code and data that the website shows, whether that is the release
-       made for the assessment or a later interim update. Use its version
-       DOI, never the concept DOI, and never a release made for another
-       project, even if that one is newer. Until the release is on Zenodo,
-       leave its key `""`: the concept record is cited instead.
-     - `assessment`: the peer-reviewed assessment the release is from or,
-       for an interim release, the latest assessment it updates. For an
-       interim release, change its `about` line to say so.
+   - `[gwi]`: the pre-industrial baseline, and the two descriptions of
+     where the numbers come from (the comments in `datasets.toml` explain
+     them, with examples):
+     - `[gwi.release]`: **which calculation** produced the files: the GitHub
+       release of the GWI code, archived on Zenodo. Copy its `name` (shown on
+       the site, e.g. "IGCC 2025" or "GWI v2026.06.0"), `tag` (the git tag,
+       e.g. `IGCC-2025` or `GWI-v2026.06.0`) and `date` (the Zenodo record's
+       publication date) from the Zenodo record. Its `cite` is that record by
+       its **version DOI**, never the concept DOI, and never a release made
+       for another project, even if that one is newer; add its BibTeX entry
+       to `citations.bib`. Until the release is on Zenodo, leave `date` and
+       the cite key `""` (the concept record is cited instead); the live
+       site's build stops until they are filled in.
+     - `[gwi.assessment_data]`: **which assessment data** went in. For data from
+       an Indicators of Global Climate Change assessment, its `name` (e.g.
+       "IGCC 2025") and its peer-reviewed paper as `cite`; for other or newer
+       data, leave both `""`. For an annual IGCC update, both have the
+       same name; for an interim release on the same data, only the release
+       changes.
    - `[observations]`, `[forcing]`, `[climate_responses]` and
      `[internal_variability]`: the pipeline `id` (never shown), the `name`
      shown on the site, and `reference`, the BibTeX key in `citations.bib` of

@@ -2,6 +2,7 @@
 {% from "_legend.html" import legend_row, legend_symbol, view_option %}
 {% from "_sources.html" import cite with context %}
 {% from "_chart_tools.html" import data_link, png_button with context %}
+{% from "_release.html" import source_line, latest_release with context %}
 {# Component names (site.toml [components]) #}
 {% set names = site.components %}
 {% block title %}{{ site.site.name }}: real-time human-induced warming{% endblock %}
@@ -89,7 +90,7 @@
         </p>
       </div>
       <div class="hero-intro">
-        <p>An up-to-the-second estimate of how much the world has warmed because of human activity, extrapolated from the latest assessment.</p>
+        <p>An up-to-the-second estimate of how much the world has warmed because of human activity, extrapolated from the latest release.</p>
         <p>The Paris Agreement aims to hold warming well below {{ upper_goal }} °C and pursue efforts to limit it to {{ lower_goal }} °C.</p>
       </div>
     </div>
@@ -153,7 +154,7 @@
 </section>
 
 <div class="container status-line">
-  <p>The index is assessed annually by the Indicators of Global Climate Change project, and may receive interim updates from methodological advancements. The live figures extend the latest assessment ({{ datasets.gwi.assessment }}) to the present second.</p>
+  <p>The index is assessed annually by the Indicators of Global Climate Change project, and may receive interim updates from methodological advancements. The live figures extend the {{ latest_release() }} to the present second.</p>
   <a href="data.html">Data and technical details →</a>
 </div>
 
@@ -184,7 +185,7 @@
       <div class="chart-scroll" id="level-chart"></div>
       <figcaption class="chart-caption">
         <span>Lines and shading: attributed warming, with 5–95% uncertainty. Dots: observed annual mean temperature, with 5–95% uncertainty.</span>
-        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+        <span>{{ source_line() }}</span>
       </figcaption>
     </figure>
 
@@ -223,7 +224,7 @@
     <div class="faq">
       <details>
         <summary>How much global warming have humans caused?<span class="faq-icon" aria-hidden="true">+</span></summary>
-        <p>Human activities have caused about <span data-live="warming">{{ level | fixed(2) }}</span> °C so far, relative to {{ baseline }}, with a 5–95% range of <span data-live="warming-low">{{ low | fixed(2) }}</span>–<span data-live="warming-high">{{ high | fixed(2) }}</span> °C. This is the Global Warming Index: the net warming caused by greenhouse gas emissions, aerosol pollution, land-use change, and other human activity, extended to the present second from the latest warming attribution assessment ({{ datasets.gwi.assessment }}).</p>
+        <p>Human activities have caused about <span data-live="warming">{{ level | fixed(2) }}</span> °C so far, relative to {{ baseline }}, with a 5–95% range of <span data-live="warming-low">{{ low | fixed(2) }}</span>–<span data-live="warming-high">{{ high | fixed(2) }}</span> °C. This is the Global Warming Index: the net warming caused by greenhouse gas emissions, aerosol pollution, land-use change, and other human activity, extended to the present second from the {{ latest_release(cited=true) }}.</p>
         <p>That is essentially all of the change in global average temperatures which we observe. Over {{ decade }}, human activity caused about {{ "%.0f" | format(site_data.share_of_observed * 100) }}% of the warming measured with surface observations; the rest came from natural factors and the climate’s own year-to-year fluctuations. Most of the human-induced warming comes from carbon dioxide, partly offset by cooling from aerosol pollution (see <a href="#causes">what contributes to warming</a>).</p>
       </details>
       {# Human-induced and natural warming over the latest decade (headline medians) #}
@@ -235,7 +236,7 @@
         <p>None of these has the right shape over time to explain the warming we observe. The Sun’s output has shown no upward trend since the 1950s; volcanic eruptions mostly cool, and their effects fade within a few years; natural variability fluctuates up and down without adding up to a long-term trend.</p>
         <p>Physics directly connects the behaviour of individual molecules to the planet’s energy balance. {# History, left out for now (no other part of the site covers it): In the 1820s, Joseph Fourier realised that the atmosphere keeps the Earth warmer than it would otherwise be. In the 1850s, Eunice Foote and John Tyndall showed in laboratory experiments that carbon dioxide absorbs heat, and in 1896 Svante Arrhenius calculated that increased amounts of carbon dioxide in the atmosphere would warm the Earth’s surface: all of these insights were achieved decades before any warming trend could be seen in global temperature measurements. #} Carbon dioxide absorbs and emits infrared radiation at specific wavelengths, so an increase in carbon dioxide initially reduces the heat that Earth loses to space. To reach equilibrium, the Earth’s surface therefore warms until the planet once again sheds as much energy as it absorbs.</p>
         <p>However, human influences alone do not explain every rise and dip in temperature either. Attribution science first calculates the range of possible contributions that each driver of change <em>could</em> cause based on fundamental scientific principles, and then works out which combinations of human and natural drivers within that range best match the observational record, including both its long-term rise and the shorter-term dips (see <a href="methods.html#attribution">how attribution works</a>).</p>
-        <p>No single driver explains what we see, but together they do. The latest Global Warming Index assessment finds that over the {{ decade }} decade, natural factors contributed around {{ headline["values"].Nat["50"][i_decade] | fixed(2) }} °C, compared with {{ headline["values"].Ant["50"][i_decade] | fixed(2) }} °C from human activity. The chart above shows both, as yearly values rather than decade averages.</p>
+        <p>No single driver explains what we see, but together they do. The latest Global Warming Index release finds that over the {{ decade }} decade, natural factors contributed around {{ headline["values"].Nat["50"][i_decade] | fixed(2) }} °C, compared with {{ headline["values"].Ant["50"][i_decade] | fixed(2) }} °C from human activity. The chart above shows both, as yearly values rather than decade averages.</p>
       </details>
       {% if above %}
       {% set first_above = obs["50"].index(above[0]) %}
@@ -249,7 +250,7 @@
       {% endif %}
       <details>
         <summary>How does the Global Warming Index compare with other attribution assessments?<span class="faq-icon" aria-hidden="true">+</span></summary>
-        <p>The Global Warming Index (GWI) method was the primary method used by the IPCC Special Report on Global Warming of 1.5 °C to estimate human-induced warming ({{ cite("IPCC.2018.SR15") }}), and remained one of the methods in the IPCC Sixth Assessment Report (AR6; {{ cite("Eyring.2021.IPCC-AR6-WGI-Ch3") }}). The annual Indicators of Global Climate Change updates of that assessment, most recently {{ datasets.gwi.assessment }}, use the same methods.</p>
+        <p>The Global Warming Index (GWI) method was the primary method used by the IPCC Special Report on Global Warming of 1.5 °C to estimate human-induced warming ({{ cite("IPCC.2018.SR15") }}), and remained one of the methods in the IPCC Sixth Assessment Report (AR6; {{ cite("Eyring.2021.IPCC-AR6-WGI-Ch3") }}). The annual Indicators of Global Climate Change updates of that assessment{% if datasets.gwi.assessment_data.name %}, most recently {{ datasets.gwi.assessment_data.name }},{% endif %} use the same methods.</p>
         <p>Two other attribution methods were used alongside the Global Warming Index from AR6 onwards: regularised optimal fingerprinting (ROF; {{ cite("Gillett.2021") }}) and kriging for climate change (KCC; {{ cite("Ribes.2021") }}). Both rely on climate model simulations (CMIP6) which, for recent years, follow projected emissions scenarios written several years earlier. The Global Warming Index instead uses measured data for every contribution to warming, up to the latest year, so it does not depend on how well older scenarios match what has actually happened.</p>
         <p>AR6 combined the evidence from all three methods for its assessment, which is useful because any one method might be overconfident or biased in specific ways, and the combination enables a broader assessment of our confidence. Confidence is extremely high that humans cause global warming: the IPCC AR6 assessment found that it is "unequivocal" that human activities are warming the planet ({{ cite("IPCC.2021.AR6-WGI-SPM") }}).</p>
         <p>The GWI and KCC give very similar results for human-induced warming, while ROF runs noticeably warmer. As a result, the multi-method assessments of the IGCC's annual updates can be a little warmer than the Global Warming Index alone.</p>
@@ -302,7 +303,7 @@
       <div class="chart-scroll" id="rate-chart"></div>
       <figcaption class="chart-caption">
         <span>Ten-year rates (AR6 definition), plotted at each decade’s final year. Lines and shading: attributed rates, with 5–95% uncertainty. Dots: observed rate, with 5–95% uncertainty.</span>
-        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+        <span>{{ source_line() }}</span>
       </figcaption>
     </figure>
 
@@ -477,7 +478,7 @@
       </table>
       <figcaption class="chart-caption">
         <span>Contributions to human-induced warming in {{ latest_year }}, °C relative to {{ baseline }}. Median estimates.</span>
-        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+        <span>{{ source_line() }}</span>
       </figcaption>
     </figure>
 
@@ -520,7 +521,7 @@
       </div>
       <figcaption class="chart-caption">
         <span>Contributions to observed warming in {{ latest_year }}, °C relative to {{ baseline }}. Bars: median estimates; lines: 5–95% range.</span>
-        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+        <span>{{ source_line() }}</span>
       </figcaption>
     </figure>
 
@@ -547,7 +548,7 @@
       </div>
       <figcaption class="chart-caption">
         <span>Contributions to human-induced warming, {{ years[0] }}–{{ latest_year }}, °C relative to {{ baseline }}. Median estimates.</span>
-        <span>Source: {{ site.site.name }}; {{ datasets.gwi.assessment }}</span>
+        <span>{{ source_line() }}</span>
       </figcaption>
     </figure>
 

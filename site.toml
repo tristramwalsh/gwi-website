@@ -65,7 +65,7 @@ holder = ""   # e.g. "Environmental Change Institute, University of Oxford"
 [code]
 # BibTeX key of the Zenodo concept record (all versions) of the
 # global-warming-index code and data. The Data page and the downloads cite
-# this release's own version record instead (data/datasets.toml [gwi.cite]),
+# this release's own version record instead (data/datasets.toml [gwi.release]),
 # and use this only until that record exists.
 zenodo = "Walsh.GWI.Concept"
 
@@ -160,7 +160,8 @@ non_co2_spread = 200           # GtCO2: how much each budget can change with dee
 # cards under "How to cite" on the Data page. "label" heads its card, and
 # "about" says what it is in relation to the data, so people know why they
 # are given several. This release's own references come first: its Zenodo
-# record and its assessment paper, chosen in data/datasets.toml [gwi.cite].
+# record and its assessment paper, chosen in data/datasets.toml [gwi.release]
+# and [gwi.assessment_data].
 
 [cite]
 methodology = { key = "Haustein.2017", label = "Uncertainty study", about = "The proposal to provide the index in real time, with a study of what contributes to its uncertainty." }

@@ -62,7 +62,7 @@ def last_commit_date(path=None):
 
 def main():
     inputs = load_inputs()
-    for warning in run_checks(inputs, ROOT / "citations.bib"):
+    for warning in run_checks(inputs, ROOT / "citations.bib", PRODUCTION):
         print(f"Warning: {warning}")
 
     if OUT_DIR.exists():

@@ -1,0 +1,46 @@
+{# How the Global Warming Index's numbers are credited: the assessment data
+   they come from and the release that calculated them (data/datasets.toml
+   [gwi.assessment_data] and [gwi.release]). Changing the wording here
+   changes it everywhere. Import with
+     {% from "_release.html" import source_line, latest_release, page_meta with context %} #}
+{% from "_sources.html" import cite with context %}
+
+{# "Source: …" for charts of the index's numbers (datasets.toml [gwi]): the
+   assessment data first, as what is being attributed, then the release that
+   calculated it, e.g.
+     Source: Global Warming Index; IGCC 2025 assessment data; GWI v2026.12.0 release
+     Source: Global Warming Index; IGCC 2025 assessment data and release   (same name)
+     Source: Global Warming Index; GWI v2026.11.0 release              (no assessment data) #}
+{% macro source_line() -%}
+{%- set data, release = datasets.gwi.assessment_data.name, datasets.gwi.release.name -%}
+Source: {{ site.site.name }}; {% if data == release %}{{ data }} assessment data and release{% elif data %}{{ data }} assessment data; {{ release }} release{% else %}{{ release }} release{% endif %}
+{%- endmacro %}
+
+{# "latest assessment release (…)" for running text about the index's
+   numbers: the assessment data and the release, or one name if they are the
+   same, e.g.
+     latest assessment release (IGCC 2025; GWI v2026.12.0)
+     latest assessment release (IGCC 2025)                  (same name)
+     latest release (GWI v2026.11.0)                        (no assessment data)
+   With cited=true, each is given as its citation instead (the assessment's
+   paper and the release's Zenodo record, datasets.toml [gwi] cite), or as
+   its name while it has no citation, e.g.
+     latest assessment release (Forster et al., 2026; GWI v2026.12.0) #}
+{% macro latest_release(cited=false) -%}
+{%- set data, release = datasets.gwi.assessment_data, datasets.gwi.release -%}
+{%- set data_ref = cite(data.cite.key) if cited and data.cite.key else data.name -%}
+{%- set release_ref = cite(release.cite.key) if cited and release.cite.key else release.name -%}
+{% if not data.name %}latest release ({{ release_ref }}){% elif data_ref == release_ref %}latest assessment release ({{ data_ref }}){% else %}latest assessment release ({{ data_ref }}; {{ release_ref }}){% endif %}
+{%- endmacro %}
+
+{# The line under each page title (Methods, Explorer, Data): what the
+   numbers are, the same on every page (the dates are in the footer), e.g.
+     Assessment data: IGCC 2025 · Release: GWI v2026.12.0 · Years: 1850–2025 #}
+{% macro page_meta() %}
+{% set years = site_data.series.gwi_annual.index %}
+<p class="page-meta">
+  {% if datasets.gwi.assessment_data.name %}<span>Assessment data: {{ datasets.gwi.assessment_data.name }}</span>{% endif %}
+  <span>Release: {{ datasets.gwi.release.name }}</span>
+  <span>Years: {{ years[0] }}–{{ years[-1] }}</span>
+</p>
+{% endmacro %}

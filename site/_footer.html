@@ -1,6 +1,7 @@
 {# Footer, shared by every page (included from _base.html). Dark in both
    light and dark mode. The licence line and data date appear once they are
-   filled in (site.toml [licence], data/datasets.toml [gwi] released). #}
+   filled in (site.toml [licence], data/datasets.toml [gwi.release] date);
+   "Page last updated" is the date of this page's template's latest commit. #}
 <footer class="site-footer">
   <div class="container footer-main">
     <div class="footer-brand">
@@ -36,8 +37,8 @@
   <div class="container footer-bar">
     <span>{% if site.licence.data %}Data licence: {{ site.licence.data }}{% endif %}</span>
     <span>
-      {% if datasets.gwi.released %}Data last updated: {{ datasets.gwi.released | long_date }} · {% endif %}
-      Website last updated: {{ website_updated | long_date }}
+      {% if datasets.gwi.release.date %}Data last updated: {{ datasets.gwi.release.date | long_date }} · {% endif %}
+      Page last updated: {{ last_commit_date(source) | long_date }}
     </span>
   </div>
 </footer>

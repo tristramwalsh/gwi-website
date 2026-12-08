@@ -83,7 +83,7 @@ The hosting services run the build themselves when a branch is pushed (see [Depl
 | Path | What it is |
 |---|---|
 | `site/*.html` | The pages: Home (`index.html`), `explorer.html`, `methods.html` and `data.html`, plus the embeddable counters (`embed-*.html`) and `404.html` |
-| `site/_*.html` | Shared parts: page frame, header, footer, legends, citations, chart buttons |
+| `site/_*.html` | Shared parts: page frame, header, footer, legends, citations, chart buttons, and the release wording (`_release.html`) |
 | `site/static/css/` | `tokens.css` (the "brand" aesthetic), `base.css` (text and layout), `components.css` (everything else) |
 | `site/static/js/charts/` | One file per chart |
 | `site/static/js/lib/` | Shared JavaScript: the chart toolkit, data loading, number formatting, live counters |
@@ -101,11 +101,11 @@ The hosting services run the build themselves when a branch is pushed (see [Depl
 
 Follow the step-by-step procedure in
 [`data/README.md`](data/README.md#updating-the-data). In short:
-1. copy the new GWI assessment files into `data/` under their short names,
+1. copy the new GWI release's files into `data/` under their short names,
 2. update the emissions if a new Global Carbon Budget is out (if not, the website automatically extrapolates to fill missing data years, to account for the fact that the GCB is only released in November a year after their last data year),
-3. update `data/datasets.toml` and `citations.bib` by hand,
+3. update `data/datasets.toml` (the release's name, tag and date, and its assessment data) and `citations.bib` by hand,
 4. rebuild and check,
-5. push the changes to the `development` branch and douvle check the hosted dev site works as expected, and
+5. push the changes to the `development` branch and double check the hosted dev site works as expected, and
 6. merge into `live` and push to GitHub, which rebuilds and deploys the live production site.
 
 No page, CSS or JavaScript should need changing: if the build passes, every number on the site has updated.
@@ -166,8 +166,9 @@ crosshair), whose opening comment shows how a chart is put together.
 
 ## Settings and references
 
-- **`data/datasets.toml`** changes with every data release: the assessment,
-  release version and date, dataset names and versions, ensemble sizes.
+- **`data/datasets.toml`** changes with every data release: the release (name,
+  tag and date), the assessment its data comes from, dataset names and
+  versions, ensemble sizes.
 - **`site.toml`** rarely changes: the site's address, contact page,
   component names, scientific constants (for example the IPCC values in the
   Methods back-of-the-envelope and carbon budget sections), and which
