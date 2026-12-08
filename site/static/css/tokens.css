@@ -32,6 +32,12 @@
   --grid: #ECEEF2;      /* chart gridlines */
   --axis: #9AA3B2;      /* zero line, year ticks, unchecked boxes */
   --axis2: #DDE1E6;     /* zero line in tables */
+  /* Legend symbols of switched-off series: a pale fill for boxes and a
+     darker grey for thin marks (outlines, whiskers, bars), so that all look
+     the same weight */
+  --legend-off-fill: #DCE0E6;
+  --legend-off-line: #B9C0CB;
+  --legend-off-bars: var(--legend-off-line);   /* variability bars (a touch darker in dark mode, below) */
   --border: #C9CED6;    /* input borders, dotted underlines */
   --teal-tint: #EAF5F3; /* Methods background tints */
   --brown-tint: #F2E9E3;
@@ -172,6 +178,9 @@
     --grid: #1E2735;
     --axis: #4F5B6E;
     --axis2: #2C3647;
+    --legend-off-fill: #333D4F;
+    --legend-off-line: #566277;
+    --legend-off-bars: #4B566A;   /* the bars' many edges look brighter than one outline on the dark background */
     --border: #3A4558;
     --teal-tint: #10302B;
     --brown-tint: #2C2019;

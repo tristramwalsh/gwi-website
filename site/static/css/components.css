@@ -698,7 +698,7 @@
   color: var(--muted);
 }
 .legend-toggle input:not(:checked) ~ .legend-value {
-  color: var(--faint);
+  color: var(--muted);   /* still readable; the grey symbol shows it is off */
 }
 
 /* The symbol (drawn like the series on the chart): grey when the series is
@@ -707,7 +707,7 @@
 .legend-symbol {
   flex: none;
   overflow: visible;
-  color: var(--axis);              /* off */
+  color: var(--legend-off-line);   /* off */
   transition: color 0.15s ease;
 }
 input:checked + .legend-symbol {
@@ -728,6 +728,16 @@ input:not(:checked) + .legend-band path {   /* off: no line, just the grey box, 
 }
 .legend-bars rect {
   fill: currentColor;
+}
+/* Off: thin marks (the observed outline and whisker, the variability bars)
+   take the symbol's off colour, --legend-off-line; a band's box, a large
+   area, takes the paler --legend-off-fill, so that all look equally heavy */
+input:not(:checked) + .legend-band rect {
+  fill: var(--legend-off-fill);
+  fill-opacity: 1;
+}
+input:not(:checked) + .legend-bars rect {
+  fill: var(--legend-off-bars);
 }
 .legend-observed path {            /* whisker */
   stroke: currentColor;
