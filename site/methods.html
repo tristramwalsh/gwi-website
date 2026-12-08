@@ -294,9 +294,11 @@
       </div>
 
       {# The chart (static/js/charts/envelope.js): the estimate built up from
-         its parts, with κ_E and κ_F either fitted to the index (build/derive.py)
-         or the assessed central values. One caption per choice; the script
-         shows the one chosen. #}
+         its parts, with κ_E and κ_F fitted to the index (build/derive.py), at
+         the assessed central values, or chosen by the reader with two
+         sliders (their limits in site.toml [envelope]), which then shows how
+         far the estimate is from the index. One caption per choice; the
+         script shows the one chosen. #}
       {% set first_year = site_data.series.gwi_annual.index[0] %}
       {% set assessed_now = envelope.kappa_e * e_now + envelope.kappa_f * non_co2_now %}
       {% set rho_text = "%g" | format(envelope.rho * 100) ~ "% per year" %}
@@ -310,6 +312,35 @@
               <span class="toggle-values">κ<sub>E</sub> {{ fitted.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ fitted.kappa_f | fixed(2) }}</span></button>
             <button type="button" data-kappas="assessed" aria-pressed="false">Assessed central values
               <span class="toggle-values">κ<sub>E</sub> {{ envelope.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ envelope.kappa_f | fixed(2) }}</span></button>
+            <button type="button" data-kappas="own" aria-pressed="false">Choose your own
+              <span class="toggle-values">κ<sub>E</sub> <span data-own-value="e">{{ envelope.kappa_e | fixed(2) }}</span> · κ<sub>F</sub> <span data-own-value="f">{{ envelope.kappa_f | fixed(2) }}</span></span></button>
+          </div>
+        </div>
+        {# Shown with "Choose your own": the inputs on the left, a slider for
+           each κ (starting at the assessed central values), and the result
+           on the right, the mismatch with the index (the same RMS difference
+           as the calibrated caption's) against the smallest possible, which
+           the calibrated values give. Stacked on phones. #}
+        <div class="envelope-own" hidden>
+          <div class="envelope-sliders">
+            <label class="envelope-slider">
+              <span class="envelope-slider-name"><span class="envelope-slider-symbol">κ<sub>E</sub></span> °C per TtCO₂ emitted</span>
+              <span class="envelope-slider-value" data-own-value="e">{{ envelope.kappa_e | fixed(2) }}</span>
+              <input type="range" data-own="e" min="{{ envelope.kappa_e_range[0] }}" max="{{ envelope.kappa_e_range[1] }}" step="0.01" value="{{ envelope.kappa_e }}">
+            </label>
+            <label class="envelope-slider">
+              <span class="envelope-slider-name"><span class="envelope-slider-symbol">κ<sub>F</sub></span> °C per W m⁻² of forcing</span>
+              <span class="envelope-slider-value" data-own-value="f">{{ envelope.kappa_f | fixed(2) }}</span>
+              <input type="range" data-own="f" min="{{ envelope.kappa_f_range[0] }}" max="{{ envelope.kappa_f_range[1] }}" step="0.01" value="{{ envelope.kappa_f }}">
+            </label>
+          </div>
+          <div class="envelope-score">
+            <p class="label">Mismatch with the index</p>
+            {# the number, with what it is in small type beside it: the
+               root-mean-square difference over every year #}
+            <p class="envelope-score-value"><span><span data-own-mismatch>–</span> °C</span>
+              <span class="envelope-score-what">RMS<br>{{ first_year }}–{{ latest }}</span></p>
+            <p class="envelope-score-note">Best possible {{ fitted.rms | fixed(2) }} °C · <button type="button" class="envelope-best" data-kappas="calibrated">Show it</button></p>
           </div>
         </div>
         {# The legend, with each part's value in the latest year for the
@@ -338,6 +369,7 @@
         <div id="envelope-chart"></div>
         <figcaption class="chart-caption">
           <span data-caption="calibrated">κ<sub>E</sub> and κ<sub>F</sub> fitted together by least squares to the index, {{ first_year }}–{{ latest }}; ρ = {{ rho_text }}. Hatched: slow adjustment. RMS difference from the index: {{ fitted.rms | fixed(2) }} °C.</span>
+          <span data-caption="own" hidden>κ<sub>E</sub> and κ<sub>F</sub> as set with the sliders; ρ = {{ rho_text }}. Hatched: slow adjustment. Mismatch: the RMS difference from the index, {{ first_year }}–{{ latest }}; the smallest possible is with the values calibrated to the index.</span>
           <span data-caption="assessed" hidden>κ<sub>E</sub> and κ<sub>F</sub> at their assessed central values (see the table above); ρ = {{ rho_text }}. Hatched: slow adjustment. The estimate is {{ assessed_now | fixed(2) }} °C in {{ latest }}, against {{ site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) }} °C from the index.</span>
         </figcaption>
       </figure>

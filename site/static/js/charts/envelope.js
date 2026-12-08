@@ -24,9 +24,14 @@
  * (fast, then slow, hatched) below it. The dashed line is their sum, the
  * estimate; the red line is the index (median, like every other part).
  *
- * The two buttons switch between the fitted and the assessed values of κ_E
- * and κ_F; the areas glide between the two (one point per year in every
- * path, as in step-through.js), and the caption for each is in the page.
+ * The buttons switch between the fitted and the assessed values of κ_E and
+ * κ_F, and the reader's own: the areas glide between them (one point per
+ * year in every path, as in step-through.js), and the caption for each is
+ * in the page. "Choose your own" shows two sliders, one for each κ; the
+ * chart follows them as they move, and the mismatch with the index (the
+ * RMS difference, as for the fitted values in build/derive.py) is shown
+ * next to them. The vertical axis stays that of the other two choices, so
+ * extreme values run off the chart.
  *
  * While the pointer is over the chart, each area gets a bar of its own fill
  * at the hovered year, the two lines get dots, and the legend's values
@@ -62,9 +67,12 @@ export function drawEnvelope(figure, data) {
     .map(([name, series]) => [name, series.values.map((value) => value - baseline[name])]));
   const gwi = data.series.gwi_annual.values.Ant;
   const rho = Number(figure.dataset.rho);
+  const sliders = [...figure.querySelectorAll("[data-own]")];
+  const ownKappas = () => Object.fromEntries(sliders.map((slider) => [slider.dataset.own, Number(slider.value)]));
   const kappas = {
     calibrated: { e: data.back_of_envelope.kappa_e, f: data.back_of_envelope.kappa_f },
     assessed: { e: Number(figure.dataset.kappaE), f: Number(figure.dataset.kappaF) },
+    own: ownKappas(),
   };
 
   // The edges of the stacked areas for one pair of κ, one point per year
@@ -79,16 +87,21 @@ export function drawEnvelope(figure, data) {
       return { co2, warmFast, warmSlow, coolFast, coolSlow, net: warmSlow + coolSlow };
     });
   }
-  const shapes = { calibrated: layers(kappas.calibrated), assessed: layers(kappas.assessed) };
+  const shapes = Object.fromEntries(Object.entries(kappas).map(([name, k]) => [name, layers(k)]));
 
-  // One vertical range for both sets of κ (so the axis stays put), in half °C
-  const all = Object.values(shapes).flatMap((shape) => shape.flatMap((p) => [p.warmSlow, p.coolSlow]))
+  // Root-mean-square difference between an estimate and the index, °C
+  const mismatch = (shape) => Math.sqrt(d3.mean(shape, (p, i) => (p.net - gwi["50"][i]) ** 2));
+
+  // One vertical range for the fitted and assessed κ (so the axis stays put),
+  // in half °C
+  const all = [shapes.calibrated, shapes.assessed].flatMap((shape) => shape.flatMap((p) => [p.warmSlow, p.coolSlow]))
     .concat(gwi["50"]);
   const range = [Math.floor(d3.min(all) / 0.5) * 0.5, Math.ceil(d3.max(all) / 0.5) * 0.5];
 
-  const buttons = [...figure.querySelectorAll("[data-kappas]")];
+  const buttons = [...figure.querySelectorAll(".toggle [data-kappas]")];
   const captions = [...figure.querySelectorAll("[data-caption]")];
   const legend = figure.querySelector(".envelope-legend");
+  const ownPanel = figure.querySelector(".envelope-own");
   let mode = "calibrated";
   let hovered = null;   // index of the hovered year, or null
   let parts = [];
@@ -140,6 +153,8 @@ export function drawEnvelope(figure, data) {
     };
     hatch("envelope-slow-warm", "var(--c-env-warm)");
     hatch("envelope-slow-cool", "var(--c-env-cool)");
+    // The plot area, to clip what the sliders send off the chart
+    svgElement(svgElement(defs, "clipPath", { id: "envelope-clip" }), "rect", { width, height });
 
     // Paths with one point per year, so they can glide between the two sets of κ
     const edge = (point, name) => (name ? point[name] : 0);
@@ -151,7 +166,7 @@ export function drawEnvelope(figure, data) {
     // but at half strength, together, so that they sit back behind the two
     // lines this chart is about. Over a light background they come out pale,
     // over a dark one muted, so one setting suits both modes.
-    const areas = svgElement(plot, "g", { style: `opacity: ${AREA_OPACITY}` });
+    const areas = svgElement(plot, "g", { style: `opacity: ${AREA_OPACITY}`, "clip-path": "url(#envelope-clip)" });
     parts = AREAS.map((area) => ({
       element: svgElement(areas, "path", { style: `fill: ${area.fill}` }), path: areaPath(area) }));
 
@@ -163,7 +178,8 @@ export function drawEnvelope(figure, data) {
     line(plot, x, y, years, gwi["50"], { color: "var(--c-env-gwi)", width: 3 });
     parts.push({
       element: svgElement(plot, "path", {
-        style: "fill: none; stroke: var(--c-env-estimate); stroke-width: 1.75px; stroke-dasharray: 6 4" }),
+        style: "fill: none; stroke: var(--c-env-estimate); stroke-width: 1.75px; stroke-dasharray: 6 4",
+        "clip-path": "url(#envelope-clip)" }),
       path: estimatePath });
     endDot(plot, x, y, years[last], gwi["50"][last], { color: "var(--c-env-gwi)" });
 
@@ -181,7 +197,7 @@ export function drawEnvelope(figure, data) {
   });
 
   // Show one set of κ: the areas gliding to it over `duration` ms, its button
-  // pressed and its caption shown
+  // pressed, its caption shown, and the sliders with "Choose your own"
   function show(next, duration) {
     mode = next;
     for (const part of parts) {
@@ -192,13 +208,40 @@ export function drawEnvelope(figure, data) {
     }
     buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.kappas === mode)));
     captions.forEach((caption) => { caption.hidden = caption.dataset.caption !== mode; });
+    ownPanel.hidden = mode !== "own";
     showYear(hovered);
   }
 
-  for (const button of buttons) {
+  // The reader's own κ: their values (in the slider labels and the button),
+  // each slider's track inked up to its thumb (--fill, components.css), and
+  // the mismatch with the index
+  function showOwn() {
+    for (const slider of sliders) {
+      const fill = (slider.value - slider.min) / (slider.max - slider.min);
+      slider.style.setProperty("--fill", `${(100 * fill).toFixed(1)}%`);
+    }
+    for (const element of figure.querySelectorAll("[data-own-value]")) {
+      element.textContent = kappas.own[element.dataset.ownValue].toFixed(2);
+    }
+    figure.querySelector("[data-own-mismatch]").textContent = mismatch(shapes.own).toFixed(2);
+  }
+  showOwn();
+
+  // The three choices, and "Show it" (the best fit) next to the sliders
+  for (const button of figure.querySelectorAll("[data-kappas]")) {
     button.addEventListener("click", () => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       show(button.dataset.kappas, reduced ? 0 : GLIDE);
+    });
+  }
+
+  // Moving a slider redraws the chart straight away, without gliding
+  for (const slider of sliders) {
+    slider.addEventListener("input", () => {
+      kappas.own = ownKappas();
+      shapes.own = layers(kappas.own);
+      showOwn();
+      show("own", 0);
     });
   }
 }
