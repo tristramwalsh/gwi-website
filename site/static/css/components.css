@@ -2417,20 +2417,23 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 /* ---------------------------------------------------------------------------
    Explorer: layout and component picker (static/js/pages/explorer.js)
    --------------------------------------------------------------------------- */
-/* A wider page (header and footer too, so they stay in line): set on
-   <body> by explorer.html */
-.page-wide {
-  --container: 1360px;
-}
-/* The picker on the left, wide enough for its ready-made selections in
-   three rows, the charts to its right; stacked on narrow screens */
+/* The picker on the left, just wide enough for its ready-made selections in
+   three rows, the charts to its right; stacked on narrow screens. */
 .explorer {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 40px;
   align-items: start;
   padding-top: 56px;
   padding-bottom: 96px;
+}
+/* On wide screens the charts reach up to 80px past the page's right edge,
+   into the empty margin (keeping 24px clear of the window's edge), so they
+   get a little more width while the header, title and picker stay in line
+   with the other pages. Below about 1290px wide there is no spare margin and
+   this is 0. */
+.explorer-main {
+  margin-right: calc(-1 * clamp(0px, (100vw - var(--container)) / 2 - 24px, 80px));
 }
 @media (max-width: 1099px) {   /* below this, the charts' column would be too narrow for the readout */
   .explorer {
