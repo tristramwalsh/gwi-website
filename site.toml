@@ -136,6 +136,19 @@ kappa_f_uncertainty = 0.10
 rho = 0.003                 # rate of adjustment to constant forcing (RACF), fraction per year
                             # (Seshadri, 2017; Allen et al., 2022)
 
+[carbon_budget]
+# Methods, "Remaining carbon budget" (method only; the budgets themselves are
+# in the annual assessment). Assumptions of the IPCC AR6 method as used there.
+warming_levels = [1.5, 2.0]    # budgets are given for these levels (°C) ...
+warming_level_step = 0.1       # ... and every step in between
+# Median non-CO2 emission cuts in the scenarios behind the budgets, between
+# these years (%; Lamboll et al., 2023; Rogelj and Lamboll, 2024)
+reduction_years = [2020, 2050]
+methane_reduction = 50
+nitrous_oxide_reduction = 20
+sulphur_dioxide_reduction = 80
+non_co2_spread = 200           # GtCO2: how much each budget can change with deeper or shallower non-CO2 cuts
+
 
 # -----------------------------------------------------------------------------
 # Citations

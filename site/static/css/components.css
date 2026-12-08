@@ -1419,6 +1419,10 @@ input:focus-visible + .legend-symbol {
   font-size: 15px;
   line-height: 1.65;
 }
+/* Text straight after a term table: a clear gap below its last rule */
+.terms + p {
+  margin-top: 32px;
+}
 @media (max-width: 639px) {
   /* Value under the meaning */
   .terms-head span:last-child {

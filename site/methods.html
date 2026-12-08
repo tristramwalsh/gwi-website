@@ -16,6 +16,7 @@
   ("uncertainty", "Uncertainty"),
   ("rate", "Live estimate and rate"),
   ("envelope", "Back of the envelope"),
+  ("budget", "Remaining carbon budget"),
 ] %}
 
 {% block content %}
@@ -399,6 +400,60 @@
         <p class="try-it-note">As in the table, each is measured from its {{ baseline }} average: ΣE&nbsp;=&nbsp;<span data-try="e-live">{{ e_live | fixed(2) }}</span>&nbsp;{{ minus(base.E, 2) }}&nbsp;=&nbsp;<span data-try="e">{{ e_change | fixed(2) }}</span>&nbsp;TtCO₂, F&nbsp;=&nbsp;<span data-try="f-live">{{ f_live | fixed(2) }}</span>&nbsp;{{ minus(forcing_base, 2) }}&nbsp;=&nbsp;<span data-try="f">{{ f_change | fixed(2) }}</span>&nbsp;W&nbsp;m⁻² and ΣF&nbsp;=&nbsp;<span data-try="sum-live">{{ sum_live | fixed(1) }}</span>&nbsp;{{ minus(summed_base, 1) }}&nbsp;=&nbsp;<span data-try="sum">{{ sum_change | fixed(1) }}</span>&nbsp;W&nbsp;m⁻²&nbsp;yr (ΣF keeps adding up at today’s F). Then κ<sub>E</sub>&#8202;ΣE + κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF) gives the sum above. It is close to the <a href="index.html#top">current Global Warming Index value</a>: <span class="try-it-gwi"><span data-try="gwi">{{ gwi_live | fixed(2) }}</span> °C</span></p>
         <p class="try-it-note"><strong>Note,</strong> the κ values here are illustrative only: they have been fitted so that the equation follows the Index, to show how close it can get. They are not a best estimate or an assessment of TCRE or TCRF, and carry no uncertainty.</p>
       </div>
+    </section>
+    {# 06 Remaining carbon budget: the method only, in the terms of the
+       back-of-the-envelope equation above (T, κ_E, ΣE). The budgets
+       themselves are in the annual assessment ([gwi.cite] assessment).
+       T is the latest human-induced warming, as in the table above; the
+       method's assumptions are in site.toml [carbon_budget], and κ_E is the
+       assessed TCRE from [envelope]. Text containing HTML is marked | safe
+       before it is joined to a citation, so it isn't escaped. #}
+    {% set budget = site.carbon_budget %}
+    {% set levels = budget.warming_levels | map("fixed", 1) | list %}
+    {% set annual = site_data.co2_emissions_annual %}
+    {% set annual_gt = annual.latest / 1e9 %}   {# tonnes -> GtCO₂ #}
+    {% set budget_terms = [
+      ("T<sub>lim</sub>", "Warming level",
+       levels | join("–") ~ " °C",
+       "The level of human-induced warming the budget is for. The annual assessment (" ~ cite(datasets.gwi.cite.assessment.key) ~ ") gives budgets from " ~ levels[0] ~ " °C to " ~ levels[1] ~ " °C, in steps of " ~ budget.warming_level_step | fixed(1) ~ " °C."),
+      ("T", "Human-induced warming to date",
+       site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) ~ " °C (" ~ latest ~ ")",
+       "The same T as in the equation above: warming caused by human activity so far, from this index. The budget is then what remains from that time on, and it shrinks as warming continues (the " ~ ('<a href="index.html#top">live value</a>' | safe) ~ " is on the home page). The annual assessment works from the average over the latest decade instead, and subtracts the CO₂ emitted since the middle of that decade, which comes to much the same."),
+      ("T<sub>nonCO₂</sub>", "Future non-CO₂ warming",
+       "",
+       ("Further warming from non-CO₂ emissions between now and net zero CO₂: the future change in the κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF) part of the equation above. It is worked out with climate emulators from scenarios in which non-CO₂ emissions fall alongside CO₂, with median cuts between " | safe) ~ budget.reduction_years[0] ~ " and " ~ budget.reduction_years[1] ~ " of about " ~ budget.methane_reduction ~ "% for methane, " ~ budget.nitrous_oxide_reduction ~ "% for nitrous oxide, and " ~ budget.sulphur_dioxide_reduction ~ "% for sulphur dioxide (" ~ cite("Lamboll.2023") ~ "; " ~ cite("Rogelj.2024") ~ "). How far non-CO₂ emissions will actually be cut is one of the largest uncertainties in the budget: depending on it, each budget could be around " ~ budget.non_co2_spread ~ " GtCO₂ larger or smaller."),
+      ("T<sub>ZEC</sub>", "Zero emissions commitment",
+       "",
+       ("Any further change in temperature from past CO₂ emissions once CO₂ emissions reach net zero. It can be a warming or a cooling, because two slow ocean effects roughly cancel: the ocean keeps drawing CO₂ out of the atmosphere, which cools, while it takes up less and less heat, which warms. The IPCC assessed it as close to zero, with a likely range of about ±0.3 °C (" | safe) ~ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") ~ "), so the central budgets take it as zero."),
+      ("κ<sub>E</sub>", "Warming per unit of CO₂ emissions (TCRE)",
+       site.envelope.kappa_e | fixed(2) ~ " ± " ~ site.envelope.kappa_e_uncertainty | fixed(2) ~ " °C / TtCO₂",
+       ("The same κ<sub>E</sub> as in the equation above, as assessed by the IPCC (" | safe) ~ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") ~ "). The likelihoods given with each budget reflect the uncertainty in κ<sub>E</sub> alone; the other terms are uncertain too, and the assessment explores their effect separately." | safe),
+      ("E<sub>ESFB</sub>", "Earth system feedbacks",
+       "",
+       "A deduction, in GtCO₂, for feedbacks such as thawing permafrost, which release extra carbon as the world warms and are not captured by the other terms."),
+    ] %}
+    <section id="budget">
+      <p class="section-number">06</p>
+      <h2>Remaining carbon budget</h2>
+      <p>From cumulative CO₂ emissions, current human-induced warming, and the climate response in the equation above, we can estimate how much more CO₂ can be emitted before warming reaches a given level: the remaining carbon budget. This is the IPCC AR6 method ({{ cite("Rogelj.2019") }}; {{ cite("Canadell.2021.IPCC-AR6-WGI-Ch5") }}), which turns the proportionality between cumulative CO₂ emissions and warming around: the warming remaining, divided by the warming per unit of CO₂ emitted.</p>
+      <p class="equation">RCB ≈ (T<sub>lim</sub> − T − T<sub>nonCO₂</sub> − T<sub>ZEC</sub>)&#8202;/&#8202;κ<sub>E</sub> − E<sub>ESFB</sub></p>
+      <p class="equation-note">T and κ<sub>E</sub> are the same as in the equation above. Select a term for more detail.</p>
+      <div class="terms">
+        <div class="terms-head" aria-hidden="true"><span>Term</span><span>Meaning</span><span>Value</span></div>
+        {% for symbol, meaning, value, about in budget_terms %}
+        <details name="budget-term">
+          <summary>
+            <span class="terms-symbol">{{ symbol | safe }}</span>
+            <span class="terms-meaning">{{ meaning }}</span>
+            <span class="terms-value">{{ value }}</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <p>{{ about | safe }}</p>
+        </details>
+        {% endfor %}
+      </div>
+      <p>Working from human-induced warming rather than observed temperatures keeps the budget steady. Observed temperatures jump up and down from year to year with internal variability, such as El Niño, and with natural forcing, such as volcanic eruptions and the solar cycle. A budget based on them would grow and shrink with the weather, although nothing about the emissions it is meant to guide had changed. Separating out the human-induced part gives a budget that changes only as emissions and warming actually build up, which is what stable, long-term policy needs.</p>
+      <p>At current emissions, {{ annual_gt | fixed(1) }} GtCO₂ in {{ annual.latest_year }} ({{ datasets.emissions.name }}), each 100 GtCO₂ of budget lasts about {{ (100 / annual_gt) | fixed(1) }} years. For the latest budgets, by warming level and likelihood, see the annual assessment ({{ cite(datasets.gwi.cite.assessment.key) }}).</p>
     </section>
   </article>
 </div>
