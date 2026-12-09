@@ -1471,39 +1471,12 @@ input:focus-visible + .legend-symbol {
   }
 }
 
-/* The back-of-the-envelope chart (Methods 05): title and the κ switch,
-   legend, chart and caption */
-.envelope {
-  margin: 56px 0 0;
-}
-.envelope-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 20px;
-}
-.prose .envelope-head h3 {
-  margin: 0;
+/* The back-of-the-envelope chart (Methods 05): its heading, legend and
+   chart (its card and controls: "Try it yourself" panels, below) */
+.prose .envelope-head {           /* the chart's heading, above its card */
+  margin: 56px 0 20px;
   font: 600 19px/1.3 var(--font-display);
   color: var(--ink);
-}
-@media (max-width: 639px) {      /* three choices don't fit side by side: one per row */
-  .envelope .toggle {
-    display: grid;
-    width: 100%;
-  }
-  .envelope .toggle button {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    text-align: left;
-  }
-  .envelope .toggle-values {
-    margin-top: 0;
-  }
 }
 .envelope-legend {
   margin-bottom: 20px;
@@ -1639,24 +1612,44 @@ input:focus-visible + .legend-symbol {
 
 /* ---------------------------------------------------------------------------
    "Try it yourself" panels: sliders that change a chart, and how close the
-   result is (Methods §05 "Choose your own", envelope.js; Methods §02
-   "Try it yourself", diy-attribution.js). The inputs (a slider each) on the
-   left, the result (a mismatch box, with notes under it) on the right;
-   stacked on phones.
+   result is (Methods §05, under the simple equation, envelope.js; Methods
+   §02 "Try it yourself", diy-attribution.js). One card, framed like the
+   step-through, holds the controls and the chart they change: the controls
+   in a grey strip across the top (presets, then a slider each on the left
+   and the mismatch box on the right; stacked on phones), then the legend,
+   the chart, and its caption.
    --------------------------------------------------------------------------- */
-.diy {
+.diy-card {                       /* the figure itself */
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.diy-card-body {                  /* padded as the step-through's body */
+  padding: 28px 28px 0;
+}
+.diy-card > .chart-caption {      /* inside the frame, under the chart */
+  margin: 20px 28px 0;
+  padding-bottom: 24px;
+}
+.diy {                            /* the controls strip */
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 20px 32px;
-  margin-bottom: 20px;
-  padding: 20px 24px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--rule);
   background: var(--panel);
 }
-.diy[hidden] {
-  display: none;
+.diy-presets {                    /* across the top: "Presets" and the pills (.preset) */
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.diy-presets .label {
+  margin-right: 6px;
 }
 .diy-sliders {                    /* side by side where there is room */
   display: grid;
@@ -1705,45 +1698,31 @@ input:focus-visible + .legend-symbol {
   font: 500 14px/1 var(--font-mono);
   color: var(--ink);
 }
-.diy-score {
-  min-width: 190px;
-}
 .diy .score-box {                 /* set into the panel, so in the page's colour */
-  margin-bottom: 10px;
+  min-width: 190px;
   background: var(--bg);
 }
-.diy-figure {                     /* §02's: the column's full width, no browser indent */
-  margin: 0 0 24px;
+.diy-figure {                     /* §02's: space below it in the expander */
+  margin-bottom: 24px;
 }
 .diy-gaps {                       /* §02's attribution toy: total to observation, each year */
   opacity: 0.25;
   transition: opacity 0.15s;
 }
-.diy-figure:has(.diy-score:hover) .diy-gaps { opacity: 0.7; }
-.diy-score-note {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.diy-link {                  /* a text link that acts as a button */
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.diy-link:hover {
-  text-decoration-color: currentColor;
-}
+.diy-figure:has(.score-box:hover) .diy-gaps { opacity: 0.7; }
 @media (max-width: 639px) {
   .diy {
     grid-template-columns: minmax(0, 1fr);
+    padding: 20px 16px;
   }
-  .diy-score {               /* under the sliders */
+  .diy-card-body {
+    padding: 20px 16px 0;
+  }
+  .diy-card > .chart-caption {
+    margin: 16px 16px 0;
+    padding-bottom: 20px;
+  }
+  .diy .score-box {          /* under the sliders */
     min-width: 0;
   }
 }
@@ -1817,37 +1796,27 @@ input:focus-visible + .legend-symbol {
   box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink);
 }
 
-/* Two buttons, one pressed: a choice between two ways of showing a chart */
-.toggle {
-  display: inline-flex;
-  padding: 4px;
+/* Presets, as pills: ready-made values for a control that can also be set
+   by hand (the Explorer's selections and period, the "try it yourself"
+   panels). The one in use is filled in ink; none is once the control has
+   been changed by hand. */
+.preset {
+  min-height: 34px;
+  padding: 0 10px;
   border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.toggle button {
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  font: 500 14px/1 var(--font-body);
-  color: var(--muted);
+  border-radius: 999px;
+  background: var(--bg);
+  font: 500 13px/1 var(--font-body);
+  color: var(--ink);
   cursor: pointer;
 }
-/* A second, smaller line in a button, e.g. the κ values each choice uses */
-.toggle-values {
-  display: block;
-  margin-top: 4px;
-  font: 400 12px/1 var(--font-mono);
+.preset:hover {
+  background: var(--rule2);
 }
-.toggle button:hover {
-  color: var(--ink);
-}
-.toggle button[aria-pressed="true"] {
-  background: var(--bg);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  color: var(--ink);
+.preset[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 /* A formula or code example in a dark box (Methods 04, Data API). Uses the
@@ -2065,7 +2034,17 @@ input:focus-visible + .legend-symbol {
     grid-template-columns: repeat(6, 1fr);
   }
 }
+/* The Methods charts in cards (the step-through, the "try it yourself"
+   charts): on phones, across the card's full width, into its padding (the
+   chart's own margins, CARD_SIDES in chart-kit.js, keep the axis labels
+   clear of the edges) */
 @media (max-width: 639px) {
+  .card-chart {
+    margin-inline: -16px;
+  }
+  #stepper-chart .axis-y > text:last-child {   /* its unit back in line with the text */
+    transform: translateX(16px);
+  }
   .stepper-body {
     padding: 20px 16px;
   }
@@ -2685,25 +2664,12 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
   color: var(--muted);
 }
 
-/* Ready-made selections, as pills, and a full-width Clear button */
+/* Ready-made selections, as pills (.preset), and a full-width Clear button */
 .picker-presets {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   padding: 16px 0;
-}
-.preset {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--bg);
-  font: 500 13px/1 var(--font-body);
-  color: var(--ink);
-  cursor: pointer;
-}
-.preset:hover {
-  background: var(--rule2);
 }
 .picker-clear {
   flex: 1 1 100%;
@@ -2789,12 +2755,6 @@ a.cite-button {   /* a.… beats the running-text underline, as above */
 }
 .period-presets .label {
   margin-right: 6px;
-}
-/* The chosen period: filled in ink */
-.preset[aria-pressed="true"] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
 }
 
 /* The slider: the years either side of a track with two handles. The two

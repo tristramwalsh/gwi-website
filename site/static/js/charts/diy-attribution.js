@@ -9,7 +9,7 @@
  *
  * The page (site/methods.html) sets the groups: one slider each, marked
  * data-scale="<group>", with its line colour (data-color) and its starting
- * factor (value: natural factors alone).
+ * factor (value: natural factors alone, the "Natural only" preset).
  *
  *   - Each slider scales its group's model-only warming (thin lines); the
  *     total is total forced warming (plum, as elsewhere).
@@ -17,18 +17,21 @@
  *     differences, drawn as faint blue-grey lines from each dot to the
  *     total (internal variability, as in the step-through, once the fit is
  *     good; brighter while the score is hovered, components.css).
- *   - "Show it" sets the best fit; "Back to natural only" resets the
- *     sliders to their starting factors.
+ *   - The presets, "Natural only" (the sliders' starting factors) and
+ *     "Best fit", glide the sliders there, as the step-through glides (no
+ *     glide for readers who ask for reduced motion). Dragging a slider
+ *     un-presses them.
  *   - The vertical axis stays put, so extreme values run off the chart.
  */
 
-import { d3, createChart, yAxis, xAxis, dots, svgElement } from "../lib/chart-kit.js";
-import { fillTrack, rmsDifference } from "../lib/diy.js";
+import { d3, createChart, CARD_SIDES, yAxis, xAxis, dots, svgElement } from "../lib/chart-kit.js";
+import { fillTrack, rmsDifference, connectPresets } from "../lib/diy.js";
 
 /** Draw the chart into figure (the .diy-figure element) and connect its sliders. */
 export function drawDiyAttribution(figure, data) {
   const sliders = [...figure.querySelectorAll("[data-scale]")];
   const groups = sliders.map((slider) => slider.dataset.scale);
+  const factorsNow = () => Object.fromEntries(sliders.map((slider) => [slider.dataset.scale, Number(slider.value)]));
   const factorLabels = figure.querySelectorAll("[data-scale-value]");
   const mismatch = figure.querySelector("[data-mismatch]");
 
@@ -42,7 +45,7 @@ export function drawDiyAttribution(figure, data) {
 
   const presets = {
     best: data.scaling_fit.scale,
-    start: Object.fromEntries(sliders.map((slider) => [slider.dataset.scale, Number(slider.defaultValue)])),
+    natural: Object.fromEntries(sliders.map((slider) => [slider.dataset.scale, Number(slider.defaultValue)])),
   };
 
   // The vertical range: the observations, with a little room, in half °C
@@ -51,7 +54,7 @@ export function drawDiyAttribution(figure, data) {
   const chart = createChart(figure.querySelector(".diy-chart"), {
     height: 320,
     minWidth: 280,
-    margin: { top: 12, right: 16, bottom: 32, left: 44 },
+    margin: { top: 12, bottom: 32, ...CARD_SIDES },
     label: figure.dataset.label,
   });
 
@@ -83,8 +86,7 @@ export function drawDiyAttribution(figure, data) {
 
   // Redraw the lines for the sliders' factors, and show the factors and the
   // mismatch between the total and the observations
-  function update() {
-    const factors = Object.fromEntries(sliders.map((slider) => [slider.dataset.scale, Number(slider.value)]));
+  function update(factors = factorsNow()) {
     const scaled = Object.fromEntries(groups.map((group) => [group, responses[group].map((value) => factors[group] * value)]));
     const total = years.map((_, i) => groups.reduce((sum, group) => sum + scaled[group][i], 0));
 
@@ -98,11 +100,5 @@ export function drawDiyAttribution(figure, data) {
     mismatch.textContent = rmsDifference(total, observed).toFixed(2);
   }
 
-  for (const slider of sliders) slider.addEventListener("input", update);
-  for (const button of figure.querySelectorAll("[data-preset]")) {
-    button.addEventListener("click", () => {
-      for (const slider of sliders) slider.value = presets[button.dataset.preset][slider.dataset.scale];
-      update();
-    });
-  }
+  connectPresets(figure, { key: "scale", presets, apply: update });
 }

@@ -48,6 +48,10 @@ export const SERIES_COLOR = {
 // Space around the plot for the axis labels, in pixels
 const MARGIN = { top: 12, right: 56, bottom: 32, left: 52 };
 
+// The sides of the Methods charts in cards (the step-through and the "try
+// it yourself" charts), the same for each so their plots line up
+export const CARD_SIDES = { left: 52, right: 28 };
+
 // Each chart's redraw and margin, by its container (for drawnAt, below)
 const charts = new WeakMap();
 

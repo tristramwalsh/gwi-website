@@ -27,7 +27,7 @@
  * works in every browser, Safari included (DECISIONS §4).
  */
 
-import { d3, createChart, yAxis, xAxis, svgElement, endDot } from "../lib/chart-kit.js";
+import { d3, createChart, CARD_SIDES, yAxis, xAxis, svgElement, endDot } from "../lib/chart-kit.js";
 
 const GLIDE = 1000;          // ms for lines to glide to a new step
 const PLAY_EVERY = 5000;     // ms per step while playing
@@ -106,7 +106,7 @@ export function drawStepThrough(stepper, data) {
   const chart = createChart(stepper.querySelector("#stepper-chart"), {
     height: 380,
     minWidth: 280,   // squeezes onto a phone without scrolling (unlike the Home charts): it illustrates the method
-    margin: { top: 32, right: 28, bottom: 32, left: 52 },
+    margin: { top: 32, bottom: 32, ...CARD_SIDES },
   });
 
   chart.draw(({ plot, width, height }) => {

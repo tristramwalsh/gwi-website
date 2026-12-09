@@ -143,7 +143,7 @@
             </ul>
           </div>
           {% endfor %}
-          <div class="chart-scroll" id="stepper-chart"></div>
+          <div class="chart-scroll card-chart" id="stepper-chart"></div>
         </div>
 
         <div class="stepper-controls">
@@ -192,8 +192,13 @@
           {% set scale_range = site.scaling_toy.scale_range %}
           <p>An illustrative example of step 5, by hand. Each slider scales the warming that the simple model calculates for each group of drivers (step 2, here without uncertainty); added together, they give total forced warming (step 3). Starting from natural factors alone, how close can you get to the observed temperatures? (For why this is a valid technique, see <a href="#why-scaling">above</a>.)</p>
           <p>Note that the interactive chart below is illustrative: it fits just the cross-ensemble central estimate of each group’s warming, once. The full Global Warming Index attribution makes the fit separately for every member of a large ensemble, combining different forcing estimates, climate responses, observational records, and realisations of internal variability (see <a href="#uncertainty">Uncertainty</a>), which is where the ranges come from in the charts across this website.</p>
-          <figure class="diy-figure" data-label="Observed global temperature, {{ toy_years | join(" to ") }}, compared with the modelled warming from greenhouse gases, other human forcings, and natural factors, each scaled by the reader">
+          <figure class="diy-figure diy-card" data-label="Observed global temperature, {{ toy_years | join(" to ") }}, compared with the modelled warming from greenhouse gases, other human forcings, and natural factors, each scaled by the reader">
             <div class="diy">
+              <div class="diy-presets" role="group" aria-label="Preset factors">
+                <span class="label">Presets</span>
+                <button type="button" class="preset" data-preset="natural" aria-pressed="true">Natural only</button>
+                <button type="button" class="preset" data-preset="best" aria-pressed="false">Best fit</button>
+              </div>
               <div class="diy-sliders diy-sliders-stacked">
                 {# the groups (as build/derive.py scaling_fit), their line colours,
                    and their starting factors: natural factors alone #}
@@ -205,24 +210,22 @@
                 </label>
                 {% endfor %}
               </div>
-              <div class="diy-score">
-                <div class="score-box score-variability">
-                  <span class="label">Mismatch with the observations</span>
-                  <div class="score-value"><span data-mismatch>–</span><span class="score-unit">°C</span>
-                    <span class="score-what">RMS<br>{{ toy_years | join("–") }}</span></div>
-                </div>
-                <div class="diy-score-note">Best possible {{ site_data.scaling_fit.rms | fixed(2) }} °C · <button type="button" class="diy-link" data-preset="best">Show it</button></div>
-                <div class="diy-score-note"><button type="button" class="diy-link" data-preset="start">Back to natural only</button></div>
+              <div class="score-box score-variability">
+                <span class="label">Mismatch with the observations</span>
+                <div class="score-value"><span data-mismatch>–</span><span class="score-unit">°C</span>
+                  <span class="score-what">RMS<br>{{ toy_years | join("–") }}</span></div>
               </div>
             </div>
-            <ul class="stepper-legend">
-              {% for name, kind, color in [("Total forced warming", "line", "var(--c-total)"), ("Observed", "observed", "var(--c-observed)"), ("Difference", "bars", "var(--c-variability)")] %}
-              <li style="--series: {{ color }}">{{ legend_symbol(kind) }}{{ name }}</li>
-              {% endfor %}
-            </ul>
-            <div class="diy-chart"></div>
+            <div class="diy-card-body">
+              <ul class="stepper-legend">
+                {% for name, kind, color in [("Total forced warming", "line", "var(--c-total)"), ("Observed", "observed", "var(--c-observed)"), ("Difference", "bars", "var(--c-variability)")] %}
+                <li style="--series: {{ color }}">{{ legend_symbol(kind) }}{{ name }}</li>
+                {% endfor %}
+              </ul>
+              <div class="diy-chart card-chart"></div>
+            </div>
             <figcaption class="chart-caption">
-              <span>Thin lines (in the sliders’ colours): median warming profiles that the simple model calculates for each group of drivers, scaled by the sliders. Thick purple line: the total forced warming, i.e. the sum of the groups. Dots: the median observed annual mean temperature. Difference: observed minus total forced warming, each year, which is interpreted to be mostly internal variability once the fit is perfected; the overall mismatch is given by the root mean square difference. The best possible fits all three together, by least squares (here on medians only).</span>
+              <span>Thin lines: the simple model’s median warming for each group of drivers, scaled by the sliders. Difference: observed minus total forced warming, each year; the mismatch is its root mean square.</span>
               <span>{{ source_line() }}</span>
             </figcaption>
           </figure>
@@ -369,77 +372,68 @@
       {% set first_year = site_data.series.gwi_annual.index[0] %}
       {% set assessed_now = envelope.kappa_e * e_now + envelope.kappa_f * non_co2_now %}
       {% set rho_text = "%g" | format(envelope.rho * 100) ~ "% per year" %}
-      <figure class="envelope" data-rho="{{ envelope.rho }}" data-kappa-e="{{ envelope.kappa_e }}" data-kappa-f="{{ envelope.kappa_f }}"
+      <h3 class="envelope-head">Closing the gap between the simple equation and the index</h3>
+      <figure class="envelope diy-card" data-rho="{{ envelope.rho }}" data-kappa-e="{{ envelope.kappa_e }}" data-kappa-f="{{ envelope.kappa_f }}"
               data-label="Back-of-the-envelope estimate of human-induced warming, built from CO₂, other warming agents, and aerosol and land-use cooling, compared with the Global Warming Index, {{ first_year }} to {{ latest }}">
-        <div class="envelope-head">
-          <h3>Closing the gap between the simple equation and the index</h3>
-          <div class="toggle" role="group" aria-label="Values of κ">
-            {# each button shows the κ values it uses #}
-            <button type="button" data-kappas="calibrated" aria-pressed="true">Calibrated to the index
-              <span class="toggle-values">κ<sub>E</sub> {{ fitted.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ fitted.kappa_f | fixed(2) }}</span></button>
-            <button type="button" data-kappas="assessed" aria-pressed="false">Assessed central values
-              <span class="toggle-values">κ<sub>E</sub> {{ envelope.kappa_e | fixed(2) }} · κ<sub>F</sub> {{ envelope.kappa_f | fixed(2) }}</span></button>
-            <button type="button" data-kappas="own" aria-pressed="false">Choose your own
-              <span class="toggle-values">κ<sub>E</sub> <span data-own-value="e">{{ envelope.kappa_e | fixed(2) }}</span> · κ<sub>F</sub> <span data-own-value="f">{{ envelope.kappa_f | fixed(2) }}</span></span></button>
+        {# The κ shown, always: two presets across the top (dragging a slider
+           gives the reader's own, and neither is pressed), a slider for each
+           κ (starting at the calibrated values) on the left, and the mismatch
+           with the index (the RMS difference over every year, as in the
+           calibrated caption) on the right. Stacked on phones. #}
+        <div class="diy">
+          <div class="diy-presets" role="group" aria-label="Preset values of κ">
+            <span class="label">Presets</span>
+            <button type="button" class="preset" data-preset="calibrated" aria-pressed="true">Calibrated to the index</button>
+            <button type="button" class="preset" data-preset="assessed" aria-pressed="false">IPCC-consistent central values</button>
           </div>
-        </div>
-        {# Shown with "Choose your own": the inputs on the left, a slider for
-           each κ (starting at the assessed central values), and the result
-           on the right, the mismatch with the index (the same RMS difference
-           as the calibrated caption's) against the smallest possible, which
-           the calibrated values give. Stacked on phones. #}
-        <div class="diy" hidden>
           <div class="diy-sliders">
             <label class="diy-slider">
               <span class="diy-slider-name"><span class="diy-slider-symbol">κ<sub>E</sub></span> °C per TtCO₂ emitted</span>
-              <span class="diy-slider-value" data-own-value="e">{{ envelope.kappa_e | fixed(2) }}</span>
-              <input type="range" data-own="e" min="{{ envelope.kappa_e_range[0] }}" max="{{ envelope.kappa_e_range[1] }}" step="0.01" value="{{ envelope.kappa_e }}">
+              <span class="diy-slider-value" data-kappa-value="e">{{ fitted.kappa_e | fixed(2) }}</span>
+              <input type="range" data-kappa="e" min="{{ envelope.kappa_e_range[0] }}" max="{{ envelope.kappa_e_range[1] }}" step="0.01" value="{{ fitted.kappa_e }}">
             </label>
             <label class="diy-slider">
               <span class="diy-slider-name"><span class="diy-slider-symbol">κ<sub>F</sub></span> °C per W m⁻² of forcing</span>
-              <span class="diy-slider-value" data-own-value="f">{{ envelope.kappa_f | fixed(2) }}</span>
-              <input type="range" data-own="f" min="{{ envelope.kappa_f_range[0] }}" max="{{ envelope.kappa_f_range[1] }}" step="0.01" value="{{ envelope.kappa_f }}">
+              <span class="diy-slider-value" data-kappa-value="f">{{ fitted.kappa_f | fixed(2) }}</span>
+              <input type="range" data-kappa="f" min="{{ envelope.kappa_f_range[0] }}" max="{{ envelope.kappa_f_range[1] }}" step="0.01" value="{{ fitted.kappa_f }}">
             </label>
           </div>
-          <div class="diy-score">
-            {# the number, with what it is in small type beside it: the
-               root-mean-square difference over every year #}
-            <div class="score-box">
-              <span class="label">Mismatch with the index</span>
-              <div class="score-value"><span data-own-mismatch>–</span><span class="score-unit">°C</span>
-                <span class="score-what">RMS<br>{{ first_year }}–{{ latest }}</span></div>
-            </div>
-            <div class="diy-score-note">Best possible {{ fitted.rms | fixed(2) }} °C · <button type="button" class="diy-link" data-kappas="calibrated">Show it</button></div>
+          <div class="score-box">
+            <span class="label">Mismatch with the index</span>
+            <div class="score-value"><span data-mismatch>{{ fitted.rms | fixed(2) }}</span><span class="score-unit">°C</span>
+              <span class="score-what">RMS<br>{{ first_year }}–{{ latest }}</span></div>
           </div>
         </div>
-        {# The legend, with each part's value in the latest year for the
-           calibrated κ; the script updates them as the pointer moves over
-           the chart, or the κ change #}
-        {% set warm_fast = fitted.kappa_f * (terms.F_warm["values"][-1] - base.F_warm) %}
-        {% set cool_fast = fitted.kappa_f * (terms.F_cool["values"][-1] - base.F_cool) %}
-        {% set legend_values = {
-          "co2": fitted.kappa_e * e_now, "warm": warm_fast, "cool": cool_fast,
-          "slow": fitted.kappa_f * envelope.rho * summed_forcing,
-          "net": fitted.kappa_e * e_now + fitted.kappa_f * non_co2_now,
-          "gwi": site_data.series.gwi_annual["values"].Ant["50"][-1]} %}
-        {% macro value(name) %}<span class="chip-value" data-value="{{ name }}">{{ legend_values[name] | signed(2) }}</span>{% endmacro %}
-        <div class="envelope-legend">
-          <p class="chips-head label"><span data-legend-year>{{ latest }}</span>, °C</p>
-          <ul class="chips-list">
-            <li class="chip"><span class="chip-swatch" style="background: var(--c-env-co2)"></span><span>CO₂ · κ<sub>E</sub>&#8202;ΣE</span>{{ value("co2") }}</li>
-            <li class="chip"><span class="chip-swatch" style="background: var(--c-env-warm)"></span><span>Other warming agents · κ<sub>F</sub>&#8202;F<sup>+</sup></span>{{ value("warm") }}</li>
-            <li class="chip"><span class="chip-swatch" style="background: var(--c-env-cool)"></span><span>Aerosol and land-use cooling · κ<sub>F</sub>&#8202;F<sup>−</sup></span>{{ value("cool") }}</li>
-            <li class="chip"><span class="chip-swatch chip-hatch"></span><span>Slow adjustment to each · κ<sub>F</sub>&#8202;ρ&#8202;ΣF</span>{{ value("slow") }}</li>
-            <li class="chip"><span class="chip-swatch chip-line chip-dashed"></span><span>Back-of-the-envelope estimate · T</span>{{ value("net") }}</li>
-            <li class="chip chip-net"><span class="chip-swatch chip-line" style="background: var(--c-env-gwi)"></span><span>Global Warming Index</span>{{ value("gwi") }}</li>
-          </ul>
+        <div class="diy-card-body">
+          {# The legend, with each part's value in the latest year for the
+             calibrated κ; the script updates them as the pointer moves over
+             the chart, or the κ change #}
+          {% set warm_fast = fitted.kappa_f * (terms.F_warm["values"][-1] - base.F_warm) %}
+          {% set cool_fast = fitted.kappa_f * (terms.F_cool["values"][-1] - base.F_cool) %}
+          {% set legend_values = {
+            "co2": fitted.kappa_e * e_now, "warm": warm_fast, "cool": cool_fast,
+            "slow": fitted.kappa_f * envelope.rho * summed_forcing,
+            "net": fitted.kappa_e * e_now + fitted.kappa_f * non_co2_now,
+            "gwi": site_data.series.gwi_annual["values"].Ant["50"][-1]} %}
+          {% macro value(name) %}<span class="chip-value" data-value="{{ name }}">{{ legend_values[name] | signed(2) }}</span>{% endmacro %}
+          <div class="envelope-legend">
+            <p class="chips-head label"><span data-legend-year>{{ latest }}</span>, °C</p>
+            <ul class="chips-list">
+              <li class="chip"><span class="chip-swatch" style="background: var(--c-env-co2)"></span><span>CO₂ · κ<sub>E</sub>&#8202;ΣE</span>{{ value("co2") }}</li>
+              <li class="chip"><span class="chip-swatch" style="background: var(--c-env-warm)"></span><span>Other warming agents · κ<sub>F</sub>&#8202;F<sup>+</sup></span>{{ value("warm") }}</li>
+              <li class="chip"><span class="chip-swatch" style="background: var(--c-env-cool)"></span><span>Aerosol and land-use cooling · κ<sub>F</sub>&#8202;F<sup>−</sup></span>{{ value("cool") }}</li>
+              <li class="chip"><span class="chip-swatch chip-hatch"></span><span>Slow adjustment to each · κ<sub>F</sub>&#8202;ρ&#8202;ΣF</span>{{ value("slow") }}</li>
+              <li class="chip"><span class="chip-swatch chip-line chip-dashed"></span><span>Back-of-the-envelope estimate · T</span>{{ value("net") }}</li>
+              <li class="chip chip-net"><span class="chip-swatch chip-line" style="background: var(--c-env-gwi)"></span><span>Global Warming Index</span>{{ value("gwi") }}</li>
+            </ul>
+          </div>
+          <p class="chart-units">°C vs {{ datasets.gwi.preindustrial | join("–") }}</p>
+          <div class="card-chart" id="envelope-chart"></div>
         </div>
-        <p class="chart-units">°C vs {{ datasets.gwi.preindustrial | join("–") }}</p>
-        <div id="envelope-chart"></div>
         <figcaption class="chart-caption">
           <span data-caption="calibrated">κ<sub>E</sub> and κ<sub>F</sub> fitted together by least squares to the index, {{ first_year }}–{{ latest }}; ρ = {{ rho_text }}. Hatched: slow adjustment. RMS difference from the index: {{ fitted.rms | fixed(2) }} °C.</span>
           <span data-caption="own" hidden>κ<sub>E</sub> and κ<sub>F</sub> as set with the sliders; ρ = {{ rho_text }}. Hatched: slow adjustment. Mismatch: the RMS difference from the index, {{ first_year }}–{{ latest }}; the smallest possible is with the values calibrated to the index.</span>
-          <span data-caption="assessed" hidden>κ<sub>E</sub> and κ<sub>F</sub> at their assessed central values (see the table above); ρ = {{ rho_text }}. Hatched: slow adjustment. The estimate is {{ assessed_now | fixed(2) }} °C in {{ latest }}, against {{ site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) }} °C from the index.</span>
+          <span data-caption="assessed" hidden>κ<sub>E</sub> and κ<sub>F</sub> at central values consistent with the IPCC assessment (see the table above); ρ = {{ rho_text }}. Hatched: slow adjustment. The estimate is {{ assessed_now | fixed(2) }} °C in {{ latest }}, against {{ site_data.series.gwi_annual["values"].Ant["50"][-1] | fixed(2) }} °C from the index.</span>
         </figcaption>
       </figure>
 

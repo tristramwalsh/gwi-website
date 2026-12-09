@@ -24,13 +24,14 @@
  * (fast, then slow, hatched) below it. The dashed line is their sum, the
  * estimate; the red line is the index (median, like every other part).
  *
- * The buttons switch between the fitted and the assessed values of κ_E and
- * κ_F, and the reader's own: the areas glide between them (one point per
- * year in every path, as in step-through.js), and the caption for each is
- * in the page. "Choose your own" shows two sliders, one for each κ; the
- * chart follows them as they move, and the mismatch with the index (the
- * RMS difference, as for the fitted values in build/derive.py) is shown
- * next to them. The vertical axis stays that of the other two choices, so
+ * The panel above the chart has two presets, a slider for each κ, and the
+ * mismatch with the index (the RMS difference, as for the fitted values in
+ * build/derive.py). The presets set the κ: fitted to the index
+ * ("calibrated", where the sliders start) and IPCC-consistent central values;
+ * the sliders, the chart and the mismatch glide to them together. Dragging
+ * a slider sets the reader's own κ: the chart follows straight away, and
+ * neither preset is pressed. The caption for each (calibrated, assessed,
+ * own) is in the page. The vertical axis stays that of the two presets, so
  * extreme values run off the chart.
  *
  * While the pointer is over the chart, each area gets a bar of its own fill
@@ -39,12 +40,11 @@
  */
 
 import {
-  d3, createChart, yAxis, xAxis, line, svgElement, endDot, crosshair, setLegendValues,
+  d3, createChart, CARD_SIDES, yAxis, xAxis, line, svgElement, endDot, crosshair, setLegendValues,
 } from "../lib/chart-kit.js";
 import { signed } from "../lib/format.js";
-import { fillTrack, rmsDifference } from "../lib/diy.js";
+import { fillTrack, rmsDifference, connectPresets } from "../lib/diy.js";
 
-const GLIDE = 800;          // ms for the areas to glide to the other coefficients
 const AREA_OPACITY = 0.5;   // the areas at half strength, behind the lines
 
 // The stacked areas, back to front: each fills from one edge (see layers()
@@ -68,12 +68,9 @@ export function drawEnvelope(figure, data) {
     .map(([name, series]) => [name, series.values.map((value) => value - baseline[name])]));
   const gwi = data.series.gwi_annual.values.Ant;
   const rho = Number(figure.dataset.rho);
-  const sliders = [...figure.querySelectorAll("[data-own]")];
-  const ownKappas = () => Object.fromEntries(sliders.map((slider) => [slider.dataset.own, Number(slider.value)]));
-  const kappas = {
+  const presets = {
     calibrated: { e: data.back_of_envelope.kappa_e, f: data.back_of_envelope.kappa_f },
     assessed: { e: Number(figure.dataset.kappaE), f: Number(figure.dataset.kappaF) },
-    own: ownKappas(),
   };
 
   // The edges of the stacked areas for one pair of κ, one point per year
@@ -88,23 +85,20 @@ export function drawEnvelope(figure, data) {
       return { co2, warmFast, warmSlow, coolFast, coolSlow, net: warmSlow + coolSlow };
     });
   }
-  const shapes = Object.fromEntries(Object.entries(kappas).map(([name, k]) => [name, layers(k)]));
 
-  // The mismatch between an estimate and the index, °C
-  const mismatch = (shape) => rmsDifference(shape.map((p) => p.net), gwi["50"]);
-
-  // One vertical range for the fitted and assessed κ (so the axis stays put),
-  // in half °C
-  const all = [shapes.calibrated, shapes.assessed].flatMap((shape) => shape.flatMap((p) => [p.warmSlow, p.coolSlow]))
+  // One vertical range for the two presets (so the axis stays put), in half °C
+  const all = Object.values(presets).flatMap((k) => layers(k).flatMap((p) => [p.warmSlow, p.coolSlow]))
     .concat(gwi["50"]);
   const range = [Math.floor(d3.min(all) / 0.5) * 0.5, Math.ceil(d3.max(all) / 0.5) * 0.5];
 
-  const buttons = [...figure.querySelectorAll(".toggle [data-kappas]")];
+  const sliders = [...figure.querySelectorAll("[data-kappa]")];
+  const kappaLabels = figure.querySelectorAll("[data-kappa-value]");
+  const mismatch = figure.querySelector("[data-mismatch]");
   const captions = [...figure.querySelectorAll("[data-caption]")];
   const legend = figure.querySelector(".envelope-legend");
-  const ownPanel = figure.querySelector(".diy");
-  let mode = "calibrated";
-  let hovered = null;   // index of the hovered year, or null
+  let kappa = presets.calibrated;   // the κ shown
+  let shape = layers(kappa);        // and the chart's edges for them
+  let hovered = null;               // index of the hovered year, or null
   let parts = [];
 
   // The legend's values for year number i (the latest year when i is null),
@@ -112,7 +106,7 @@ export function drawEnvelope(figure, data) {
   function showYear(i) {
     hovered = i;
     const k = i === null ? last : i;
-    const p = shapes[mode][k];
+    const p = shape[k];
     const values = {
       co2: p.co2, warm: p.warmFast - p.co2, cool: p.coolFast,
       slow: (p.warmSlow - p.warmFast) + (p.coolSlow - p.coolFast), net: p.net, gwi: gwi["50"][k],
@@ -124,7 +118,7 @@ export function drawEnvelope(figure, data) {
   const chart = createChart(figure.querySelector("#envelope-chart"), {
     height: 420,
     minWidth: 280,   // squeezes onto a phone without scrolling, like the step-through
-    margin: { top: 12, right: 28, bottom: 32, left: 52 },
+    margin: { top: 12, bottom: 32, ...CARD_SIDES },
     label: figure.dataset.label,
   });
 
@@ -157,7 +151,7 @@ export function drawEnvelope(figure, data) {
     // The plot area, to clip what the sliders send off the chart
     svgElement(svgElement(defs, "clipPath", { id: "envelope-clip" }), "rect", { width, height });
 
-    // Paths with one point per year, so they can glide between the two sets of κ
+    // The paths, one point per year
     const edge = (point, name) => (name ? point[name] : 0);
     const areaPath = ({ from, to }) => (shape) => d3.area().x((_, i) => x(years[i]))
       .y0((point) => y(edge(point, from))).y1((point) => y(edge(point, to)))(shape);
@@ -187,59 +181,35 @@ export function drawEnvelope(figure, data) {
     // Hover readout: a bar spanning each area (in its own fill, at full
     // strength) and a dot on each line, for the κ currently shown
     const columns = AREAS.map(({ fill, from, to }) => ({
-      fill, range: (i) => [edge(shapes[mode][i], from), edge(shapes[mode][i], to)] }));
+      fill, range: (i) => [edge(shape[i], from), edge(shape[i], to)] }));
     const lines = [
       { color: "var(--c-env-gwi)", values: gwi["50"] },
-      { color: "var(--c-env-estimate)", values: (i) => shapes[mode][i].net },
+      { color: "var(--c-env-estimate)", values: (i) => shape[i].net },
     ];
     crosshair(plot, { x, y, width, height, years, lines, columns, isVisible: () => true, onMove: showYear });
 
-    show(mode, 0);   // redrawn (e.g. resized): no gliding
+    draw();
   });
 
-  // Show one set of κ: the areas gliding to it over `duration` ms, its button
-  // pressed, its caption shown, and the sliders with "Choose your own"
-  function show(next, duration) {
-    mode = next;
-    for (const part of parts) {
-      const element = d3.select(part.element).interrupt();
-      // (with no gliding, draw it straight away rather than on the next frame)
-      const target = duration ? element.transition().duration(duration).ease(d3.easeCubicInOut) : element;
-      target.attr("d", part.path(shapes[mode]));
-    }
-    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.kappas === mode)));
-    captions.forEach((caption) => { caption.hidden = caption.dataset.caption !== mode; });
-    ownPanel.hidden = mode !== "own";
+  // Draw everything that depends on the κ: the areas and the estimate, the
+  // sliders' values and tracks, the mismatch with the index, and the legend
+  function draw() {
+    for (const part of parts) part.element.setAttribute("d", part.path(shape));
+    for (const label of kappaLabels) label.textContent = kappa[label.dataset.kappaValue].toFixed(2);
+    sliders.forEach(fillTrack);
+    mismatch.textContent = rmsDifference(shape.map((p) => p.net), gwi["50"]).toFixed(2);
     showYear(hovered);
   }
-
-  // The reader's own κ: their values (in the slider labels and the button),
-  // each slider's track inked up to its thumb, and the mismatch with the
-  // index
-  function showOwn() {
-    sliders.forEach(fillTrack);
-    for (const element of figure.querySelectorAll("[data-own-value]")) {
-      element.textContent = kappas.own[element.dataset.ownValue].toFixed(2);
-    }
-    figure.querySelector("[data-own-mismatch]").textContent = mismatch(shapes.own).toFixed(2);
-  }
-  showOwn();
-
-  // The three choices, and "Show it" (the best fit) next to the sliders
-  for (const button of figure.querySelectorAll("[data-kappas]")) {
-    button.addEventListener("click", () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      show(button.dataset.kappas, reduced ? 0 : GLIDE);
-    });
+  function setKappa(next) {
+    kappa = next;
+    shape = layers(kappa);
+    draw();
   }
 
-  // Moving a slider redraws the chart straight away, without gliding
-  for (const slider of sliders) {
-    slider.addEventListener("input", () => {
-      kappas.own = ownKappas();
-      shapes.own = layers(kappas.own);
-      showOwn();
-      show("own", 0);
-    });
-  }
+  // The presets and sliders set the κ; each has its caption (the reader's
+  // own κ, with no preset pressed, too)
+  connectPresets(figure, {
+    key: "kappa", presets, apply: setKappa,
+    onChoose: (name) => captions.forEach((caption) => { caption.hidden = caption.dataset.caption !== (name ?? "own"); }),
+  });
 }

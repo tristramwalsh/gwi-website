@@ -135,7 +135,7 @@ kappa_f = 0.42              # TCRF, fast response to forcing, °C per W m-2 (All
 kappa_f_uncertainty = 0.10
 rho = 0.003                 # rate of adjustment to constant forcing (RACF), fraction per year
                             # (Seshadri, 2017; Allen et al., 2022)
-# The "Choose your own" sliders under the chart: the lowest and highest κ
+# The sliders above the chart: the lowest and highest κ
 # each allows. Wide enough to take in the assessed ranges above and the
 # values calibrated to the index, with room either side to overshoot.
 kappa_e_range = [0.10, 0.80]   # °C per TtCO2
