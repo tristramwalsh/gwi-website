@@ -42,6 +42,7 @@ import {
   d3, createChart, yAxis, xAxis, line, svgElement, endDot, crosshair, setLegendValues,
 } from "../lib/chart-kit.js";
 import { signed } from "../lib/format.js";
+import { fillTrack, rmsDifference } from "../lib/diy.js";
 
 const GLIDE = 800;          // ms for the areas to glide to the other coefficients
 const AREA_OPACITY = 0.5;   // the areas at half strength, behind the lines
@@ -89,8 +90,8 @@ export function drawEnvelope(figure, data) {
   }
   const shapes = Object.fromEntries(Object.entries(kappas).map(([name, k]) => [name, layers(k)]));
 
-  // Root-mean-square difference between an estimate and the index, °C
-  const mismatch = (shape) => Math.sqrt(d3.mean(shape, (p, i) => (p.net - gwi["50"][i]) ** 2));
+  // The mismatch between an estimate and the index, °C
+  const mismatch = (shape) => rmsDifference(shape.map((p) => p.net), gwi["50"]);
 
   // One vertical range for the fitted and assessed κ (so the axis stays put),
   // in half °C
@@ -101,7 +102,7 @@ export function drawEnvelope(figure, data) {
   const buttons = [...figure.querySelectorAll(".toggle [data-kappas]")];
   const captions = [...figure.querySelectorAll("[data-caption]")];
   const legend = figure.querySelector(".envelope-legend");
-  const ownPanel = figure.querySelector(".envelope-own");
+  const ownPanel = figure.querySelector(".diy");
   let mode = "calibrated";
   let hovered = null;   // index of the hovered year, or null
   let parts = [];
@@ -213,13 +214,10 @@ export function drawEnvelope(figure, data) {
   }
 
   // The reader's own κ: their values (in the slider labels and the button),
-  // each slider's track inked up to its thumb (--fill, components.css), and
-  // the mismatch with the index
+  // each slider's track inked up to its thumb, and the mismatch with the
+  // index
   function showOwn() {
-    for (const slider of sliders) {
-      const fill = (slider.value - slider.min) / (slider.max - slider.min);
-      slider.style.setProperty("--fill", `${(100 * fill).toFixed(1)}%`);
-    }
+    sliders.forEach(fillTrack);
     for (const element of figure.querySelectorAll("[data-own-value]")) {
       element.textContent = kappas.own[element.dataset.ownValue].toFixed(2);
     }

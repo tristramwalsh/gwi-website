@@ -290,10 +290,32 @@ def step_through_mismatch(priors, gwi_annual, obs_annual):
 
     "compare":   the prior (model-only) total forced warming vs observed;
     "constrain": the attributed total forced warming vs observed.
+    "years":     the first and last of the years they share.
     Both medians, over every year the series share.
     """
     observed = obs_annual["Obs", 50]
+    years = observed.index.intersection(priors.index).intersection(gwi_annual.index)
     return {
         "compare": rms_difference(priors["Tot", 50], observed),
         "constrain": rms_difference(gwi_annual["Tot", 50], observed),
+        "years": [int(years[0]), int(years[-1])],
     }
+
+
+def scaling_fit(priors, obs_annual, groups=("GHG", "OHF", "Nat")):
+    """Best fit for "try it yourself" under the Methods §02 step-through.
+
+    The model-only warming of each group of drivers (medians), each scaled
+    by its own factor, fitted together by least squares to the observed
+    warming (median) over every year: the idea of the attribution, on
+    medians only. Returns {"scale": {group: factor}, "rms": °C, "years":
+    [first, last] of the years fitted}. With groups=("Nat",): the closest
+    natural factors alone can get.
+    """
+    observed = obs_annual["Obs", 50]
+    responses = pd.concat([priors[group, 50] for group in groups], axis=1, keys=groups)
+    responses, observed = responses.align(observed, join="inner", axis=0)
+    scale, *_ = np.linalg.lstsq(responses.to_numpy(), observed.to_numpy(), rcond=None)
+    return {"scale": dict(zip(groups, map(float, scale))),
+            "rms": rms_difference(responses @ scale, observed),
+            "years": [int(observed.index[0]), int(observed.index[-1])]}

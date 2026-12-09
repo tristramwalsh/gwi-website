@@ -131,9 +131,10 @@
             {# The mismatch box (in the blue-grey of the bars it measures) keeps its
                space on every step, so the chart doesn't jump; it is only
                visible on the steps that have one #}
-            <div class="stepper-rms"{% if step.rms is not defined %} aria-hidden="true" data-empty{% endif %}>
-              <p class="label">Mean mismatch vs observed</p>
-              <p class="stepper-rms-value"{% if step.rms is defined %} data-rms="{{ step.rms }}"{% endif %}><span data-rms-number>{{ (step.rms if step.rms is defined else 0) | fixed(3) }}</span> <span class="stepper-rms-unit">°C RMS</span></p>
+            <div class="stepper-rms score-box score-variability"{% if step.rms is not defined %} aria-hidden="true" data-empty{% endif %}>
+              <span class="label">Mismatch with the observations</span>
+              <div class="score-value"{% if step.rms is defined %} data-rms="{{ step.rms }}"{% endif %}><span data-rms-number>{{ (step.rms if step.rms is defined else 0) | fixed(3) }}</span><span class="score-unit">°C</span>
+                <span class="score-what">RMS<br>{{ rms.years | join("–") }}</span></div>
             </div>
             <ul class="stepper-legend">
               {% for name, kind, color in step.legend %}
@@ -160,6 +161,72 @@
           <span class="stepper-source" data-step-panel="{{ loop.index0 }}">{{ step.source }}</span>
           {% endfor %}
         </div>
+      </div>
+
+      {# Questions the step-through raises, then try it yourself: expanders
+         in the FAQ style (.faq), straight under it.
+         Try it yourself (static/js/charts/diy-attribution.js): step 5 by
+         hand. A slider for each group of drivers scales its model-only
+         warming (medians); their total is compared with the observations.
+         They start at natural factors alone; the best fit is worked out by
+         the build (build/derive.py scaling_fit) and the sliders' limits are
+         in site.toml [scaling_toy]. The panel's styles are .diy. #}
+      {% set prior_tot = site_data.series.priors["values"].Tot %}
+      {% set constrained_tot = site_data.series.gwi_annual["values"].Tot %}
+      <div class="faq faq-under">
+        <details id="why-scaling">
+          <summary>Why is scaling (step 5) a valid technique?<span class="faq-icon" aria-hidden="true">+</span></summary>
+          <p>It might seem like cheating, but this is a standard way to combine scientific theory with real-world observations. Physics sets the dynamics (the <em>shape</em>) of each group’s warming over time, from its forcing history. The precise response (the <em>size</em>) of that warming is less certain, partly because several causal steps connect emissions to temperature (see <a href="#shape-and-size">the shape and the size</a>). The model therefore provides the physically expected shapes alongside an initial range of possible sizes, and the observations then narrow that range to a best estimate.</p>
+          <p>This scaling adds real-world information rather than replacing the physics, and it cannot fit anything to the data; the closest that natural factors alone can get to the observations is a mismatch of {{ site_data.natural_fit.rms | fixed(2) }} °C, compared with {{ site_data.scaling_fit.rms | fixed(2) }} °C with all three groups of drivers (<a href="#try-attribution">try it yourself</a>). No matter how they are scaled, natural factors alone cannot reproduce the observed temperature rise; only by including the human influences can the warming we see be explained.</p>
+          <p>This same principle is used across physics. When creating tide tables, astronomy determines the rhythms of the tides, while each harbour’s historical records are used to calibrate their local height. For gravitational waves, Einstein’s general relativity predicts the shape of the waveform from colliding black holes, and scaling that prediction against the LIGO detector measurements separates the signal from noise and determines how far away the black holes were. And, when physicists at CERN discovered the Higgs boson, theory predicted the specific signature the particle should leave above known background signals, and scaling that predicted signal to the collision data both ruled out backgrounds alone and pinned down how closely it matched the Standard Model.</p>
+        </details>
+        <details id="why-uncertain">
+          <summary>Why is the first estimate (step 3) warmer and more uncertain than the final results (step 5)?<span class="faq-icon" aria-hidden="true">+</span></summary>
+          <p>The simple model starts from a deliberately wide range of climate responses, each one tuned to reproduce the behaviour of different complex climate models (CMIP6) developed by many research groups around the world. Some of these complex models warm slightly faster than the observations suggest for recent decades. These models are not wrong, as their uncertainty range encompasses the real observed warming. But they are less precise, partly because they simulate a large number of physical processes at once, from the physics of water droplets in clouds to the circulation of the oceans; improving the representations of each process, as well as their interactions, is challenging, and is an important frontier in modern physical science.</p>
+          <p>Rather than ignoring what we don’t know, scientists instead try to directly incorporate <em>how much</em> we don’t yet know into our models, to give conservative estimates; the initial estimate (step 3) spans many possible model responses, which is why its range is so wide. However, when we include additional information from real-world observations, we can rule out many of these responses, and significantly refine the overall uncertainty range: for total forced warming in {{ site_data.series.priors.index[-1] }}, from {{ prior_tot["5"][-1] | fixed(2) }}–{{ prior_tot["95"][-1] | fixed(2) }} °C to {{ constrained_tot["5"][-1] | fixed(2) }}–{{ constrained_tot["95"][-1] | fixed(2) }} °C (5–95% ranges). The constrained ranges (step 5) lie inside the initial ranges (step 3); this reinforces that the initial estimates were not wrong, only less precise than the final estimates.</p>
+          <p>This is a little like preferring to say that the Global Warming Index is run in the UK, if you don't know which city, and then revising your estimate to say Oxford once you have more information; both are true, but the second is far more precise, and, because Oxford lies in the south of the UK, it also sits lower in the initial uncertainty range of possible locations (the map of the UK). These statements are both equally <em>accurate</em>, but they have different levels of <em>precision</em>; in the philosophy of science, these two terms have different meanings.</p>
+        </details>
+        <details id="try-attribution">
+          <summary>Try it yourself: match the observations by hand<span class="faq-icon" aria-hidden="true">+</span></summary>
+          {% set toy_years = site_data.scaling_fit.years %}
+          {% set scale_range = site.scaling_toy.scale_range %}
+          <p>An illustrative example of step 5, by hand. Each slider scales the warming that the simple model calculates for each group of drivers (step 2, here without uncertainty); added together, they give total forced warming (step 3). Starting from natural factors alone, how close can you get to the observed temperatures? (For why this is a valid technique, see <a href="#why-scaling">above</a>.)</p>
+          <p>Note that the interactive chart below is illustrative: it fits just the cross-ensemble central estimate of each group’s warming, once. The full Global Warming Index attribution makes the fit separately for every member of a large ensemble, combining different forcing estimates, climate responses, observational records, and realisations of internal variability (see <a href="#uncertainty">Uncertainty</a>), which is where the ranges come from in the charts across this website.</p>
+          <figure class="diy-figure" data-label="Observed global temperature, {{ toy_years | join(" to ") }}, compared with the modelled warming from greenhouse gases, other human forcings, and natural factors, each scaled by the reader">
+            <div class="diy">
+              <div class="diy-sliders diy-sliders-stacked">
+                {# the groups (as build/derive.py scaling_fit), their line colours,
+                   and their starting factors: natural factors alone #}
+                {% for group, color, start in [("GHG", "var(--c-ghg-group)", 0), ("OHF", "var(--c-ohf-group)", 0), ("Nat", "var(--c-natural)", 1)] %}
+                <label class="diy-slider">
+                  <span class="diy-slider-strong"><span class="diy-swatch" style="background: {{ color }}"></span>{{ names[group] }}</span>
+                  <span class="diy-slider-value" data-scale-value="{{ group }}">×{{ start | fixed(2) }}</span>
+                  <input type="range" data-scale="{{ group }}" data-color="{{ color }}" min="{{ scale_range[0] }}" max="{{ scale_range[1] }}" step="0.01" value="{{ start }}">
+                </label>
+                {% endfor %}
+              </div>
+              <div class="diy-score">
+                <div class="score-box score-variability">
+                  <span class="label">Mismatch with the observations</span>
+                  <div class="score-value"><span data-mismatch>–</span><span class="score-unit">°C</span>
+                    <span class="score-what">RMS<br>{{ toy_years | join("–") }}</span></div>
+                </div>
+                <div class="diy-score-note">Best possible {{ site_data.scaling_fit.rms | fixed(2) }} °C · <button type="button" class="diy-link" data-preset="best">Show it</button></div>
+                <div class="diy-score-note"><button type="button" class="diy-link" data-preset="start">Back to natural only</button></div>
+              </div>
+            </div>
+            <ul class="stepper-legend">
+              {% for name, kind, color in [("Total forced warming", "line", "var(--c-total)"), ("Observed", "observed", "var(--c-observed)"), ("Difference", "bars", "var(--c-variability)")] %}
+              <li style="--series: {{ color }}">{{ legend_symbol(kind) }}{{ name }}</li>
+              {% endfor %}
+            </ul>
+            <div class="diy-chart"></div>
+            <figcaption class="chart-caption">
+              <span>Thin lines (in the sliders’ colours): median warming profiles that the simple model calculates for each group of drivers, scaled by the sliders. Thick purple line: the total forced warming, i.e. the sum of the groups. Dots: the median observed annual mean temperature. Difference: observed minus total forced warming, each year, which is interpreted to be mostly internal variability once the fit is perfected; the overall mismatch is given by the root mean square difference. The best possible fits all three together, by least squares (here on medians only).</span>
+              <span>{{ source_line() }}</span>
+            </figcaption>
+          </figure>
+        </details>
       </div>
     </section>
 
@@ -321,26 +388,28 @@
            on the right, the mismatch with the index (the same RMS difference
            as the calibrated caption's) against the smallest possible, which
            the calibrated values give. Stacked on phones. #}
-        <div class="envelope-own" hidden>
-          <div class="envelope-sliders">
-            <label class="envelope-slider">
-              <span class="envelope-slider-name"><span class="envelope-slider-symbol">κ<sub>E</sub></span> °C per TtCO₂ emitted</span>
-              <span class="envelope-slider-value" data-own-value="e">{{ envelope.kappa_e | fixed(2) }}</span>
+        <div class="diy" hidden>
+          <div class="diy-sliders">
+            <label class="diy-slider">
+              <span class="diy-slider-name"><span class="diy-slider-symbol">κ<sub>E</sub></span> °C per TtCO₂ emitted</span>
+              <span class="diy-slider-value" data-own-value="e">{{ envelope.kappa_e | fixed(2) }}</span>
               <input type="range" data-own="e" min="{{ envelope.kappa_e_range[0] }}" max="{{ envelope.kappa_e_range[1] }}" step="0.01" value="{{ envelope.kappa_e }}">
             </label>
-            <label class="envelope-slider">
-              <span class="envelope-slider-name"><span class="envelope-slider-symbol">κ<sub>F</sub></span> °C per W m⁻² of forcing</span>
-              <span class="envelope-slider-value" data-own-value="f">{{ envelope.kappa_f | fixed(2) }}</span>
+            <label class="diy-slider">
+              <span class="diy-slider-name"><span class="diy-slider-symbol">κ<sub>F</sub></span> °C per W m⁻² of forcing</span>
+              <span class="diy-slider-value" data-own-value="f">{{ envelope.kappa_f | fixed(2) }}</span>
               <input type="range" data-own="f" min="{{ envelope.kappa_f_range[0] }}" max="{{ envelope.kappa_f_range[1] }}" step="0.01" value="{{ envelope.kappa_f }}">
             </label>
           </div>
-          <div class="envelope-score">
-            <p class="label">Mismatch with the index</p>
+          <div class="diy-score">
             {# the number, with what it is in small type beside it: the
                root-mean-square difference over every year #}
-            <p class="envelope-score-value"><span><span data-own-mismatch>–</span> °C</span>
-              <span class="envelope-score-what">RMS<br>{{ first_year }}–{{ latest }}</span></p>
-            <p class="envelope-score-note">Best possible {{ fitted.rms | fixed(2) }} °C · <button type="button" class="envelope-best" data-kappas="calibrated">Show it</button></p>
+            <div class="score-box">
+              <span class="label">Mismatch with the index</span>
+              <div class="score-value"><span data-own-mismatch>–</span><span class="score-unit">°C</span>
+                <span class="score-what">RMS<br>{{ first_year }}–{{ latest }}</span></div>
+            </div>
+            <div class="diy-score-note">Best possible {{ fitted.rms | fixed(2) }} °C · <button type="button" class="diy-link" data-kappas="calibrated">Show it</button></div>
           </div>
         </div>
         {# The legend, with each part's value in the latest year for the
@@ -383,7 +452,7 @@
           {% set _ = corners.append(kappa_e * e_now + kappa_f * non_co2_now) %}
         {% endfor %}
       {% endfor %}
-      <ol class="takeaways">
+      <ol class="takeaways" id="shape-and-size">
         <li>
           <p class="label">1 · The shape</p>
           <h3>Set by the history of emissions and forcing</h3>
@@ -397,7 +466,7 @@
         <li>
           <p class="label">3 · Pinning it down</p>
           <h3>Observations constrain the size</h3>
-          <p>Observed warming shows which responses are consistent with reality. The full attribution does this properly: <a href="#attribution">step 5</a> scales each component to match observations, with full uncertainty.</p>
+          <p>Observed warming shows which responses are consistent with reality. The full attribution does this properly: <a href="#attribution">step 5</a> scales each component to match observations, with full uncertainty (or <a href="#try-attribution">try it yourself</a>).</p>
         </li>
       </ol>
 

@@ -3,7 +3,8 @@
  *
  * Contents menu: marks the section being read (lib/contents.js).
  *
- * §02 step-through and §05 back-of-the-envelope chart: drawn once
+ * §02 step-through, its "try it yourself" and §05 back-of-the-envelope
+ * chart: drawn once
  * site_data.json has loaded. §05's "Try it with today's numbers" is then
  * brought up to date from the live counters (the build wrote in its values
  * at build time).
@@ -15,6 +16,7 @@ import { liveValue } from "../lib/live.js";
 import { fixed } from "../lib/format.js";
 import { drawStepThrough } from "../charts/step-through.js";
 import { drawEnvelope } from "../charts/envelope.js";
+import { drawDiyAttribution } from "../charts/diy-attribution.js";
 
 markContents();
 
@@ -58,6 +60,7 @@ function updateTryIt(box, data) {
 
 loadSiteData().then((data) => {
   drawStepThrough(document.getElementById("stepper"), data);
+  drawDiyAttribution(document.querySelector(".diy-figure"), data);
   drawEnvelope(document.querySelector(".envelope"), data);
   updateTryIt(document.querySelector(".try-it"), data);
 });

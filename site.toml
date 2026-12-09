@@ -141,6 +141,12 @@ rho = 0.003                 # rate of adjustment to constant forcing (RACF), fra
 kappa_e_range = [0.10, 0.80]   # °C per TtCO2
 kappa_f_range = [0.10, 0.80]   # °C per W m-2
 
+[scaling_toy]
+# Methods §02, "Try it yourself" under the step-through: the sliders, each scaling one group's model-only warming (greenhouse
+# gases, other human forcings, natural). The lowest and highest factor each
+# allows; wide enough for natural factors to be pushed well past their best.
+scale_range = [0.0, 3.0]
+
 [carbon_budget]
 # Methods, "Remaining carbon budget" (method only; the budgets themselves are
 # in the annual assessment). Assumptions of the IPCC AR6 method as used there.

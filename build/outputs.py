@@ -177,6 +177,8 @@ def site_data(inputs):
             "forcing_since": int(s["erf"].index[0]),   # ΣF is summed from here
         },
         "step_through_rms": derive.step_through_mismatch(s["priors"], gwi, s["obs_annual"]),
+        "scaling_fit": derive.scaling_fit(s["priors"], s["obs_annual"]),
+        "natural_fit": derive.scaling_fit(s["priors"], s["obs_annual"], groups=("Nat",)),
     }
 
 

@@ -726,6 +726,12 @@ input:checked + .legend-symbol {
 input:not(:checked) + .legend-band path {   /* off: no line, just the grey box, so it */
   stroke: none;                             /* can't be mistaken for a grey series that is on */
 }
+.legend-line path {                /* a line on its own, no range */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
 .legend-bars rect {
   fill: currentColor;
 }
@@ -1085,6 +1091,10 @@ input:focus-visible + .legend-symbol {
   max-width: 820px;
   margin-top: 48px;
   border-top: 1px solid var(--rule);
+}
+.faq-under {                 /* one expander straight under what it expands on, as wide */
+  max-width: none;
+  margin-top: 24px;
 }
 .faq details {
   border-bottom: 1px solid var(--rule);
@@ -1479,171 +1489,6 @@ input:focus-visible + .legend-symbol {
   font: 600 19px/1.3 var(--font-display);
   color: var(--ink);
 }
-/* "Choose your own" (envelope.js), in a panel: the inputs (a slider for
-   each κ) on the left, the result (the mismatch with the index) on the
-   right, set apart by a rule; stacked on phones */
-.envelope-own {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 20px 32px;
-  margin-bottom: 20px;
-  padding: 20px 24px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.envelope-own[hidden] {
-  display: none;
-}
-.envelope-sliders {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px 32px;
-}
-.envelope-slider {                /* the name and value above, the slider across under them */
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 10px 12px;
-  font-size: 14px;
-  color: var(--ink);
-}
-.envelope-slider-name {          /* the units, quieter than the symbol */
-  font-size: 13px;
-  color: var(--muted);
-}
-.envelope-slider-symbol {         /* κ as in the equation and its table above */
-  margin-right: 6px;
-  font: 500 17px/1 var(--font-display);
-  color: var(--ink);
-}
-.envelope-slider-symbol sub {
-  font-size: 0.6em;
-}
-.envelope-slider-value {
-  font: 500 14px/1 var(--font-mono);
-  color: var(--ink);
-}
-.envelope-score {
-  min-width: 170px;
-  padding-left: 32px;
-  border-left: 1px solid var(--rule);
-}
-.prose .envelope-score p {        /* .prose's paragraph spacing otherwise applies */
-  margin: 0;
-}
-.prose .envelope-score .envelope-score-value {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0 8px;
-  font: 600 28px/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-.envelope-score-what {            /* "RMS / 1850–2025", beside the number */
-  font: 400 11px/1.35 var(--font-mono);
-  color: var(--faint);
-}
-.prose .envelope-score .envelope-score-note {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.envelope-best {                  /* a text link that acts as a button */
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.envelope-best:hover {
-  text-decoration-color: currentColor;
-}
-@media (max-width: 639px) {
-  .envelope-own {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .envelope-score {               /* under the sliders, set apart by a rule above */
-    padding: 16px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-  }
-}
-
-/* The sliders: a hairline track, inked up to the thumb (--fill, set by
-   envelope.js), and a small round thumb in ink with a ring of the panel's
-   colour, so it sits cleanly on the line. Drawn separately for WebKit/Blink
-   and Firefox, which name the parts differently. */
-.envelope-slider input {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  width: 100%;
-  height: 20px;
-  margin: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.envelope-slider input::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 1px;
-  background: linear-gradient(to right, var(--ink) var(--fill, 50%), var(--rule) var(--fill, 50%));
-}
-.envelope-slider input::-moz-range-track {
-  height: 2px;
-  border-radius: 1px;
-  background: var(--rule);
-}
-.envelope-slider input::-moz-range-progress {
-  height: 2px;
-  border-radius: 1px;
-  background: var(--ink);
-}
-.envelope-slider input::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
-  margin-top: -6px;               /* centred on the 2px track */
-  border: 0;
-  border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 0 0 3px var(--panel);
-  transition: transform 0.15s;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.envelope-slider input::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 0 0 3px var(--panel);
-  transition: transform 0.15s;
-}
-.envelope-slider input:hover::-webkit-slider-thumb,
-.envelope-slider input:active::-webkit-slider-thumb {
-  transform: scale(1.2);
-}
-.envelope-slider input:hover::-moz-range-thumb,
-.envelope-slider input:active::-moz-range-thumb {
-  transform: scale(1.2);
-}
-.envelope-slider input:focus {
-  outline: none;
-}
-.envelope-slider input:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink);
-}
-.envelope-slider input:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink);
-}
 @media (max-width: 639px) {      /* three choices don't fit side by side: one per row */
   .envelope .toggle {
     display: grid;
@@ -1751,6 +1596,225 @@ input:focus-visible + .legend-symbol {
   .prose .try-it .try-it-sum {
     font-size: 15px;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Mismatch boxes: a heading, then an RMS mismatch in light figures with
+   "°C" and "RMS / years" beside it. One layout for the Methods §02
+   step-through and both "try it yourself" panels. Divs and spans rather
+   than paragraphs, so the page's paragraph styles (.prose p, .faq p) stay
+   out. The number takes the colour of what it measures (--score-color).
+   --------------------------------------------------------------------------- */
+.score-box {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--panel);
+  --score-color: var(--text);     /* neutral unless it measures a series */
+}
+.score-variability {              /* the gaps it measures are internal variability */
+  --score-color: var(--c-variability);
+}
+.score-box .label {
+  display: block;
+}
+.score-value {
+  display: flex;
+  align-items: baseline;
+  margin-top: 6px;
+  font: 400 28px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;   /* digits don't shift while counting or dragging */
+  color: var(--score-color);
+}
+.score-unit {                     /* °C, quieter */
+  margin-left: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.score-what {                     /* "RMS / 1850–2025", small, beside the number */
+  align-self: center;
+  margin-left: 10px;
+  font: 400 11px/1.35 var(--font-mono);
+  color: var(--faint);
+}
+
+/* ---------------------------------------------------------------------------
+   "Try it yourself" panels: sliders that change a chart, and how close the
+   result is (Methods §05 "Choose your own", envelope.js; Methods §02
+   "Try it yourself", diy-attribution.js). The inputs (a slider each) on the
+   left, the result (a mismatch box, with notes under it) on the right;
+   stacked on phones.
+   --------------------------------------------------------------------------- */
+.diy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 20px 32px;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.diy[hidden] {
+  display: none;
+}
+.diy-sliders {                    /* side by side where there is room */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 32px;
+}
+.diy-sliders-stacked {            /* one under another, e.g. three in a narrow column */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.diy-slider {                /* the name and value above, the slider across under them */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.diy-swatch {                     /* the slider's line colour in the chart */
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.diy-slider-strong {              /* a name rather than a symbol, e.g. "Natural" */
+  padding-left: 22px;             /* hanging indent: a wrapped name lines up after the swatch */
+  text-indent: -22px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.diy-slider-name {          /* the units, quieter than the symbol */
+  font-size: 13px;
+  color: var(--muted);
+}
+.diy-slider-symbol {         /* κ as in the equation and its table above */
+  margin-right: 6px;
+  font: 500 17px/1 var(--font-display);
+  color: var(--ink);
+}
+.diy-slider-symbol sub {
+  font-size: 0.6em;
+}
+.diy-slider-value {
+  font: 500 14px/1 var(--font-mono);
+  color: var(--ink);
+}
+.diy-score {
+  min-width: 190px;
+}
+.diy .score-box {                 /* set into the panel, so in the page's colour */
+  margin-bottom: 10px;
+  background: var(--bg);
+}
+.diy-figure {                     /* §02's: the column's full width, no browser indent */
+  margin: 0 0 24px;
+}
+.diy-gaps {                       /* §02's attribution toy: total to observation, each year */
+  opacity: 0.25;
+  transition: opacity 0.15s;
+}
+.diy-figure:has(.diy-score:hover) .diy-gaps { opacity: 0.7; }
+.diy-score-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.diy-link {                  /* a text link that acts as a button */
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.diy-link:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 639px) {
+  .diy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diy-score {               /* under the sliders */
+    min-width: 0;
+  }
+}
+
+/* The sliders: a hairline track, inked up to the thumb (--fill, set by
+   envelope.js), and a small round thumb in ink with a ring of the panel's
+   colour, so it sits cleanly on the line. Drawn separately for WebKit/Blink
+   and Firefox, which name the parts differently. */
+.diy-slider input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.diy-slider input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--ink) var(--fill, 50%), var(--rule) var(--fill, 50%));
+}
+.diy-slider input::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rule);
+}
+.diy-slider input::-moz-range-progress {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.diy-slider input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;               /* centred on the 2px track */
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--panel);
+  transition: transform 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.diy-slider input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--panel);
+  transition: transform 0.15s;
+}
+.diy-slider input:hover::-webkit-slider-thumb,
+.diy-slider input:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.diy-slider input:hover::-moz-range-thumb,
+.diy-slider input:active::-moz-range-thumb {
+  transform: scale(1.2);
+}
+.diy-slider input:focus {
+  outline: none;
+}
+.diy-slider input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink);
+}
+.diy-slider input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink);
 }
 
 /* Two buttons, one pressed: a choice between two ways of showing a chart */
@@ -1902,32 +1966,13 @@ input:focus-visible + .legend-symbol {
   max-width: 620px;
   font: 400 15px/1.6 var(--font-body);
 }
-.stepper-rms {
+.stepper-rms {                    /* a .score-box, beside the step's text */
   flex: none;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--panel);
 }
 .stepper-rms[data-empty] {
   visibility: hidden;
 }
-.prose .stepper-rms p {
-  margin: 0;
-}
-.stepper-rms .label {
-  color: var(--muted);
-}
-.prose .stepper-rms-value {
-  margin-top: 6px;
-  font: 400 28px/1 var(--font-display);
-  font-variant-numeric: tabular-nums;   /* digits don't shift while counting */
-  color: var(--c-step-variability);     /* the blue-grey bars it measures */
-}
-.stepper-rms-unit {
-  font-size: 15px;
-  color: var(--muted);
-}
-.stepper-legend {
+.stepper-legend {                 /* also §02's "Try it yourself" */
   flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
