@@ -125,6 +125,10 @@ paris_bar_max = 2.2
 # Live CO2 and non-CO2 forcing counters: linear fit over this many final years
 # of each record (also used to extend emissions to the latest warming year).
 live_fit_years = 10
+# Tonnes of CO2 per tonne of carbon (Global Carbon Project convention), used
+# both when reading the Global Carbon Budget workbook (GtC -> tCO2) and when
+# displaying GtC on the Home page so they round-trip consistently.
+co2_per_c = 3.664
 # Warn (not fail) when the emissions record ends more than this many years
 # before the warming record.
 emissions_lag_warn_years = 2

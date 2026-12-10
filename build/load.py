@@ -39,12 +39,11 @@ SUMMARY_FILES = {
 EMISSIONS_FILE = "emissions/global-carbon-budget.xlsx"
 
 # The Global Carbon Budget workbook: the sheet and columns read from it.
-# Emissions there are in GtC per year; 1 tonne of carbon makes 3.664 tonnes of
-# CO2, the factor the Global Carbon Project recommends.
+# Emissions there are in GtC per year; the CO2/C conversion factor comes from
+# site.toml [method] co2_per_c so reading and display stay consistent.
 GCB_SHEET = "Historical Budget"
 GCB_FOSSIL = "fossil emissions excluding carbonation"
 GCB_LAND_USE = "land-use change emissions"
-CO2_PER_C = 3.664
 
 # Bibliography fields kept from citations.bib. Anything else a reference
 # manager exports (abstracts, ISSNs, local file paths, ...) is dropped.
@@ -82,7 +81,7 @@ def read_summary_csv(path):
 # External datasets
 # -----------------------------------------------------------------------------
 
-def read_gcb_emissions(path, release_year):
+def read_gcb_emissions(path, release_year, co2_per_c=3.664):
     """Read cumulative CO2 emissions from the Global Carbon Budget workbook.
 
     The workbook's "Historical Budget" sheet has a few rows of notes, then a
@@ -107,7 +106,7 @@ def read_gcb_emissions(path, release_year):
     annual = pd.DataFrame({
         "fossil": table[GCB_FOSSIL],
         "land_use": table[GCB_LAND_USE],
-    }).astype(float).loc[1850:release_year - 1] * CO2_PER_C * 1e9
+    }).astype(float).loc[1850:release_year - 1] * co2_per_c * 1e9
     if annual.isna().any().any():
         missing = annual.index[annual.isna().any(axis=1)].tolist()
         raise ValueError(f"{path}: no {GCB_SHEET} emissions for {missing}")
@@ -188,10 +187,12 @@ def load_inputs(root=ROOT):
     root = Path(root)
     data = root / "data"
     datasets = read_toml(data / "datasets.toml")
+    site = read_toml(root / "site.toml")
     return Inputs(
         summaries={name: read_summary_csv(data / rel) for name, rel in SUMMARY_FILES.items()},
-        emissions=read_gcb_emissions(data / EMISSIONS_FILE, int(datasets["emissions"]["version"])),
+        emissions=read_gcb_emissions(data / EMISSIONS_FILE, int(datasets["emissions"]["version"]),
+                                     site["method"]["co2_per_c"]),
         datasets=datasets,
-        site=read_toml(root / "site.toml"),
+        site=site,
         citations=read_citations(root / "citations.bib"),
     )

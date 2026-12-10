@@ -135,8 +135,8 @@
       <span class="kpi-label">Cumulative CO₂ emissions{{ arrow() }}</span>
       <span class="kpi-value"><span class="kpi-number" data-live="co2">{{ (co2 / 1e12) | fixed(2) }}</span> trillion tonnes</span>
       <span class="kpi-ticker"><span data-live="co2-ticker">{{ co2 | grouped }}</span> t</span>
-      {# 12/44: tonnes of carbon in a tonne of CO₂ #}
-      <span class="kpi-context">Since {{ emissions.since }} · <span data-live="co2-carbon">{{ (co2 / 1e9 * 12 / 44) | grouped }}</span> GtC</span>
+      {# Converted with site.toml [method] co2_per_c so it matches Global Carbon Budget GtC #}
+      <span class="kpi-context">Since {{ emissions.since }} · <span data-live="co2-carbon">{{ (co2 / 1e9 / site.method.co2_per_c) | grouped }}</span> GtC</span>
     </a>
     <a class="kpi" href="#causes" data-highlight="other">
       <span class="kpi-label">Other human influences{{ arrow() }}</span>
@@ -631,7 +631,7 @@
 {# The numbers home.js needs for the live counters, written in by the build so
    they start straight away (site_data.json, with the chart data, is much larger) #}
 <script type="application/json" id="live-data">
-{{ {"live": site_data.live, "paris_lower": paris_lower, "bar_max": bar_max} | tojson }}
+{{ {"live": site_data.live, "paris_lower": paris_lower, "bar_max": bar_max, "co2_per_c": site.method.co2_per_c} | tojson }}
 </script>
 <script src="static/vendor/d3-7.9.0.min.js"></script>
 <script type="module" src="static/js/pages/home.js"></script>

@@ -24,14 +24,12 @@ import { drawCausesChart } from "../charts/causes.js";
 import { parisBar } from "../charts/paris-bar.js";
 import { bindPngButtons } from "../lib/png.js";
 
-const { live, paris_lower: parisLower, bar_max: barMax } = JSON.parse(
+const { live, paris_lower: parisLower, bar_max: barMax, co2_per_c: co2PerC } = JSON.parse(
   document.getElementById("live-data").textContent,
 );
 const warming = live.warming;
 const emissions = live.co2_emissions;
 const forcing = live.non_co2_forcing;
-
-const CARBON_PER_CO2 = 12 / 44;   // tonnes of carbon in a tonne of CO₂
 
 // Set an element's text only when it changes, to save the browser work
 function setText(name, text) {
@@ -57,7 +55,7 @@ everyFrame((now) => {
   const co2 = liveValue(emissions, emissions.basis_time, now);
   setText("co2", fixed(co2 / 1e12, 2));
   setText("co2-ticker", grouped(co2));
-  setText("co2-carbon", grouped((co2 / 1e9) * CARBON_PER_CO2));
+  setText("co2-carbon", grouped(co2 / 1e9 / co2PerC));
 
   // Net non-CO₂ forcing (W m⁻²)
   const netForcing = liveValue(forcing, forcing.basis_time, now);
