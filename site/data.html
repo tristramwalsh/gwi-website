@@ -30,8 +30,8 @@
   {% if datasets.gwi.release.date %}
   "dateModified": {{ datasets.gwi.release.date | tojson }},
   {% endif %}
-  {% if site.licence.data %}
-  "license": {{ site.licence.data | tojson }},
+  {% if site.licence.data_url or site.licence.data %}
+  "license": {{ (site.licence.data_url or site.licence.data) | tojson }},
   {% endif %}
   "keywords": {{ site.search.dataset_keywords | tojson }},
   "variableMeasured": [{% for v in files[0].variables %}{{ site.components[v] | tojson }}{% if not loop.last %}, {% endif %}{% endfor %}],

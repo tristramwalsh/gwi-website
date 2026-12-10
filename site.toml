@@ -57,10 +57,13 @@ goatcounter = "global-warming-index"
 url = "https://www.geog.ox.ac.uk/graduate/research/twalsh.html"
 
 [licence]
-# Not decided yet (PLAN Q7 / T6). While these are blank, no licence line is shown.
-data = ""     # e.g. "CC BY 4.0"
-code = ""     # e.g. "MIT"
-holder = ""   # e.g. "Environmental Change Institute, University of Oxford"
+# Standard open licences for academic data and website code (confirm with
+# university research services before launch if needed). data_url is used in
+# the Data page's JSON-LD for Google Dataset Search.
+data = "CC BY 4.0"
+data_url = "https://creativecommons.org/licenses/by/4.0/"
+code = "MIT"
+holder = "Environmental Change Institute, University of Oxford"
 
 [code]
 # BibTeX key of the Zenodo concept record (all versions) of the
