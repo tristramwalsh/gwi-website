@@ -31,7 +31,7 @@
  * component sits under the nearest of its parents that is also picked.
  */
 
-import { loadSiteData } from "../lib/data.js";
+import { loadSiteData, alignSeries } from "../lib/data.js";
 import { explorerChart } from "../charts/explorer.js";
 import { signed } from "../lib/format.js";
 import { bindPngButtons } from "../lib/png.js";
@@ -182,15 +182,6 @@ const rates = data.series.gwi_rates;
 const obsAnnual = data.series.obs_annual;
 const obsRates = data.series.obs_rates;
 
-/** Pick out byPercentile's values at years (null where sourceYears has none), scaled by scale. */
-function align(years, sourceYears, byPercentile, scale = 1) {
-  const indexOf = new Map(sourceYears.map((year, i) => [year, i]));
-  return Object.fromEntries(Object.entries(byPercentile).map(([p, values]) => [
-    p,
-    years.map((year) => (indexOf.has(year) ? values[indexOf.get(year)] * scale : null)),
-  ]));
-}
-
 // Each component's values by percentile ({"5", "50", "95"}, one per year):
 // its level in °C, and its rate in °C per decade (the rates files are per
 // year). Observed warming has files of its own, which may cover a different
@@ -198,11 +189,11 @@ function align(years, sourceYears, byPercentile, scale = 1) {
 const rateYears = rates.index.filter((year) => year >= first && year <= last);
 const levels = {
   ...annual.values,
-  Obs: align(annual.index, obsAnnual.index, obsAnnual.values.Obs),
+  Obs: alignSeries(annual.index, obsAnnual.index, obsAnnual.values.Obs),
 };
 const decadal = {
-  ...Object.fromEntries(Object.entries(rates.values).map(([key, values]) => [key, align(rateYears, rates.index, values, 10)])),
-  Obs: align(rateYears, obsRates.index, obsRates.values.Obs, 10),
+  ...Object.fromEntries(Object.entries(rates.values).map(([key, values]) => [key, alignSeries(rateYears, rates.index, values, 10)])),
+  Obs: alignSeries(rateYears, obsRates.index, obsRates.values.Obs, 10),
 };
 
 // -----------------------------------------------------------------------------

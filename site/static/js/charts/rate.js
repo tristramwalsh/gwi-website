@@ -20,6 +20,7 @@ import {
   d3, createChart, yAxis, xAxis, band, line, dots, whiskers,
   endDot, crosshair, bindLegend, setLegendValues, SERIES_COLOR as COLOR,
 } from "../lib/chart-kit.js";
+import { alignSeries } from "../lib/data.js";
 import { signed } from "../lib/format.js";
 
 const DECADE = 10;   // per year → per decade
@@ -28,7 +29,9 @@ const DECADE = 10;   // per year → per decade
 export function drawRateChart(container, legend, data) {
   const years = data.series.gwi_rates.index;   // the final year of each decade
   const gwi = data.series.gwi_rates.values;
-  // Each percentile ("5", "50", "95") of each series, in °C per decade
+  const obsRates = data.series.obs_rates;
+  // Each percentile ("5", "50", "95") of each series, in °C per decade;
+  // observations are aligned by year in case the two tables start in different years
   const perDecade = (byPercentile) =>
     Object.fromEntries(["5", "50", "95"].map((p) => [p, byPercentile[p].map((v) => v * DECADE)]));
   const series = {
@@ -36,20 +39,21 @@ export function drawRateChart(container, legend, data) {
     nat: perDecade(gwi.Nat),
     tot: perDecade(gwi.Tot),
     res: perDecade(gwi.Res),
-    obs: perDecade(data.series.obs_rates.values.Obs),
+    obs: alignSeries(years, obsRates.index, obsRates.values.Obs, DECADE),
   };
   const { ant, nat, tot, res, obs } = series;
   const latest = years.length - 1;   // index of the latest decade
 
   // Show decade number i in the legend (the latest decade when i is null)
+  const fmt = (value) => (value === null ? "–" : signed(value, 2));
   function showDecade(i) {
     const k = i === null ? latest : i;
     legend.querySelector("[data-legend-period]").textContent = `${years[k] - DECADE + 1}–${years[k]}`;
     for (const [name, values] of Object.entries(series)) {
       setLegendValues(legend, name, {
-        value: signed(values["50"][k], 2),
-        low: signed(values["5"][k], 2),
-        high: signed(values["95"][k], 2),
+        value: fmt(values["50"][k]),
+        low: fmt(values["5"][k]),
+        high: fmt(values["95"][k]),
       });
     }
   }

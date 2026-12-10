@@ -28,6 +28,7 @@
  */
 
 import { d3, createChart, CARD_SIDES, yAxis, xAxis, svgElement, endDot } from "../lib/chart-kit.js";
+import { alignSeries } from "../lib/data.js";
 
 const GLIDE = 1000;          // ms for lines to glide to a new step
 const PLAY_EVERY = 5000;     // ms per step while playing
@@ -69,9 +70,10 @@ export function drawStepThrough(stepper, data) {
     priors: data.series.priors.values,
     gwi: data.series.gwi_annual.values,
   };
-  const observed = data.series.obs_annual.values.Obs["50"];
+  const obsAnnual = data.series.obs_annual;
+  const observed = alignSeries(years, obsAnnual.index, obsAnnual.values.Obs)["50"];
   const bars = {
-    difference: observed.map((value, i) => value - values.priors.Tot["50"][i]),
+    difference: observed.map((value, i) => (value === null ? 0 : value - values.priors.Tot["50"][i])),
     residual: values.gwi.Res["50"],
     none: years.map(() => 0),
   };
@@ -141,7 +143,7 @@ export function drawStepThrough(stepper, data) {
         element: path({ class: "series-band", style: `fill: ${STYLE[name].color}; fill-opacity: ${STYLE[name].band}` }),
         path: (s) => bandPath(y(name, s), source(name, s)), opacity: (s) => opacity(name, s) })),
       { element: path({ class: "series-dots", style: "stroke: var(--c-observed); stroke-width: 4px",
-                        d: years.map((year, i) => `M${x(year)},${yWarming(observed[i])}h0`).join("") }),
+                        d: years.map((year, i) => (observed[i] === null ? "" : `M${x(year)},${yWarming(observed[i])}h0`)).join("") }),
         opacity: (s) => VIEWS[s].opacity.obs },
       ...names.map((name) => ({
         element: path({ class: "series-line", style: `stroke: ${STYLE[name].color}; stroke-width: ${STYLE[name].width}px` }),

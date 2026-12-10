@@ -28,3 +28,17 @@ export function loadSiteData() {
   }
   return request;
 }
+
+/**
+ * Line up a percentile table ({ "5", "50", "95" }) from sourceYears onto
+ * target years (null where sourceYears has no value), optionally scaled.
+ * Used wherever observations and GWI series are plotted together, since
+ * they may start in different years.
+ */
+export function alignSeries(years, sourceYears, byPercentile, scale = 1) {
+  const indexOf = new Map(sourceYears.map((year, i) => [year, i]));
+  return Object.fromEntries(Object.entries(byPercentile).map(([p, values]) => [
+    p,
+    years.map((year) => (indexOf.has(year) ? values[indexOf.get(year)] * scale : null)),
+  ]));
+}

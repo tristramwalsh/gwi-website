@@ -21,6 +21,7 @@ import {
   d3, createChart, svgElement, yAxis, xAxis, band, line, dots, whiskers,
   endDot, crosshair, bindLegend, setLegendValues, SERIES_COLOR as COLOR,
 } from "../lib/chart-kit.js";
+import { alignSeries } from "../lib/data.js";
 import { signed } from "../lib/format.js";
 
 /**
@@ -31,20 +32,26 @@ import { signed } from "../lib/format.js";
 export function drawLevelChart(container, legend, data, parisLower) {
   const years = data.series.gwi_annual.index;
   const gwi = data.series.gwi_annual.values;
-  // The five series, each by percentile ("5", "50", "95", ...)
-  const series = { obs: data.series.obs_annual.values.Obs, ant: gwi.Ant, nat: gwi.Nat, tot: gwi.Tot, res: gwi.Res };
+  const obsAnnual = data.series.obs_annual;
+  // The five series, each by percentile ("5", "50", "95"); observations are
+  // aligned by year onto the GWI record in case the two start in different years
+  const series = {
+    obs: alignSeries(years, obsAnnual.index, obsAnnual.values.Obs),
+    ant: gwi.Ant, nat: gwi.Nat, tot: gwi.Tot, res: gwi.Res,
+  };
   const { obs, ant, nat, tot, res } = series;
   const latest = years.length - 1;   // index of the latest year
 
   // Show year number i in the legend (the latest year when i is null)
+  const fmt = (value) => (value === null ? "–" : signed(value, 2));
   function showYear(i) {
     const k = i === null ? latest : i;
     legend.querySelector("[data-legend-year]").textContent = String(years[k]);
     for (const [name, values] of Object.entries(series)) {
       setLegendValues(legend, name, {
-        value: signed(values["50"][k], 2),
-        low: signed(values["5"][k], 2),
-        high: signed(values["95"][k], 2),
+        value: fmt(values["50"][k]),
+        low: fmt(values["5"][k]),
+        high: fmt(values["95"][k]),
       });
     }
   }
