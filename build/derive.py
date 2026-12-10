@@ -20,10 +20,6 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-# Seconds in a mean (Julian) year, used to turn rates per year into rates per
-# second for the live counters.
-SECONDS_PER_YEAR = 365.25 * 24 * 3600
-
 # Component groups, as summed for Home section 03 (sum of medians).
 GROUPS = {
     # "Over time" stacked areas

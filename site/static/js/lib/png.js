@@ -334,6 +334,7 @@ async function savePng(button) {
   image.height = y * SCALE;
   image.getContext("2d").drawImage(canvas, 0, 0);
   image.toBlob((blob) => {
+    if (!blob) return;
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `global-warming-index-${png}.png`;

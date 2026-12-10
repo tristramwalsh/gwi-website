@@ -31,7 +31,6 @@
   --rule2: #EEF0F3;     /* light dividers, chip hover, Clear button */
   --grid: #ECEEF2;      /* chart gridlines */
   --axis: #9AA3B2;      /* zero line, year ticks, unchecked boxes */
-  --axis2: #DDE1E6;     /* zero line in tables */
   /* Legend symbols of switched-off series: a pale fill for boxes and a
      darker grey for thin marks (outlines, whiskers, bars), so that all look
      the same weight */
@@ -39,13 +38,10 @@
   --legend-off-line: #B9C0CB;
   --legend-off-bars: var(--legend-off-line);   /* variability bars (a touch darker in dark mode, below) */
   --border: #C9CED6;    /* input borders, dotted underlines */
-  --teal-tint: #EAF5F3; /* Methods background tints */
-  --brown-tint: #F2E9E3;
 
   /* Highlight tints (light mode), all on --highlight-hue */
   --tint: hsl(var(--highlight-hue) 85% 95%);       /* "GWI" tag background */
   --tint-ink: hsl(var(--highlight-hue) 88% 32%);   /* "GWI" tag text */
-  --row-hi: hsl(var(--highlight-hue) 100% 98%);    /* highlighted human-induced row */
   --link-hover: hsl(var(--highlight-hue) 64% 38%); /* link hover */
 
   /* Accent: human-induced warming everywhere, and the live dot */
@@ -148,7 +144,7 @@
      dark page */
   --code-bg: var(--footer-bg);
 
-  /* Fonts (loaded from Google Fonts in site/_base.html) */
+  /* Fonts (self-hosted via site/static/css/fonts.css) */
   --font-body: Inter, system-ui, sans-serif;             /* body text */
   --font-display: "Inter Tight", Inter, system-ui, sans-serif;  /* headings, big numbers */
   --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* labels, axes, metadata */
@@ -156,9 +152,7 @@
   /* Layout and shape */
   --container: 1240px;          /* maximum content width */
   --gutter: 32px;               /* side padding (16px on phones, below) */
-  --radius-button: 6px;
   --radius-card: 10px;
-  --radius-pill: 999px;
   --touch: 44px;                /* minimum height of buttons and row links */
 }
 
@@ -177,17 +171,13 @@
     --rule2: #1C2534;
     --grid: #1E2735;
     --axis: #4F5B6E;
-    --axis2: #2C3647;
     --legend-off-fill: #333D4F;
     --legend-off-line: #566277;
     --legend-off-bars: #4B566A;   /* the bars' many edges look brighter than one outline on the dark background */
     --border: #3A4558;
-    --teal-tint: #10302B;
-    --brown-tint: #2C2019;
 
     --tint: hsl(var(--highlight-hue) 45% 16%);
     --tint-ink: hsl(var(--highlight-hue) 82% 76%);
-    --row-hi: hsl(var(--highlight-hue) 39% 10%);
     --link-hover: hsl(var(--highlight-hue) 85% 62%);
 
     --c-total: #B884B4;         /* plum, lightened to show on the dark background */
