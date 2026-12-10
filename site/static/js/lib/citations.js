@@ -30,8 +30,10 @@ function show(citation) {
   const card = citation.querySelector(".citation-reference");
   card.hidden = false;
   // Under the citation (its last line, if it wraps), or over it if there is
-  // no room below, and kept inside the window
-  const line = [...citation.firstElementChild.getClientRects()].pop();
+  // no room below, and kept inside the window. Fall back to the citation span
+  // itself if the entry has no DOI or URL (no <a> element).
+  const anchor = citation.querySelector("a") || citation;
+  const line = [...anchor.getClientRects()].pop();
   const left = Math.min(line.left, window.innerWidth - EDGE - card.offsetWidth);
   const below = line.bottom + GAP + card.offsetHeight <= window.innerHeight - EDGE;
   card.style.left = `${Math.max(EDGE, left)}px`;

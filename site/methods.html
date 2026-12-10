@@ -80,9 +80,10 @@
     {% set baseline = datasets.gwi.preindustrial | join("–") %}
     {% set model_source = "Source: " ~ site.site.name ~ " (model-only estimates)" %}
     {% set gwi_source = source_line() %}
+    {% set forcing_cite = (cite(datasets.forcing.reference) ~ "; ") if datasets.forcing.reference else "" %}
     {% set steps = [
       {"short": "Forcing data", "title": "Aggregate the forcing data",
-       "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty, from the Indicators of Global Climate Change (" ~ cite(datasets.forcing.reference) ~ "; following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings, and natural forcings.",
+       "text": "Start from the effective radiative forcing of every driver, natural and human, with its uncertainty, from the Indicators of Global Climate Change (" ~ forcing_cite ~ "following the IPCC AR6 method). The drivers are grouped into greenhouse gases, other human forcings, and natural forcings.",
        "legend": [(names.GHG, "band", "var(--c-step-ghg)"), (names.OHF, "band", "var(--c-step-ohf)"), (names.Nat, "band", "var(--c-step-natural)")],
        "source": "Source: " ~ datasets.forcing.name ~ " forcing"},
       {"short": "Model warming", "title": "Estimate the warming with a simple model",
@@ -488,7 +489,7 @@
           <span>+ {{ fitted.kappa_f | fixed(2) }} × (<span data-try="f">{{ f_change | fixed(2) }}</span> + {{ envelope.rho }} × <span data-try="sum-term">{{ bracketed(sum_change, 1) }}</span>)</span>
           <span>= <span data-try="total">{{ (fitted.kappa_e * e_change + fitted.kappa_f * (f_change + envelope.rho * sum_change)) | fixed(2) }}</span> °C</span>
         </p>
-        <p class="try-it-note"><strong>These are live numbers, read from the <a href="index.html#indicators">counters on the home page</a></strong>, so they keep changing as you read and have already moved on from the values in the table above, which come from the latest data files.</p>
+        <p class="try-it-note"><strong>These are live numbers, read from the <a href="index.html#indicators">counters on the home page</a></strong> and updated to today’s values when the page loads, so they have already moved on from the values in the table above, which come from the latest data files.</p>
         <p class="try-it-note">As in the table, each is measured from its {{ baseline }} average: ΣE&nbsp;=&nbsp;<span data-try="e-live">{{ e_live | fixed(2) }}</span>&nbsp;{{ minus(base.E, 2) }}&nbsp;=&nbsp;<span data-try="e">{{ e_change | fixed(2) }}</span>&nbsp;TtCO₂, F&nbsp;=&nbsp;<span data-try="f-live">{{ f_live | fixed(2) }}</span>&nbsp;{{ minus(forcing_base, 2) }}&nbsp;=&nbsp;<span data-try="f">{{ f_change | fixed(2) }}</span>&nbsp;W&nbsp;m⁻² and ΣF&nbsp;=&nbsp;<span data-try="sum-live">{{ sum_live | fixed(1) }}</span>&nbsp;{{ minus(summed_base, 1) }}&nbsp;=&nbsp;<span data-try="sum">{{ sum_change | fixed(1) }}</span>&nbsp;W&nbsp;m⁻²&nbsp;yr (ΣF keeps adding up at today’s F). Then κ<sub>E</sub>&#8202;ΣE + κ<sub>F</sub>&#8202;(F + ρ&#8202;ΣF) gives the sum above. It is close to the <a href="index.html#top">current Global Warming Index value</a>: <span class="try-it-gwi"><span data-try="gwi">{{ gwi_live | fixed(2) }}</span> °C</span></p>
         <p class="try-it-note"><strong>Note,</strong> the κ values here are illustrative only: they have been fitted so that the equation follows the Index, to show how close it can get. They are not a best estimate or an assessment of TCRE or TCRF, and carry no uncertainty.</p>
       </div>

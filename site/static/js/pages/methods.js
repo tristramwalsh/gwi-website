@@ -20,6 +20,16 @@ import { drawDiyAttribution } from "../charts/diy-attribution.js";
 
 markContents();
 
+// When a link jumps to a closed explainer (e.g. #try-attribution, #why-scaling),
+// open its <details> automatically so the reader doesn't land on a closed summary.
+function openTargetedDetails() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const details = id && document.getElementById(id)?.closest("details");
+  if (details) details.open = true;
+}
+openTargetedDetails();
+window.addEventListener("hashchange", openTargetedDetails);
+
 /**
  * §05 "Try it": κ_E ΣE + κ_F (F + ρ ΣF) with the calibrated κ and today's
  * values, as on the Home page's live counters, each minus its average over

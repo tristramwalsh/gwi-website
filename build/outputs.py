@@ -334,7 +334,8 @@ def readme(inputs, meta):
     ]
     for ref in references(inputs):
         entry = inputs.citations[ref["key"]]
-        source = ". ".join(entry[f] for f in ("title", "journal") if f in entry)
+        venue = entry.get("journal") or entry.get("booktitle")
+        source = ". ".join(part for part in (entry.get("title"), venue) if part)
         doi = f" doi:{entry['doi']}" if "doi" in entry else ""
         about = ref["about"].rstrip(".") + "."   # one full stop, whether or not it has one
         lines += ["", f"  {author_year(entry)}. {source}.{doi}", f"    {about}"]
@@ -355,7 +356,7 @@ def bibtex(inputs):
         fields = []
         if ref["authors"]:
             fields.append(("author", " and ".join(ref["authors"])))
-        fields += [(f, ref[f]) for f in ("title", "journal", "year", "volume", "number",
+        fields += [(f, ref[f]) for f in ("title", "journal", "booktitle", "year", "volume", "number",
                                          "pages", "doi", "url") if f in ref]
         # Double braces keep the title's capitals as written.
         body = ",\n".join(f"  {name} = {{{{{value}}}}}" if name == "title"
