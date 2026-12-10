@@ -19,8 +19,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Full git history is needed so build.py's last_commit_date() can find
+      # each page template's real last-modified date ("Page last updated" in
+      # the footer) instead of falling back to today's date on a shallow clone.
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
