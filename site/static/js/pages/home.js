@@ -31,9 +31,17 @@ const warming = live.warming;
 const emissions = live.co2_emissions;
 const forcing = live.non_co2_forcing;
 
+// Look up each [data-live] element once on load, rather than querying the DOM every frame
+const liveElements = new Map();
+for (const element of document.querySelectorAll("[data-live]")) {
+  const name = element.dataset.live;
+  if (!liveElements.has(name)) liveElements.set(name, []);
+  liveElements.get(name).push(element);
+}
+
 // Set an element's text only when it changes, to save the browser work
 function setText(name, text) {
-  for (const element of document.querySelectorAll(`[data-live="${name}"]`)) {
+  for (const element of liveElements.get(name) ?? []) {
     if (element.textContent !== text) element.textContent = text;
   }
 }
