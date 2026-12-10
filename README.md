@@ -139,9 +139,7 @@ applies everywhere.
   highlight (the "GWI" tag, the highlighted row, link hover).
 - **Dark mode** follows the visitor's device setting. Its colours are in the
   `prefers-color-scheme: dark` block near the end of `tokens.css`.
-- **Fonts:** Inter, Inter Tight and IBM Plex Mono, loaded from Google Fonts
-  in `site/_base.html`. Their roles are `--font-body`, `--font-display` and
-  `--font-mono` in `tokens.css`.
+- **Fonts:** Inter, Inter Tight and IBM Plex Mono, self-hosted in `site/static/fonts/` and declared in `site/static/css/fonts.css`. Their roles are `--font-body`, `--font-display` and `--font-mono` in `tokens.css`.
 - **Logo and images:** `site/static/img/` (the organisation's logo, the
   favicons, and `share.png`, the preview image for social media).
 - **Site name, address and organisation:** `[site]` and `[organisation]` in
